@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hinweise</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hinweise">
+<meta name="theme-color" content="#0f5132">
+<style>
+  :root{--bg:#f6f7f5;--card:#fff;--text:#1c1f1d;--muted:#667069;--line:#e3e6e2;--accent:#0f5132;--accent-soft:#e3f1e9;--warn:#9a3412}
+  @media (prefers-color-scheme:dark){:root{--bg:#121513;--card:#1b1f1c;--text:#eef1ee;--muted:#9aa49d;--line:#2b312d;--accent:#5fc28f;--accent-soft:#1d3327;--warn:#fb923c}}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);
+       padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+  h1{font-size:24px;margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+  label.k{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:17px}
+  input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+  input[type=text]{width:100%;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);letter-spacing:2px;text-transform:uppercase}
+  button{font-size:17px;padding:12px 16px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-weight:600;width:100%;margin-top:10px}
+  button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line);width:auto;margin:0;padding:8px 12px;font-size:15px}
+  .muted{color:var(--muted);font-size:14px}
+  .status{font-size:14px;margin-top:8px}
+  .msg{border-top:1px solid var(--line);padding:12px 0}
+  .msg:first-child{border-top:0}
+  .msg .t{font-weight:600}
+  .msg .b{white-space:pre-wrap;margin-top:4px}
+  .chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+  .warn{color:var(--warn)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>Hinweise</h1><button class="ghost hidden" id="reload">Aktualisieren</button></header>
+
+<div class="card hidden" id="iosHint">
+  <b>Zuerst zum Home-Bildschirm hinzufügen</b>
+  <p class="muted">Auf dem iPhone funktionieren Mitteilungen nur, wenn die Seite als App installiert ist: unten auf <b>Teilen</b> tippen → <b>Zum Home-Bildschirm</b>. Danach die App vom Home-Bildschirm aus öffnen.</p>
+</div>
+
+<div class="card hidden" id="codeCard">
+  <b>Zugangscode</b>
+  <p class="muted">Einmal eingeben, das Gerät merkt sich den Code.</p>
+  <input type="text" id="code" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="CODE">
+  <button id="codeBtn">Weiter</button>
+  <div class="status warn" id="codeErr"></div>
+</div>
+
+<div class="hidden" id="main">
+  <div class="card">
+    <b>Mitteilungen auf diesem Gerät</b>
+    <div id="kanaele"></div>
+    <button id="aboBtn">Mitteilungen aktivieren</button>
+    <div class="status muted" id="aboStatus"></div>
+  </div>
+  <div class="card">
+    <b>Verlauf</b>
+    <div id="verlauf" class="muted" style="margin-top:8px">Wird geladen …</div>
+  </div>
+</div>
+
+<script>
+const API = "https://usqwaxmiqjmdagfmaqjl.supabase.co/functions/v1/hinweise";
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+let info = null, sw = null;
+
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+if (isIOS && !standalone) $("iosHint").classList.remove("hidden");
+
+async function post(body) {
+  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Fehler " + r.status);
+  return j;
+}
+function b64ToUint8(b64) {
+  const p = "=".repeat((4 - (b64.length % 4)) % 4);
+  const raw = atob((b64 + p).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+}
+function fmt(ts) {
+  return new Date(ts).toLocaleString("de-AT", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+async function start() {
+  info = await fetch(API).then((r) => r.json());
+  const code = store.get("code");
+  if (!code) { $("codeCard").classList.remove("hidden"); return; }
+  try { await post({ a: "verlauf", code, kanaele: ["-"] }); }
+  catch { $("codeCard").classList.remove("hidden"); $("codeErr").textContent = "Gespeicherter Code gilt nicht mehr."; return; }
+  showMain();
+}
+
+$("codeBtn").onclick = async () => {
+  const code = $("code").value.trim().toUpperCase();
+  $("codeErr").textContent = "";
+  try { await post({ a: "verlauf", code, kanaele: ["-"] }); store.set("code", code); $("codeCard").classList.add("hidden"); showMain(); }
+  catch (e) { $("codeErr").textContent = e.message; }
+};
+
+async function showMain() {
+  $("main").classList.remove("hidden");
+  $("reload").classList.remove("hidden");
+  let gewaehlt = JSON.parse(store.get("kanaele") || "null");
+  if ("serviceWorker" in navigator) {
+    sw = await navigator.serviceWorker.register("sw.js");
+    const sub = await sw.pushManager?.getSubscription();
+    if (sub) {
+      const g = await post({ a: "geraet", code: store.get("code"), endpoint: sub.endpoint }).catch(() => ({}));
+      if (g.kanaele) { gewaehlt = g.kanaele; $("aboBtn").textContent = "Auswahl speichern"; $("aboStatus").textContent = "✓ Mitteilungen sind aktiv."; }
+    }
+  }
+  if (!gewaehlt) gewaehlt = info.kanaele.map((k) => k.id);
+  $("kanaele").innerHTML = info.kanaele.map((k) =>
+    `<label class="k"><input type="checkbox" value="${esc(k.id)}" ${gewaehlt.includes(k.id) ? "checked" : ""}> ${esc(k.name)}</label>`).join("");
+  ladeVerlauf();
+}
+
+function auswahl() { return [...document.querySelectorAll("#kanaele input:checked")].map((i) => i.value); }
+
+$("aboBtn").onclick = async () => {
+  const st = $("aboStatus");
+  st.className = "status muted"; st.textContent = "…";
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) throw new Error(isIOS ? "Bitte zuerst zum Home-Bildschirm hinzufügen und von dort öffnen." : "Dieser Browser unterstützt keine Mitteilungen.");
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") throw new Error("Mitteilungen wurden nicht erlaubt (Einstellungen prüfen).");
+    sw = sw || await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    let sub = await sw.pushManager.getSubscription();
+    if (!sub) sub = await sw.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(info.publicKey) });
+    const kan = auswahl();
+    store.set("kanaele", JSON.stringify(kan));
+    await post({ a: "abo", code: store.get("code"), subscription: sub.toJSON(), kanaele: kan, bezeichnung: navigator.userAgent.slice(0, 120) });
+    st.textContent = kan.length ? "✓ Gespeichert. Mitteilungen kommen für: " + info.kanaele.filter((k) => kan.includes(k.id)).map((k) => k.name).join(", ") : "✓ Gespeichert – keine Kanäle gewählt.";
+    $("aboBtn").textContent = "Auswahl speichern";
+    ladeVerlauf();
+  } catch (e) { st.className = "status warn"; st.textContent = e.message; }
+};
+
+async function ladeVerlauf() {
+  const el = $("verlauf");
+  try {
+    const kan = auswahl();
+    const { nachrichten } = await post({ a: "verlauf", code: store.get("code"), kanaele: kan.length ? kan : ["-"] });
+    el.className = "";
+    el.innerHTML = nachrichten.length ? nachrichten.map((n) =>
+      `<div class="msg"><div><span class="chip">${esc(n.kanal_name)}</span><span class="muted">${fmt(n.erstellt_am)}</span></div>
+       <div class="t">${esc(n.titel)}</div>${n.text ? `<div class="b">${esc(n.text)}</div>` : ""}</div>`).join("")
+      : '<span class="muted">Noch keine Hinweise.</span>';
+  } catch (e) { el.className = "warn"; el.textContent = e.message; }
+}
+$("reload").onclick = ladeVerlauf;
+document.addEventListener("visibilitychange", () => { if (!document.hidden && store.get("code")) ladeVerlauf(); });
+start().catch((e) => { document.body.insertAdjacentHTML("beforeend", `<p class="warn">${esc(e.message)}</p>`); });
+</script>
+</body>
+</html>
