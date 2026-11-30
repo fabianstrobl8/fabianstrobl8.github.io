@@ -28,9 +28,21 @@
   .muted{color:var(--muted);font-size:14px}
   .status{font-size:14px;margin-top:8px}
   .msg{border-top:1px solid var(--line);padding:12px 0}
-  .msg:first-child{border-top:0}
-  .msg .t{font-weight:600}
-  .msg .b{white-space:pre-wrap;margin-top:4px}
+  .msg:first-of-type{border-top:0}
+  .msg summary{list-style:none;cursor:pointer}
+  .msg summary::-webkit-details-marker{display:none}
+  .msg .t{font-weight:700;font-size:17px;margin-top:4px;display:flex;justify-content:space-between;gap:8px}
+  .msg .t::after{content:"›";color:var(--muted);transform:rotate(90deg);transition:transform .2s}
+  .msg[open] .t::after{transform:rotate(-90deg)}
+  .msg .b{margin-top:10px}
+  .b .h{font-weight:700;font-size:15px;color:var(--accent);margin:14px 0 6px;letter-spacing:.2px}
+  .b .h:first-child{margin-top:0}
+  .b ul{margin:0;padding-left:0;list-style:none}
+  .b li{position:relative;padding:5px 0 5px 16px;border-bottom:1px solid var(--line)}
+  .b li:last-child{border-bottom:0}
+  .b li::before{content:"";position:absolute;left:2px;top:13px;width:6px;height:6px;border-radius:50%;background:var(--grad)}
+  .b .sub{color:var(--muted);font-size:14px;padding-left:16px}
+  .b p{margin:4px 0}
   .chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
   .warn{color:var(--warn)}
   .hidden{display:none}
@@ -150,15 +162,32 @@ $("aboBtn").onclick = async () => {
   } catch (e) { st.className = "status warn"; st.textContent = e.message; }
 };
 
+function textHtml(t) {
+  // Einfache Auszeichnung: "## Überschrift", "• " oder "- " = Aufzählung, eingerückte Zeile = Unterzeile, **fett**
+  const fett = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  let out = "", liste = false;
+  const zu = () => { if (liste) { out += "</ul>"; liste = false; } };
+  for (const roh of String(t).split("\n")) {
+    const z = roh.replace(/\s+$/, "");
+    if (!z.trim()) { zu(); continue; }
+    if (/^##\s+/.test(z)) { zu(); out += `<div class="h">${fett(z.replace(/^##\s+/, ""))}</div>`; continue; }
+    if (/^\s*[•\-–]\s+/.test(z) && !/^\s{2,}/.test(z)) { if (!liste) { out += "<ul>"; liste = true; } out += `<li>${fett(z.replace(/^\s*[•\-–]\s+/, ""))}`; continue; }
+    if (/^\s{2,}/.test(z)) { out += `<div class="sub">${fett(z.trim())}</div>`; continue; }
+    zu(); out += `<p>${fett(z)}</p>`;
+  }
+  zu();
+  return out.replace(/<li>(.*?)(?=<li>|<\/ul>)/gs, "<li>$1</li>");
+}
+
 async function ladeVerlauf() {
   const el = $("verlauf");
   try {
     const kan = auswahl();
     const { nachrichten } = await post({ a: "verlauf", code: store.get("code"), kanaele: kan.length ? kan : ["-"] });
     el.className = "";
-    el.innerHTML = nachrichten.length ? nachrichten.map((n) =>
-      `<div class="msg"><div><span class="chip">${esc(n.kanal_name)}</span><span class="muted">${fmt(n.erstellt_am)}</span></div>
-       <div class="t">${esc(n.titel)}</div>${n.text ? `<div class="b">${esc(n.text)}</div>` : ""}</div>`).join("")
+    el.innerHTML = nachrichten.length ? nachrichten.map((n, i) =>
+      `<details class="msg" ${i === 0 ? "open" : ""}><summary><div><span class="chip">${esc(n.kanal_name)}</span><span class="muted">${fmt(n.erstellt_am)}</span></div>
+       <div class="t"><span>${esc(n.titel)}</span></div></summary>${n.text ? `<div class="b">${textHtml(n.text)}</div>` : ""}</details>`).join("")
       : '<span class="muted">Noch keine Hinweise.</span>';
   } catch (e) { el.className = "warn"; el.textContent = e.message; }
 }
