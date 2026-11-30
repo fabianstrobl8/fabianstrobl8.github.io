@@ -11,18 +11,19 @@
 <meta name="apple-mobile-web-app-title" content="Hinweise">
 <meta name="theme-color" content="#e0333c">
 <style>
-  :root{--bg:#f6f7f5;--card:#fff;--text:#1c1f1d;--muted:#667069;--line:#e3e6e2;--accent:#0f5132;--accent-soft:#e3f1e9;--warn:#9a3412}
-  @media (prefers-color-scheme:dark){:root{--bg:#121513;--card:#1b1f1c;--text:#eef1ee;--muted:#9aa49d;--line:#2b312d;--accent:#5fc28f;--accent-soft:#1d3327;--warn:#fb923c}}
+  :root{--bg:#fbf6f3;--card:#fff;--text:#2a1d18;--muted:#7a6a63;--line:#f0e2da;--accent:#e2462f;--accent-soft:#ffe9df;--warn:#b42318;--grad:linear-gradient(135deg,#ff8a3d,#e0333c)}
+  @media (prefers-color-scheme:dark){:root{--bg:#17110f;--card:#221917;--text:#f6eeea;--muted:#b3a49d;--line:#3a2b26;--accent:#ff7a45;--accent-soft:#3b221a;--warn:#fca5a5;--grad:linear-gradient(135deg,#ff8a3d,#e0333c)}}
   *{box-sizing:border-box}
   body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);
        padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
   header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+  h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   h1{font-size:24px;margin:0}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
   label.k{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:17px}
   input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
   input[type=text]{width:100%;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);letter-spacing:2px;text-transform:uppercase}
-  button{font-size:17px;padding:12px 16px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-weight:600;width:100%;margin-top:10px}
+  button{font-size:17px;padding:12px 16px;border-radius:10px;border:0;background:var(--grad);color:#fff;font-weight:600;width:100%;margin-top:10px;box-shadow:0 4px 12px rgba(224,51,60,.25)}
   button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line);width:auto;margin:0;padding:8px 12px;font-size:15px}
   .muted{color:var(--muted);font-size:14px}
   .status{font-size:14px;margin-top:8px}
