@@ -8,48 +8,128 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Hinweise">
-<meta name="theme-color" content="#e0333c">
+<meta name="theme-color" content="#fbf6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17110f" media="(prefers-color-scheme: dark)">
 <style>
-  :root{--bg:#fbf6f3;--card:#fff;--text:#2a1d18;--muted:#7a6a63;--line:#f0e2da;--accent:#e2462f;--accent-soft:#ffe9df;--warn:#b42318;--grad:linear-gradient(135deg,#ff8a3d,#e0333c)}
-  @media (prefers-color-scheme:dark){:root{--bg:#17110f;--card:#221917;--text:#f6eeea;--muted:#b3a49d;--line:#3a2b26;--accent:#ff7a45;--accent-soft:#3b221a;--warn:#fca5a5;--grad:linear-gradient(135deg,#ff8a3d,#e0333c)}}
-  *{box-sizing:border-box}
-  body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);
-       padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
-  header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
-  h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  h1{font-size:24px;margin:0}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
-  label.k{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:17px}
-  input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
-  input[type=text]{width:100%;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);letter-spacing:2px;text-transform:uppercase}
-  button{font-size:17px;padding:12px 16px;border-radius:10px;border:0;background:var(--grad);color:#fff;font-weight:600;width:100%;margin-top:10px;box-shadow:0 4px 12px rgba(224,51,60,.25)}
-  button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line);width:auto;margin:0;padding:8px 12px;font-size:15px}
+  :root{
+    --bg:#fbf6f3;--card:#fff;--text:#2a1d18;--muted:#86766f;--line:#f0e2da;--soft:#fdf1ea;
+    --accent:#e2462f;--accent-soft:#ffe9df;--warn:#b42318;--ok:#1f7a4d;--shadow:0 1px 2px rgba(60,30,20,.05),0 6px 20px rgba(60,30,20,.06);
+    --grad:linear-gradient(135deg,#ff8a3d,#e0333c);
+    --k-sportunion:#2563eb;--k-fcjugend:#16a34a;--k-privat:#e2462f;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#17110f;--card:#221917;--text:#f6eeea;--muted:#ad9d96;--line:#3a2b26;--soft:#2a1f1c;
+    --accent:#ff7a45;--accent-soft:#3b221a;--warn:#fca5a5;--ok:#6ee7a8;--shadow:none;
+    --k-sportunion:#7aa2ff;--k-fcjugend:#5fd68a;--k-privat:#ff8a5c;
+  }}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg)}
+  body{margin:0 auto;max-width:640px;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);
+       padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
+  button{font:inherit;cursor:pointer}
+  .hidden{display:none!important}
   .muted{color:var(--muted);font-size:14px}
-  .status{font-size:14px;margin-top:8px}
-  .msg{border-top:1px solid var(--line);padding:12px 0}
-  .msg:first-of-type{border-top:0}
-  .msg summary{list-style:none;cursor:pointer}
-  .msg summary::-webkit-details-marker{display:none}
-  .msg .t{font-weight:700;font-size:17px;margin-top:4px;display:flex;justify-content:space-between;gap:8px}
-  .msg .t::after{content:"›";color:var(--muted);transform:rotate(90deg);transition:transform .2s}
-  .msg[open] .t::after{transform:rotate(-90deg)}
-  .msg .b{margin-top:10px}
-  .b .h{font-weight:700;font-size:15px;color:var(--accent);margin:14px 0 6px;letter-spacing:.2px}
-  .b .h:first-child{margin-top:0}
-  .b ul{margin:0;padding-left:0;list-style:none}
-  .b li{position:relative;padding:5px 0 5px 16px;border-bottom:1px solid var(--line)}
-  .b li:last-child{border-bottom:0}
-  .b li::before{content:"";position:absolute;left:2px;top:13px;width:6px;height:6px;border-radius:50%;background:var(--grad)}
-  .b .sub{color:var(--muted);font-size:14px;padding-left:16px}
-  .b p{margin:4px 0}
-  .chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
   .warn{color:var(--warn)}
-  .hidden{display:none}
+
+  /* Kopf */
+  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px 0 8px;margin:0 -16px;padding-left:16px;padding-right:16px}
+  .top{display:flex;align-items:center;gap:12px}
+  .logo{width:38px;height:38px;border-radius:11px;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;box-shadow:0 1px 2px rgba(0,0,0,.12);flex:none}
+  .titel{flex:1;min-width:0}
+  h1{font-size:22px;margin:0;line-height:1.1}
+  .datum{color:var(--muted);font-size:13px;margin-top:2px}
+  .icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);display:grid;place-items:center;flex:none}
+  .icon-btn svg{width:20px;height:20px}
+  .icon-btn.dreht svg{animation:dreh .8s linear infinite}
+  @keyframes dreh{to{transform:rotate(360deg)}}
+
+  /* Filter */
+  .filter{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+  .filter::-webkit-scrollbar{display:none}
+  .fchip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+  .fchip .dot{width:8px;height:8px;border-radius:50%;background:var(--kf,var(--accent))}
+  .fchip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+  /* Banner */
+  .banner{display:flex;gap:12px;align-items:center;background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin:12px 0 4px}
+  .banner .bt{flex:1;font-size:14px}
+  .banner b{display:block;font-size:15px}
+  .pill{border:0;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;padding:9px 14px;font-size:14px;flex:none}
+
+  /* Verlauf */
+  .tag{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:22px 4px 8px}
+  .msg{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 10px;box-shadow:var(--shadow);overflow:hidden;
+       border-left:4px solid var(--k,var(--accent))}
+  .msg summary{list-style:none;cursor:pointer;padding:14px 16px 13px 14px}
+  .msg summary::-webkit-details-marker{display:none}
+  .meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+  .meta .kn{font-weight:700;color:var(--k,var(--accent))}
+  .meta .zeit{margin-left:auto}
+  .t{font-weight:700;font-size:17px;margin-top:4px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .t::after{content:"";flex:none;width:8px;height:8px;margin-top:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+  .msg[open] .t::after{transform:rotate(-135deg);margin-top:11px}
+  .vorschau{color:var(--muted);font-size:14px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .msg[open] .vorschau{display:none}
+
+  .b{padding:0 16px 14px 14px}
+  .b .abs{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:8px}
+  .b .abs:first-child{margin-top:0}
+  .b .h{font-weight:700;font-size:14px;color:var(--text);margin:0 0 4px;display:flex;align-items:center;gap:6px}
+  .b ul{margin:0;padding:0;list-style:none}
+  .b li{padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+  .b li:first-child{border-top:0}
+  .b .sub{color:var(--muted);font-size:13.5px;margin-top:1px}
+  .b p{margin:6px 0;font-size:15px}
+  .b > p:first-child{margin-top:0}
+  .leer{text-align:center;padding:48px 16px;color:var(--muted)}
+  .leer .gross{font-size:40px;margin-bottom:6px}
+
+  /* Karten (Code, iOS) */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:var(--shadow)}
+  input[type=text]{width:100%;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+  .haupt{font-size:16px;padding:13px 16px;border-radius:12px;border:0;background:var(--grad);color:#fff;font-weight:700;width:100%;margin-top:12px;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  .neben{font-size:15px;padding:11px 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);width:100%;margin-top:8px}
+
+  /* Einstellungen */
+  dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;background:var(--card);color:var(--text);border-radius:22px 22px 0 0;
+         max-height:88vh;padding-bottom:env(safe-area-inset-bottom)}
+  dialog::backdrop{background:rgba(20,10,5,.45)}
+  dialog[open]{animation:hoch .22s ease-out}
+  @keyframes hoch{from{transform:translateY(40px);opacity:.4}}
+  .sheet{padding:10px 18px 20px}
+  .griff{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+  .sheet-kopf{display:flex;align-items:center;justify-content:space-between}
+  .sheet h2{font-size:19px;margin:0}
+  .sheet h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:20px 0 8px}
+  .liste{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .zeile{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);font-size:16px}
+  .zeile:first-child{border-top:0}
+  .zeile .dot{width:10px;height:10px;border-radius:50%;background:var(--kf,var(--accent));flex:none}
+  .zeile span{flex:1}
+  .schalter{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:none;margin:0}
+  .schalter::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+  .schalter:checked{background:var(--ok)}
+  .schalter:checked::after{transform:translateX(18px)}
+  .status{font-size:14px;margin-top:10px}
+  .status.ok{color:var(--ok)}
 </style>
 </head>
 <body>
-<header><h1>Hinweise</h1><button class="ghost hidden" id="reload">Aktualisieren</button></header>
+<header>
+  <div class="top">
+    <div class="logo">!</div>
+    <div class="titel"><h1>Hinweise</h1><div class="datum" id="datum"></div></div>
+    <button class="icon-btn hidden" id="reload" aria-label="Aktualisieren">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+    <button class="icon-btn hidden" id="einstBtn" aria-label="Einstellungen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+  <div class="filter hidden" id="filter"></div>
+</header>
 
 <div class="card hidden" id="iosHint">
   <b>Zuerst zum Home-Bildschirm hinzufügen</b>
@@ -60,22 +140,31 @@
   <b>Zugangscode</b>
   <p class="muted">Einmal eingeben, das Gerät merkt sich den Code.</p>
   <input type="text" id="code" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="CODE">
-  <button id="codeBtn">Weiter</button>
+  <button class="haupt" id="codeBtn">Weiter</button>
   <div class="status warn" id="codeErr"></div>
 </div>
 
-<div class="hidden" id="main">
-  <div class="card">
-    <b>Mitteilungen auf diesem Gerät</b>
-    <div id="kanaele"></div>
-    <button id="aboBtn">Mitteilungen aktivieren</button>
+<main class="hidden" id="main">
+  <div class="banner hidden" id="pushBanner">
+    <div class="bt"><b>Mitteilungen sind aus</b>Damit neue Hinweise aufs Handy kommen.</div>
+    <button class="pill" id="bannerBtn">Aktivieren</button>
+  </div>
+  <div id="verlauf"><div class="leer">Wird geladen …</div></div>
+</main>
+
+<dialog id="einst">
+  <div class="sheet">
+    <div class="griff"></div>
+    <div class="sheet-kopf"><h2>Einstellungen</h2><button class="icon-btn" id="einstZu" aria-label="Schließen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <h3>Mitteilungen auf diesem Gerät</h3>
+    <div class="liste" id="kanaele"></div>
+    <button class="haupt" id="aboBtn">Mitteilungen aktivieren</button>
     <div class="status muted" id="aboStatus"></div>
+    <h3>Gerät</h3>
+    <button class="neben" id="abmelden">Zugangscode auf diesem Gerät vergessen</button>
   </div>
-  <div class="card">
-    <b>Verlauf</b>
-    <div id="verlauf" class="muted" style="margin-top:8px">Wird geladen …</div>
-  </div>
-</div>
+</dialog>
 
 <script>
 const API = "https://usqwaxmiqjmdagfmaqjl.supabase.co/functions/v1/hinweise";
@@ -83,12 +172,14 @@ const $ = (id) => document.getElementById(id);
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
 };
-let info = null, sw = null;
+let info = null, sw = null, pushAktiv = false, alle = [], filter = store.get("filter") || "alle";
 
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 if (isIOS && !standalone) $("iosHint").classList.remove("hidden");
+$("datum").textContent = new Date().toLocaleDateString("de-AT", { weekday: "long", day: "numeric", month: "long" });
 
 async function post(body) {
   const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -101,10 +192,19 @@ function b64ToUint8(b64) {
   const raw = atob((b64 + p).replace(/-/g, "+").replace(/_/g, "/"));
   return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
 }
-function fmt(ts) {
-  return new Date(ts).toLocaleString("de-AT", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+const kanalId = (name) => (info?.kanaele.find((k) => k.name === name) || {}).id || "";
+const kFarbe = (id) => `var(--k-${id || "privat"}, var(--accent))`;
+
+function tagName(d) {
+  const heute = new Date(); heute.setHours(0, 0, 0, 0);
+  const t = new Date(d); t.setHours(0, 0, 0, 0);
+  const diff = Math.round((heute - t) / 864e5);
+  if (diff === 0) return "Heute";
+  if (diff === 1) return "Gestern";
+  return t.toLocaleDateString("de-AT", { weekday: "long", day: "numeric", month: "long" });
 }
-function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+const uhr = (ts) => new Date(ts).toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" });
 
 async function start() {
   info = await fetch(API).then((r) => r.json());
@@ -125,24 +225,35 @@ $("codeBtn").onclick = async () => {
 async function showMain() {
   $("main").classList.remove("hidden");
   $("reload").classList.remove("hidden");
+  $("einstBtn").classList.remove("hidden");
   let gewaehlt = JSON.parse(store.get("kanaele") || "null");
   if ("serviceWorker" in navigator) {
-    sw = await navigator.serviceWorker.register("sw.js");
-    const sub = await sw.pushManager?.getSubscription();
-    if (sub) {
-      const g = await post({ a: "geraet", code: store.get("code"), endpoint: sub.endpoint }).catch(() => ({}));
-      if (g.kanaele) { gewaehlt = g.kanaele; $("aboBtn").textContent = "Auswahl speichern"; $("aboStatus").textContent = "✓ Mitteilungen sind aktiv."; }
-    }
+    try {
+      sw = await navigator.serviceWorker.register("sw.js");
+      const sub = await sw.pushManager?.getSubscription();
+      if (sub) {
+        const g = await post({ a: "geraet", code: store.get("code"), endpoint: sub.endpoint }).catch(() => ({}));
+        if (g.kanaele) { gewaehlt = g.kanaele; pushAktiv = true; }
+      }
+    } catch {}
   }
   if (!gewaehlt) gewaehlt = info.kanaele.map((k) => k.id);
   $("kanaele").innerHTML = info.kanaele.map((k) =>
-    `<label class="k"><input type="checkbox" value="${esc(k.id)}" ${gewaehlt.includes(k.id) ? "checked" : ""}> ${esc(k.name)}</label>`).join("");
+    `<label class="zeile" style="--kf:${kFarbe(k.id)}"><i class="dot"></i><span>${esc(k.name)}</span>
+     <input class="schalter" type="checkbox" value="${esc(k.id)}" ${gewaehlt.includes(k.id) ? "checked" : ""}></label>`).join("");
+  zeigePushStatus();
   ladeVerlauf();
+}
+
+function zeigePushStatus() {
+  $("pushBanner").classList.toggle("hidden", pushAktiv);
+  $("aboBtn").textContent = pushAktiv ? "Auswahl speichern" : "Mitteilungen aktivieren";
+  if (pushAktiv && !$("aboStatus").textContent) { $("aboStatus").className = "status ok"; $("aboStatus").textContent = "✓ Mitteilungen sind aktiv."; }
 }
 
 function auswahl() { return [...document.querySelectorAll("#kanaele input:checked")].map((i) => i.value); }
 
-$("aboBtn").onclick = async () => {
+async function abonnieren() {
   const st = $("aboStatus");
   st.className = "status muted"; st.textContent = "…";
   try {
@@ -156,43 +267,87 @@ $("aboBtn").onclick = async () => {
     const kan = auswahl();
     store.set("kanaele", JSON.stringify(kan));
     await post({ a: "abo", code: store.get("code"), subscription: sub.toJSON(), kanaele: kan, bezeichnung: navigator.userAgent.slice(0, 120) });
+    pushAktiv = true;
+    st.className = "status ok";
     st.textContent = kan.length ? "✓ Gespeichert. Mitteilungen kommen für: " + info.kanaele.filter((k) => kan.includes(k.id)).map((k) => k.name).join(", ") : "✓ Gespeichert – keine Kanäle gewählt.";
-    $("aboBtn").textContent = "Auswahl speichern";
+    zeigePushStatus();
     ladeVerlauf();
   } catch (e) { st.className = "status warn"; st.textContent = e.message; }
-};
+}
+$("aboBtn").onclick = abonnieren;
+$("bannerBtn").onclick = () => { $("einst").showModal(); };
+$("einstBtn").onclick = () => $("einst").showModal();
+$("einstZu").onclick = () => $("einst").close();
+$("einst").addEventListener("click", (e) => { if (e.target === $("einst")) $("einst").close(); });
+$("abmelden").onclick = () => { if (confirm("Zugangscode auf diesem Gerät vergessen?")) { store.del("code"); location.reload(); } };
 
 function textHtml(t) {
-  // Einfache Auszeichnung: "## Überschrift", "• " oder "- " = Aufzählung, eingerückte Zeile = Unterzeile, **fett**
+  // Auszeichnung: "## Überschrift" = Abschnitt, "• "/"- " = Aufzählung, eingerückte Zeile = Unterzeile, **fett**
   const fett = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-  let out = "", liste = false;
-  const zu = () => { if (liste) { out += "</ul>"; liste = false; } };
+  let out = "", liste = false, abs = false, li = false;
+  const liZu = () => { if (li) { out += "</li>"; li = false; } };
+  const listeZu = () => { liZu(); if (liste) { out += "</ul>"; liste = false; } };
+  const absZu = () => { listeZu(); if (abs) { out += "</div>"; abs = false; } };
   for (const roh of String(t).split("\n")) {
     const z = roh.replace(/\s+$/, "");
-    if (!z.trim()) { zu(); continue; }
-    if (/^##\s+/.test(z)) { zu(); out += `<div class="h">${fett(z.replace(/^##\s+/, ""))}</div>`; continue; }
-    if (/^\s*[•\-–]\s+/.test(z) && !/^\s{2,}/.test(z)) { if (!liste) { out += "<ul>"; liste = true; } out += `<li>${fett(z.replace(/^\s*[•\-–]\s+/, ""))}`; continue; }
+    if (!z.trim()) { listeZu(); continue; }
+    if (/^##\s+/.test(z)) { absZu(); out += `<div class="abs"><div class="h">${fett(z.replace(/^##\s+/, ""))}</div>`; abs = true; continue; }
+    if (/^\s*[•\-–]\s+/.test(z) && !/^\s{2,}/.test(z)) { liZu(); if (!liste) { out += "<ul>"; liste = true; } out += `<li>${fett(z.replace(/^\s*[•\-–]\s+/, ""))}`; li = true; continue; }
     if (/^\s{2,}/.test(z)) { out += `<div class="sub">${fett(z.trim())}</div>`; continue; }
-    zu(); out += `<p>${fett(z)}</p>`;
+    listeZu(); out += `<p>${fett(z)}</p>`;
   }
-  zu();
-  return out.replace(/<li>(.*?)(?=<li>|<\/ul>)/gs, "<li>$1</li>");
+  absZu();
+  return out;
+}
+function vorschau(t) {
+  const z = String(t || "").split("\n").map((s) => s.trim()).filter((s) => s && !s.startsWith("##"));
+  return z.slice(0, 2).map((s) => s.replace(/^[•\-–]\s+/, "").replace(/\*\*/g, "")).join(" · ");
+}
+
+function zeigeFilter() {
+  const da = [...new Set(alle.map((n) => kanalId(n.kanal_name)))];
+  const ks = info.kanaele.filter((k) => da.includes(k.id));
+  if (ks.length < 2) { $("filter").classList.add("hidden"); filter = "alle"; return; }
+  if (filter !== "alle" && !ks.some((k) => k.id === filter)) filter = "alle";
+  $("filter").innerHTML = `<button class="fchip" data-f="alle" aria-pressed="${filter === "alle"}">Alle</button>` +
+    ks.map((k) => `<button class="fchip" data-f="${esc(k.id)}" style="--kf:${kFarbe(k.id)}" aria-pressed="${filter === k.id}"><i class="dot"></i>${esc(k.name)}</button>`).join("");
+  $("filter").classList.remove("hidden");
+  $("filter").querySelectorAll("button").forEach((b) => b.onclick = () => { filter = b.dataset.f; store.set("filter", filter); zeigeFilter(); zeigeVerlauf(); });
+}
+
+function zeigeVerlauf() {
+  const el = $("verlauf");
+  const liste = alle.filter((n) => filter === "alle" || kanalId(n.kanal_name) === filter);
+  if (!liste.length) { el.innerHTML = '<div class="leer"><div class="gross">🌤️</div>Noch keine Hinweise.</div>'; return; }
+  let out = "", letzterTag = "";
+  liste.forEach((n, i) => {
+    const tg = tagName(n.erstellt_am);
+    if (tg !== letzterTag) { out += `<div class="tag">${esc(tg)}</div>`; letzterTag = tg; }
+    const id = kanalId(n.kanal_name);
+    out += `<details class="msg" style="--k:${kFarbe(id)}" ${i === 0 ? "open" : ""}><summary>
+        <div class="meta"><span class="kn">${esc(n.kanal_name)}</span><span class="zeit">${uhr(n.erstellt_am)}</span></div>
+        <div class="t"><span>${esc(n.titel)}</span></div>
+        ${n.text ? `<div class="vorschau">${esc(vorschau(n.text))}</div>` : ""}</summary>
+        ${n.text ? `<div class="b">${textHtml(n.text)}</div>` : ""}</details>`;
+  });
+  el.innerHTML = out;
 }
 
 async function ladeVerlauf() {
-  const el = $("verlauf");
+  const el = $("verlauf"), btn = $("reload");
+  btn.classList.add("dreht");
   try {
     const kan = auswahl();
     const { nachrichten } = await post({ a: "verlauf", code: store.get("code"), kanaele: kan.length ? kan : ["-"] });
-    el.className = "";
-    el.innerHTML = nachrichten.length ? nachrichten.map((n, i) =>
-      `<details class="msg" ${i === 0 ? "open" : ""}><summary><div><span class="chip">${esc(n.kanal_name)}</span><span class="muted">${fmt(n.erstellt_am)}</span></div>
-       <div class="t"><span>${esc(n.titel)}</span></div></summary>${n.text ? `<div class="b">${textHtml(n.text)}</div>` : ""}</details>`).join("")
-      : '<span class="muted">Noch keine Hinweise.</span>';
-  } catch (e) { el.className = "warn"; el.textContent = e.message; }
+    alle = nachrichten || [];
+    zeigeFilter();
+    zeigeVerlauf();
+  } catch (e) { el.innerHTML = `<div class="leer warn">${esc(e.message)}</div>`; }
+  finally { btn.classList.remove("dreht"); }
 }
 $("reload").onclick = ladeVerlauf;
-document.addEventListener("visibilitychange", () => { if (!document.hidden && store.get("code")) ladeVerlauf(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && store.get("code") && info) ladeVerlauf(); });
+navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data === "reload" && store.get("code")) ladeVerlauf(); });
 start().catch((e) => { document.body.insertAdjacentHTML("beforeend", `<p class="warn">${esc(e.message)}</p>`); });
 </script>
 </body>
