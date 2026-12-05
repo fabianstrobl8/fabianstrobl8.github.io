@@ -136,6 +136,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .winner{position:absolute;inset:0;display:grid;place-items:center;background:rgba(13,13,15,.86);text-align:center;animation:pop .6s both;z-index:5}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
 .confetti i{position:absolute;top:-3vh;width:1.2vh;height:2vh;animation:fall 3.5s linear forwards}
+.quiet .snow,.quiet .bfoot,.quiet .navhint{display:none}
+#beamer.quiet{background:#0a0a0b}
+.memo{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+.candle{position:relative;width:5vh;height:16vh;background:linear-gradient(90deg,#e9e3d6,#fffaf0 50%,#d8d1c2);border-radius:.6vh;margin-bottom:6vh}
+.candle:before{content:"";position:absolute;left:50%;top:-1.6vh;width:.3vh;height:1.8vh;background:#333;transform:translateX(-50%)}
+.flame{position:absolute;left:50%;top:-7vh;width:2.6vh;height:5.4vh;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 70%,#fff6c8 0%,#ffcf4d 40%,#ff8a1f 75%,transparent 76%);border-radius:50% 50% 45% 45%/60% 60% 40% 40%;animation:flick 2.2s ease-in-out infinite;filter:drop-shadow(0 0 2.6vh rgba(255,190,80,.7))}
+@keyframes flick{0%,100%{transform:translateX(-50%) scale(1) rotate(-1deg)}50%{transform:translateX(-50%) scale(1.05,.95) rotate(1.5deg)}}
+.memo h1{font-size:9vh;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.memo .sub{color:#bdb8ae;max-width:70vw}
 .bfoot{position:absolute;left:5vw;right:5vw;bottom:1.6vh;display:flex;justify-content:space-between;font-size:1.8vh;color:#6d6a66}
 .navhint{position:fixed;right:1vw;bottom:1vh;font-size:1.6vh;color:#555}
 
@@ -224,6 +233,7 @@ function defaultProgram(){
   return { settings:{ event:'Jugendweihnachtsfeier 2026', club:'FCU Kapelln', logo:'', prize:'einen Fußball' },
   modules:[
     {id:uid(), type:'title', title:'Jugendweihnachtsfeier 2026', sub:'FCU Kapelln Nachwuchs', note:'Freitag, 11. Dezember 2026 · Gasthaus Nährer'},
+    {id:uid(), type:'title', quiet:true, title:'Gedenkminute', sub:'Wir denken an alle, die nicht mehr bei uns sind.', note:''},
     {id:uid(), type:'join', title:'Spielt mit beim Weihnachtsquiz!', sub:'Ein Handy pro Familie · QR-Code scannen · Familienname eingeben'},
     {id:uid(), type:'team', name:'Fußballkindergarten', label:'Unsere Jüngsten', trainers:['Bettina Hieger'], highlights:[], photos:[]},
     {id:uid(), type:'quiz', title:'Quizrunde 1', questions:[
@@ -358,10 +368,13 @@ function beamerRender(){
   const key = JSON.stringify([S.rev]);
   B.lastKey = key;
   const el = $('#bstage');
-  if (!m){ el.innerHTML = head() + `<div class="bbody"><div class="titlewrap">${crest('titlecrest')}<div><div class="kicker">${esc(P.settings?.club)}</div><h1 class="mega">${esc(P.settings?.event)}</h1><div class="redbar"></div><div class="sub">Gleich geht's los …</div></div></div></div>`; return; }
+  if (!m){ $('#beamer').classList.remove('quiet'); el.innerHTML = head() + `<div class="bbody"><div class="titlewrap">${crest('titlecrest')}<div><div class="kicker">${esc(P.settings?.club)}</div><h1 class="mega">${esc(P.settings?.event)}</h1><div class="redbar"></div><div class="sub">Gleich geht's los …</div></div></div></div>`; return; }
   const idx = P.modules.indexOf(m);
   let h = '';
-  if (m.type === 'title'){
+  $('#beamer').classList.toggle('quiet', !!(m.type === 'title' && m.quiet));
+  if (m.type === 'title' && m.quiet){
+    h = `<div class="bbody"><div class="memo"><div class="candle"><div class="flame"></div></div><h1>${esc(m.title)}</h1>${m.sub?`<div class="sub" style="font-size:4vh;margin-top:3vh">${esc(m.sub)}</div>`:''}${m.note?`<div class="sub">${esc(m.note)}</div>`:''}</div></div>`;
+  } else if (m.type === 'title'){
     h = head() + `<div class="bbody"><div class="titlewrap">${crest('titlecrest')}<div><div class="kicker">${esc(m.sub||'')}</div><h1 class="mega">${esc(m.title)}</h1><div class="redbar"></div><div class="sub">${esc(m.note||'')}</div></div></div></div>`;
   } else if (m.type === 'join'){
     h = head('Quiz') + `<div class="bbody"><div class="joinwrap"><div class="qr" id="qr"></div><div><div class="kicker">Mitmachen</div><h1 class="big">${esc(m.title)}</h1><div class="sub">${esc(m.sub||'')}</div><div class="url">${esc(playerUrl().replace(/^https?:\/\//,''))}</div><div class="sub" style="margin-top:4vh"><span class="count" id="pcount">0</span> Familien sind dabei</div><div class="chips" id="pchips"></div></div></div></div>`;
@@ -571,6 +584,8 @@ async function playerRender(changed){
         top = mine === undefined ? `<div class="feedback no">Verpasst</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(q.options[q.correct])}</b></p>`
           : ok ? `<div class="feedback ok">Tooor! ⚽</div><p class="mut" style="text-align:center">${esc(q.options[q.correct])}</p>` : `<div class="feedback no">Daneben</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(q.options[q.correct])}</b></p>`; }
     } else top = `<div class="watch">👀</div><p style="text-align:center">Schaut auf die Leinwand – gleich kommt die Frage!</p>`;
+  } else if (m && m.type === 'title' && m.quiet){
+    top = `<div class="watch">🕯️</div><p style="text-align:center">${esc(m.title)}</p>`;
   } else if (m && m.type === 'wheel'){
     top = `<div class="watch">🎡</div><p style="text-align:center">Das Glücksrad entscheidet! Schaut auf die Leinwand.</p>`;
   } else {
@@ -752,7 +767,8 @@ function editModule(m){
   const back = `<div class="row2" style="margin-bottom:12px"><button class="btn" id="back">◀ Zur Liste</button><button class="btn pri" id="save2">💾 Speichern</button></div>`;
   let f = '';
   const inp = (k, label, v, ph='') => `<label class="lbl">${label}</label><input data-k="${k}" value="${esc(v??'')}" placeholder="${esc(ph)}">`;
-  if (m.type==='title') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (gold)',m.sub) + inp('note','Zeile darunter',m.note);
+  if (m.type==='title') f = inp('title','Titel',m.title) + inp('sub', m.quiet ? 'Text darunter' : 'Zeile darüber (gold)',m.sub) + inp('note', m.quiet ? 'Zweite Zeile (optional)' : 'Zeile darunter',m.note) +
+     `<label class="lbl"><input type="checkbox" data-c="quiet" ${m.quiet?'checked':''} style="width:auto;margin-right:8px">Ruhige Darstellung (Gedenken: Kerze, kein Schnee)</label>`;
   if (m.type==='join') f = inp('title','Überschrift',m.title) + inp('sub','Hinweis',m.sub);
   if (m.type==='team') f = inp('name','Mannschaft (z. B. U9)',m.name) + inp('label','Untertitel (optional)',m.label) +
      `<label class="lbl">Trainer:innen (eine pro Zeile)</label><textarea data-l="trainers" rows="3">${esc((m.trainers||[]).join('\n'))}</textarea>
