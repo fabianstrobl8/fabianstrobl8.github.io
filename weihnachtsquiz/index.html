@@ -157,6 +157,18 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 @keyframes flick{0%,100%{transform:translateX(-50%) scale(1) rotate(-1deg)}50%{transform:translateX(-50%) scale(1.05,.95) rotate(1.5deg)}}
 .memo h1{font-size:85.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 .memo .sub{color:#bdb8ae;max-width:1344px}
+.podium3{display:flex;justify-content:center;align-items:flex-end;gap:28px;margin-top:30px;flex:1}
+.pcol{width:420px;display:flex;flex-direction:column;align-items:center}
+.pwho{text-align:center;opacity:0;transform:translateY(30px) scale(.9);transition:all .7s cubic-bezier(.2,.8,.3,1.2);min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:16px}
+.pwho.on{opacity:1;transform:none}
+.pmedal{font-size:72px;line-height:1}
+.pname{font-family:"Barlow Condensed";font-weight:800;font-size:54px;line-height:1;text-transform:uppercase;margin-top:8px;max-width:420px;overflow-wrap:anywhere}
+.p1 .pname{font-size:66px;color:var(--gold)}
+.pval{font-family:"Barlow Condensed";font-weight:800;font-size:44px;margin-top:6px}
+.psub{font-size:22px;color:var(--mut)}
+.pblock{width:100%;border-radius:14px 14px 0 0;background:linear-gradient(180deg,#3a3a42,#222227);display:flex;justify-content:center;padding-top:14px}
+.p1 .pblock{background:linear-gradient(180deg,var(--red),var(--red2))}
+.pblock span{font-family:"Barlow Condensed";font-weight:800;font-size:90px;line-height:1;color:rgba(255,255,255,.85)}
 .bfoot{position:absolute;left:96px;right:96px;bottom:15.2px;display:flex;justify-content:space-between;font-size:17.1px;color:#6d6a66}
 .navhint{position:fixed;right:19.2px;bottom:9.5px;font-size:15.2px;color:#555}
 
@@ -233,7 +245,7 @@ const LS = k => 'fcuq_' + EVENT + '_' + k;
 const TYPES = {
   title:{n:'Titel / Text', i:'🎄'}, join:{n:'Anmeldung (QR-Code)', i:'📱'}, team:{n:'Mannschaft', i:'⚽'},
   quiz:{n:'Quizrunde', i:'❓'}, whois:{n:'Wer ist das?', i:'🕵️'}, estimate:{n:'Schätzfragen', i:'🔢'},
-  standings:{n:'Zwischenstand', i:'📊'}, wheel:{n:'Glücksrad-Finale', i:'🎡'}
+  standings:{n:'Zwischenstand', i:'📊'}, ceremony:{n:'Siegerehrung (3–2–1)', i:'🏆'}, wheel:{n:'Glücksrad-Finale', i:'🎡'}
 };
 const QTYPES = ['quiz','whois','estimate'];
 const LET = ['A','B','C','D'];
@@ -270,10 +282,11 @@ function defaultProgram(){
       {text:'Welche Karte bekommt ein Spieler, der vom Platz fliegt?', options:['Gelb','Rot','Grün','Blau'], correct:1, limit:10},
       {text:'Wo darf der Tormann den Ball mit den Händen nehmen?', options:['Im Mittelkreis','Im eigenen Strafraum','Überall','Nur beim Einwurf'], correct:1, limit:10},
       {text:'Wer bringt bei uns am 24. Dezember die Geschenke?', options:['Der Weihnachtsmann','Der Nikolaus','Das Christkind','Der Krampus'], correct:2, limit:10}]},
-    {id:uid(), type:'standings', title:'Zwischenstand', teams:true},
+    {id:uid(), type:'standings', title:'Zwischenstand', teams:false},
     {id:uid(), type:'team', name:'U12', label:'', trainers:['Sebastian Höfler','Sebastian Matzunski'], highlights:[], photos:[]},
-    {id:uid(), type:'standings', title:'Endstand & beste Mannschaft', teams:true},
+    {id:uid(), type:'ceremony', title:'Siegerehrung', mode:'families'},
     {id:uid(), type:'wheel', title:'Glücksrad-Finale', top:5},
+    {id:uid(), type:'ceremony', title:'Beste Mannschaft', mode:'teams'},
     {id:uid(), type:'title', title:'Frohe Weihnachten!', sub:'Danke an alle Trainerinnen, Trainer, Eltern und Kinder', note:'FCU Kapelln Nachwuchs'}
   ]};
 }
@@ -408,6 +421,8 @@ function beamerRender(){
     h = head(m.title) + `<div class="bbody">${renderQuestion(m)}</div>`;
   } else if (m.type === 'standings'){
     h = head(m.title) + `<div class="bbody" id="standbody"></div>`;
+  } else if (m.type === 'ceremony'){
+    h = head(m.mode === 'teams' ? 'Beste Mannschaft' : 'Siegerehrung') + `<div class="bbody" id="cerbody"></div>`;
   } else if (m.type === 'wheel'){
     h = head(m.title) + `<div class="bbody" id="wheelbody"></div>`;
   }
@@ -478,6 +493,7 @@ function beamerLive(force){
     }
   }
   if (m.type === 'standings') renderStandings(m);
+  if (m.type === 'ceremony') renderCeremony(m, force);
   if (m.type === 'wheel') renderWheel(m, false);
 }
 function estimateView(q, ans){
@@ -498,6 +514,23 @@ function renderStandings(m){
   const max = Math.max(1, ...ts.map(t=>t.avg));
   el.innerHTML = `<div class="stand" style="${m.teams?'':'grid-template-columns:1fr'}"><div><div class="kicker">Top 10 Familien · Tore</div><div class="rows">${top.length?top.map((p,i)=>`<div class="row" style="animation-delay:${i*60}ms"><span class="rk">${p.rank}</span><span>${esc(p.name)}<small>${esc(p.team)}</small></span><span class="gl">${fmt(p.goals)}</span></div>`).join(''):'<div class="sub">Noch keine Tore gefallen.</div>'}</div></div>
     ${m.teams?`<div><div class="kicker">Beste Mannschaft · Ø Tore pro Familie</div><div class="tbars">${ts.map((t,i)=>`<div class="tbar ${i===0&&t.n?'win':''}">${esc(t.name)} <span class="mut" style="font-size:19px">(${t.n} ${t.n===1?'Familie':'Familien'})</span><div class="tr"><i style="width:${Math.max(8,t.avg/max*100)}%">${fmt(Math.round(t.avg))}</i></div></div>`).join('')}</div></div>`:''}</div>`;
+}
+/* --- Siegerehrung --- */
+function ceremonyRanks(m){
+  if (m.mode === 'teams') return teamScores(scoreAll()).filter(t => t.n).slice(0, 3).map(t => ({name:t.name, val:Math.round(t.avg), sub:`${t.n} ${t.n===1?'Familie':'Familien'} · Ø Tore`}));
+  return scoreAll().slice(0, 3).map(p => ({name:p.name, val:p.goals, sub:(p.team ? p.team + ' · ' : '') + 'Tore'}));
+}
+function renderCeremony(m, force){
+  const el = $('#cerbody'); if (!el) return;
+  const rv = Number(S.state.reveal || 0), r = ceremonyRanks(m);
+  const sig = JSON.stringify([rv, r.map(x => [x.name, x.val])]);
+  if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
+  const shown = place => rv >= 4 - place; // Platz 3 bei Klick 1, Platz 2 bei Klick 2, Platz 1 bei Klick 3
+  const col = (place, h, medal) => { const x = r[place - 1];
+    return `<div class="pcol p${place}"><div class="pwho ${shown(place)&&x?'on':''}">${x?`<div class="pmedal">${medal}</div><div class="pname">${esc(x.name)}</div><div class="pval">${fmt(x.val)}</div><div class="psub">${esc(x.sub)}</div>`:''}</div><div class="pblock" style="height:${h}px"><span>${place}</span></div></div>`; };
+  el.innerHTML = `<div class="kicker" style="text-align:center">${rv === 0 ? 'Gleich wird’s spannend …' : rv < 3 ? 'Und weiter geht’s …' : '🎉 Herzlichen Glückwunsch! 🎉'}</div>
+    <h1 class="big" style="text-align:center">${esc(m.title || (m.mode === 'teams' ? 'Beste Mannschaft' : 'Siegerehrung'))}</h1>
+    <div class="podium3">${col(2, 230, '🥈')}${col(1, 330, '🥇')}${col(3, 150, '🥉')}</div>${rv >= 3 ? confetti() : ''}`;
 }
 /* --- Glücksrad --- */
 const WCOL = ['#c8102e','#f5f3ef','#1d1d22','#f2c14e','#8e0018','#2f7de1','#24a35a','#e8a917'];
@@ -620,6 +653,8 @@ async function playerRender(changed){
     } else top = `<div class="watch">👀</div><p style="text-align:center">Schaut auf die Leinwand – gleich kommt die Frage!</p>`;
   } else if (m && m.type === 'title' && m.quiet){
     top = `<div class="watch">🕯️</div><p style="text-align:center">${esc(m.title)}</p>`;
+  } else if (m && m.type === 'ceremony'){
+    top = `<div class="watch">🏆</div><p style="text-align:center">${esc(m.title || 'Siegerehrung')} – schaut auf die Leinwand!</p>`;
   } else if (m && m.type === 'wheel'){
     top = `<div class="watch">🎡</div><p style="text-align:center">Das Glücksrad entscheidet! Schaut auf die Leinwand.</p>`;
   } else {
@@ -653,7 +688,7 @@ function hostGo(d, toIdx){
   if (ni === undefined){ ni = i < 0 ? -1 : i; do { ni += d || 1; } while (ni >= 0 && ni < P.modules.length && P.modules[ni].hidden); }
   if (ni < 0 || ni >= P.modules.length) return Promise.resolve();
   const m = P.modules[ni]; if (!m) return;
-  const st = {...S.state, moduleId:m.id, q:0, phase:'intro', openedAt:null, wheel:null};
+  const st = {...S.state, moduleId:m.id, q:0, phase:'intro', openedAt:null, wheel:null, reveal:0};
   return hostSet(st).then(rerender);
 }
 function hostAdvance(){
@@ -670,6 +705,7 @@ function hostAdvance(){
     return hostGo(1);
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
+  if (m.type === 'ceremony' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   return hostGo(1);
 }
 async function spinWheel(){
@@ -726,6 +762,7 @@ function nextLabel(m, st){
     if (ph==='intro') return '▶ Abstimmung starten'; if (ph==='open') return '⏹ Abstimmung stoppen'; if (ph==='closed') return '✅ Auflösen';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : '▶ Nächstes Modul'; }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return '🎡 Glücksrad drehen';
+  if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['🥉 Platz 3 zeigen','🥈 Platz 2 zeigen','🥇 Platz 1 zeigen'][rv]; }
   return '▶ Nächstes Modul';
 }
 function hostLive(){
@@ -738,6 +775,8 @@ function hostLive(){
     live = `<div class="mut" style="margin-top:10px">${esc(q?.text||'')}</div>${m.type!=='estimate'&&q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Richtig: <b style="color:var(--grn)">${LET[q.correct]} · ${esc(q.options[q.correct])}</b></div>`:(q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Lösung: <b style="color:var(--grn)">${fmt(q.answer)} ${esc(q.unit||'')}</b></div>`:'')}
       <div class="stat"><span><b>${ans}</b> / ${pls} Antworten</span>${st.phase==='open'?`<span>⏱ <b id="hleft">–</b> s</span>`:''}${st.phase==='closed'?`<span style="color:var(--gold);font-weight:600">⏹ Abfrage gestoppt</span>`:''}</div>`;
   }
+  if (m && m.type === 'ceremony'){ const r = ceremonyRanks(m), rv = Number(st.reveal||0);
+    live = `<div class="stat" style="flex-direction:column;gap:4px">${r.map((x,i)=>`<span>${['🥇','🥈','🥉'][i]} ${esc(x.name)} – ${fmt(x.val)} ${rv >= 3 - i ? '✓' : '<span class="mut">(noch verdeckt)</span>'}</span>`).join('')}</div>`; }
   if (m && m.type === 'wheel' && st.wheel && st.wheel.at){ const w = st.wheel.cands[st.wheel.winner]; live = `<div class="stat">Gewinner: <b style="color:var(--gold)">${esc(w?.name)}</b></div>`; }
   const nxt = P.modules.slice(i+1).find(x => !x.hidden);
   $('#hbody').innerHTML = `<div class="card"><span class="badge">${m ? (i+1)+' / '+P.modules.length+' · '+esc(TYPES[m.type]?.n) : 'Noch nicht gestartet'}</span>
@@ -782,7 +821,7 @@ function hostFam(){
 }
 /* --- Programm-Editor --- */
 function hostEdit(){
-  if (!H.draft) H.draft = JSON.parse(JSON.stringify(prog()));
+  if (!H.draft){ H.draft = JSON.parse(JSON.stringify(prog())); H.base = JSON.stringify(prog()); }
   const D = H.draft;
   if (H.edit) return editModule(D.modules.find(x => x.id === H.edit));
   $('#hbody').innerHTML = `<div class="card"><h2>Programm</h2><p class="mut">Reihenfolge am Griff ⠿ ziehen, 👁 blendet einen Punkt aus, ✎ bearbeiten. Änderungen erst mit „Speichern“ übernehmen.</p>
@@ -828,7 +867,9 @@ function dragList(list, onMove){
   });
 }
 async function saveDraft(){
-  try{ await hostSet(null, H.draft); H.dirty = false; H.draft = null; toast('Gespeichert ✓'); hostEdit(); }
+  S.rev = -1; await pollState(()=>{});
+  if (H.base && JSON.stringify(prog()) !== H.base && !confirm('Das Programm wurde inzwischen woanders geändert (z. B. neue Fragen). Wenn du jetzt speicherst, werden diese Änderungen überschrieben. Trotzdem speichern?')){ H.draft = null; H.dirty = false; H.edit = null; toast('Neuester Stand geladen'); return hostEdit(); }
+  try{ await hostSet(null, H.draft); H.dirty = false; H.draft = null; H.base = null; toast('Gespeichert ✓'); hostEdit(); }
   catch(e){ toast('Speichern fehlgeschlagen: ' + e.message); }
 }
 function newModule(t){
@@ -840,6 +881,7 @@ function newModule(t){
   if (t==='whois') return {id, type:t, title:'Wer ist das?', questions:[{image:'', text:'Wer ist das?', options:['','','',''], correct:0, limit:10}]};
   if (t==='estimate') return {id, type:t, title:'Schätzfrage', questions:[{text:'', answer:0, unit:'', limit:10}]};
   if (t==='standings') return {id, type:t, title:'Zwischenstand', teams:true};
+  if (t==='ceremony') return {id, type:t, title:'Siegerehrung', mode:'families'};
   if (t==='wheel') return {id, type:t, title:'Glücksrad-Finale', top:5};
 }
 function editModule(m){
@@ -857,12 +899,14 @@ function editModule(m){
       <label class="lbl">Fotos (bis zu 4)</label><div id="ph"></div>`;
   if (QTYPES.includes(m.type)) f = inp('title','Titel',m.title) + `<div id="qs"></div><button class="btn" id="addq" style="margin-top:12px;width:100%">＋ Frage hinzufügen</button>`;
   if (m.type==='standings') f = inp('title','Titel',m.title) + `<label class="lbl"><input type="checkbox" data-c="teams" ${m.teams?'checked':''} style="width:auto;margin-right:8px">Mannschafts-Wertung anzeigen</label>`;
+  if (m.type==='ceremony') f = inp('title','Titel',m.title) + `<label class="lbl">Wer wird geehrt?</label><select data-s="mode"><option value="families" ${m.mode!=='teams'?'selected':''}>Die 3 besten Familien</option><option value="teams" ${m.mode==='teams'?'selected':''}>Die 3 besten Mannschaften (Ø Tore pro Familie)</option></select><p class="mut" style="margin-top:8px;font-size:.9rem">Auf der Leinwand erscheinen auf Klick Platz 3, dann 2, dann 1.</p>`;
   if (m.type==='wheel') f = inp('title','Titel',m.title) + `<label class="lbl">Wie viele der Besten kommen ins Rad?</label><input type="number" data-n="top" min="2" max="8" value="${m.top||5}">`;
   $('#hbody').innerHTML = back + `<div class="card"><span class="badge">${TYPES[m.type].i} ${TYPES[m.type].n}</span>${f}</div>
     <div class="row2"><button class="btn" id="dup">⧉ Duplizieren</button><button class="btn" id="del" style="color:#ff7b7b">🗑 Löschen</button></div>`;
   const mark = () => { H.dirty = true; };
   $('#hbody').querySelectorAll('[data-k]').forEach(x => x.oninput = () => { m[x.dataset.k] = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-l]').forEach(x => x.oninput = () => { m[x.dataset.l] = x.value.split('\n').map(s=>s.trim()).filter(Boolean); mark(); });
+  $('#hbody').querySelectorAll('[data-s]').forEach(x => x.onchange = () => { m[x.dataset.s] = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-c]').forEach(x => x.onchange = () => { m[x.dataset.c] = x.checked; mark(); });
   $('#hbody').querySelectorAll('[data-n]').forEach(x => x.oninput = () => { m[x.dataset.n] = Number(x.value)||5; mark(); });
   if (m.type==='team') imgField($('#ph'), m.photos||[], 4, list => { m.photos = list; mark(); });
