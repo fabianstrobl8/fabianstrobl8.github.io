@@ -385,7 +385,7 @@ function beamerRender(){
   } else if (m.type === 'title'){
     h = head() + `<div class="bbody"><div class="titlewrap">${crest('titlecrest')}<div><div class="kicker">${esc(m.sub||'')}</div><h1 class="mega">${esc(m.title)}</h1><div class="redbar"></div><div class="sub">${esc(m.note||'')}</div></div></div></div>`;
   } else if (m.type === 'join'){
-    h = head('Quiz') + `<div class="bbody"><div class="joinwrap"><div class="qr" id="qr"></div><div><div class="kicker">Mitmachen</div><h1 class="big">${esc(m.title)}</h1><div class="sub">${esc(m.sub||'')}</div><div class="url">${esc(playerUrl().replace(/^https?:\/\//,''))}</div><div class="sub" style="margin-top:38px"><span class="count" id="pcount">0</span> Familien sind dabei</div><div class="chips" id="pchips"></div></div></div></div>`;
+    h = head('Quiz') + `<div class="bbody"><div class="joinwrap"><div class="qr" id="qr"></div><div><div class="kicker">Mitmachen</div><h1 class="big">${esc(m.title)}</h1><div class="sub">${esc(m.sub||'')}</div><div class="url">${esc(playerUrl().replace(/^https?:\/\//,''))}</div><div class="sub" style="margin-top:38px"><span class="count" id="pcount">0</span> Familien sind dabei</div><div class="chips" id="tchips" style="margin-top:19px"></div><div class="chips" id="pchips"></div></div></div></div>`;
   } else if (m.type === 'team'){
     const ph = (m.photos||[]).filter(Boolean).slice(0,4);
     h = head('Jahresrückblick') + `<div class="bbody"><div class="team ${ph.length?'':'nophoto'}"><div><div class="kicker">Rückblick 2026</div><h1 class="tname" style="font-size:${Math.min(190, Math.floor((ph.length?1250:2700)/Math.max(4,String(m.name).length)))}px">${esc(m.name)}</h1>${m.label?`<div class="tlabel">${esc(m.label)}</div>`:''}
@@ -445,6 +445,7 @@ function beamerLive(force){
   const st = S.state, pls = S.board.players;
   const pc = $('#pcount'); if (pc) pc.textContent = pls.length;
   const pc2 = $('#pcount2'); if (pc2) pc2.textContent = pls.length;
+  const tch = $('#tchips'); if (tch) tch.innerHTML = teamCounts(pls).filter(t => t.n).map(t => `<span style="background:var(--red);font-weight:600">${esc(t.name || t.label)}: ${t.n}</span>`).join('');
   const ch = $('#pchips'); if (ch) ch.innerHTML = pls.slice(-40).map(p=>`<span>${esc(p.name)}</span>`).join('');
   if (QTYPES.includes(m.type)){
     const qi = Number(st.q||0), q = m.questions?.[qi]; if (!q) return;
@@ -728,10 +729,23 @@ function hostLive(){
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => hostGo(0, Number(b.dataset.go)));
 }
 function busy(btn, p){ btn.disabled = true; Promise.resolve(p).catch(e => toast(e.message)).finally(() => { btn.disabled = false; }); }
+function teamCounts(players){
+  const P = prog(), names = P.modules.filter(m => m.type === 'team').map(m => m.name), c = {};
+  names.forEach(n => c[n] = 0); let guest = 0;
+  players.forEach(p => { if (p.team && c[p.team] !== undefined) c[p.team]++; else guest++; });
+  const out = names.map(n => ({name:n, n:c[n]})); out.push({name:'', label:'Gast / keine', n:guest});
+  return out;
+}
 function hostFam(){
-  const arr = scoreAll();
-  $('#hbody').innerHTML = `<div class="card"><h2>Familien (${arr.length})</h2><div class="plist">${arr.map(p=>`<div><b style="width:28px">${p.rank}.</b><span>${esc(p.name)} <span class="mut" style="font-size:.8rem">${esc(p.team)}</span></span><b>${p.goals} ⚽</b><button class="ibtn del" data-k="${p.id}" title="Entfernen">✕</button></div>`).join('') || '<p class="mut">Noch niemand angemeldet.</p>'}</div></div>
+  const all = scoreAll(), tc = teamCounts(all);
+  const f = H.famFilter;
+  const arr = f === undefined ? all : all.filter(p => (f === '' ? !tc.some(t => t.name && t.name === p.team) : p.team === f));
+  const chip = (val, label, n) => `<button class="btn sm ${((val===undefined&&f===undefined)||(val!==undefined&&f===val))?'pri':''}" data-ff="${val===undefined?'__all':esc(val)}">${esc(label)} <b>${n}</b></button>`;
+  $('#hbody').innerHTML = `<div class="card"><h2>Familien (${all.length})</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px">${chip(undefined,'Alle',all.length)}${tc.filter(t=>t.name||t.n).map(t=>chip(t.name, t.name||t.label, t.n)).join('')}</div>
+    <div class="plist">${arr.map(p=>`<div><b style="width:28px">${p.rank}.</b><span>${esc(p.name)} <span class="mut" style="font-size:.8rem">${esc(p.team)}</span></span><b>${p.goals} ⚽</b><button class="ibtn del" data-k="${p.id}" title="Entfernen">✕</button></div>`).join('') || (all.length ? '<p class="mut">Keine Familie in dieser Mannschaft.</p>' : '<p class="mut">Noch niemand angemeldet.</p>')}</div></div>
     <div class="card"><h2>Testlauf zurücksetzen</h2><p class="mut">Löscht alle angemeldeten Familien und Antworten und setzt die Leinwand auf den Anfang. Das Programm bleibt erhalten.</p><div style="margin-top:12px"><button class="btn" id="reset" style="color:#ff7b7b">Alles zurücksetzen</button></div></div>`;
+  document.querySelectorAll('[data-ff]').forEach(b => b.onclick = () => { H.famFilter = b.dataset.ff === '__all' ? undefined : b.dataset.ff; hostFam(); });
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { if (!confirm('Diese Familie entfernen?')) return; await api('/api/kick', {e:EVENT, pin:H.pin, player:b.dataset.k}); await pollBoard(()=>{}); hostFam(); });
   $('#reset').onclick = async () => { if (!confirm('Wirklich ALLE Familien und Antworten löschen?')) return; if (prompt('Zur Sicherheit „LÖSCHEN“ eintippen') !== 'LÖSCHEN') return;
     await api('/api/reset', {e:EVENT, pin:H.pin}); S.rev=-1; await pollState(()=>{}); await pollBoard(()=>{}); toast('Zurückgesetzt'); hostFam(); };
