@@ -202,6 +202,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .mitem .num{font-family:"Barlow Condensed";font-weight:800;color:var(--mut);width:22px}
 .ibtn{width:36px;height:36px;border-radius:9px;background:var(--ink3);display:grid;place-items:center;font-size:1rem;flex:none}
 .ibtn.del{color:#ff7b7b}
+.drag{width:28px;height:36px;display:grid;place-items:center;color:var(--mut);font-size:1.3rem;cursor:grab;touch-action:none;flex:none;user-select:none}
+.mitem{transition:transform .15s}.mitem.dragging{transition:none;z-index:10;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.6);border-color:var(--gold)}
+.mitem.off{opacity:.5}.mitem.off b{text-decoration:line-through}
 .qed{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:var(--ink)}
 .optrow{display:flex;gap:8px;align-items:center;margin-top:8px}
 .optrow input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--grn)}
@@ -408,7 +411,8 @@ function beamerRender(){
   } else if (m.type === 'wheel'){
     h = head(m.title) + `<div class="bbody" id="wheelbody"></div>`;
   }
-  h += `<div class="bfoot"><span>${idx+1} / ${P.modules.length}</span><span>${esc(TYPES[m.type]?.n||'')}</span></div>`;
+  const vis = P.modules.filter(x => !x.hidden);
+  h += `<div class="bfoot"><span>${Math.max(1, vis.indexOf(m) + 1)} / ${vis.length}</span><span>${esc(TYPES[m.type]?.n||'')}</span></div>`;
   el.innerHTML = h;
   fitText(); document.fonts && document.fonts.ready.then(fitText);
   if (m.type === 'join'){ const q = $('#qr'); new QRCode(q, {text:playerUrl(), width:512, height:512, correctLevel:QRCode.CorrectLevel.M}); }
@@ -645,7 +649,9 @@ async function hostSet(state, program){
 }
 function hostGo(d, toIdx){
   const P = prog(); const i = P.modules.findIndex(m => m.id === S.state.moduleId);
-  const ni = toIdx !== undefined ? toIdx : Math.max(0, Math.min(P.modules.length - 1, (i < 0 ? -1 : i) + d));
+  let ni = toIdx;
+  if (ni === undefined){ ni = i < 0 ? -1 : i; do { ni += d || 1; } while (ni >= 0 && ni < P.modules.length && P.modules[ni].hidden); }
+  if (ni < 0 || ni >= P.modules.length) return Promise.resolve();
   const m = P.modules[ni]; if (!m) return;
   const st = {...S.state, moduleId:m.id, q:0, phase:'intro', openedAt:null, wheel:null};
   return hostSet(st).then(rerender);
@@ -733,7 +739,7 @@ function hostLive(){
       <div class="stat"><span><b>${ans}</b> / ${pls} Antworten</span>${st.phase==='open'?`<span>⏱ <b id="hleft">–</b> s</span>`:''}${st.phase==='closed'?`<span style="color:var(--gold);font-weight:600">⏹ Abfrage gestoppt</span>`:''}</div>`;
   }
   if (m && m.type === 'wheel' && st.wheel && st.wheel.at){ const w = st.wheel.cands[st.wheel.winner]; live = `<div class="stat">Gewinner: <b style="color:var(--gold)">${esc(w?.name)}</b></div>`; }
-  const nxt = P.modules[i+1];
+  const nxt = P.modules.slice(i+1).find(x => !x.hidden);
   $('#hbody').innerHTML = `<div class="card"><span class="badge">${m ? (i+1)+' / '+P.modules.length+' · '+esc(TYPES[m.type]?.n) : 'Noch nicht gestartet'}</span>
       <div class="now" style="margin-top:8px">${m ? esc(m.title || m.name) : esc(P.settings?.event)}</div>
       <div class="mut" style="margin-top:4px">${esc(phaseLabel(m, st))}</div>${live}
@@ -744,7 +750,7 @@ function hostLive(){
       ${nxt?`<p class="mut" style="margin-top:12px;font-size:.9rem">Danach: ${esc(TYPES[nxt.type].i)} ${esc(nxt.title||nxt.name)}</p>`:''}</div>
     <div class="card"><b>${pls}</b> Familien angemeldet
       <div class="grid2"><a class="btn sm" href="#leinwand" target="_blank">🖥 Leinwand öffnen</a><a class="btn sm" href="${esc(playerUrl())}" target="_blank">📱 Handy-Ansicht</a></div></div>
-    <div class="mlist">${P.modules.map((x,k)=>`<div class="mitem ${x===m?'cur':''}"><span class="num">${k+1}</span><span>${TYPES[x.type].i}</span><div class="t"><b>${esc(x.title||x.name)}</b><span class="mut" style="font-size:.8rem">${esc(TYPES[x.type].n)}</span></div><button class="btn sm" data-go="${k}">Zeigen</button></div>`).join('')}</div>`;
+    <div class="mlist">${P.modules.map((x,k)=>`<div class="mitem ${x===m?'cur':''} ${x.hidden?'off':''}"><span class="num">${k+1}</span><span>${TYPES[x.type].i}</span><div class="t"><b>${esc(x.title||x.name)}</b><span class="mut" style="font-size:.8rem">${x.hidden?'ausgeblendet · ':''}${esc(TYPES[x.type].n)}</span></div><button class="btn sm" data-go="${k}">Zeigen</button></div>`).join('')}</div>`;
   $('#adv').onclick = () => busy($('#adv'), hostAdvance());
   $('#prev').onclick = () => hostGo(-1); $('#skip').onclick = () => hostGo(1);
   if ($('#qprev')) $('#qprev').onclick = () => hostSet({...st, q:Math.max(0, Number(st.q||0)-1), phase:'intro', openedAt:null}).then(rerender);
@@ -779,10 +785,10 @@ function hostEdit(){
   if (!H.draft) H.draft = JSON.parse(JSON.stringify(prog()));
   const D = H.draft;
   if (H.edit) return editModule(D.modules.find(x => x.id === H.edit));
-  $('#hbody').innerHTML = `<div class="card"><h2>Programm</h2><p class="mut">Reihenfolge mit ▲▼ ändern, ✎ bearbeiten. Änderungen erst mit „Speichern“ übernehmen.</p>
+  $('#hbody').innerHTML = `<div class="card"><h2>Programm</h2><p class="mut">Reihenfolge am Griff ⠿ ziehen, 👁 blendet einen Punkt aus, ✎ bearbeiten. Änderungen erst mit „Speichern“ übernehmen.</p>
       <div class="row2" style="margin-top:12px"><button class="btn pri" id="save" ${H.dirty?'':'disabled'}>💾 Speichern</button><button class="btn" id="discard" ${H.dirty?'':'disabled'}>Verwerfen</button></div></div>
-    <div class="mlist">${D.modules.map((x,k)=>`<div class="mitem"><span class="num">${k+1}</span><span>${TYPES[x.type].i}</span><div class="t"><b>${esc(x.title||x.name||'–')}</b><span class="mut" style="font-size:.8rem">${esc(TYPES[x.type].n)}${x.questions?` · ${x.questions.length} Fragen`:''}</span></div>
-      <button class="ibtn" data-up="${k}" ${k?'':'disabled'}>▲</button><button class="ibtn" data-dn="${k}" ${k<D.modules.length-1?'':'disabled'}>▼</button><button class="ibtn" data-ed="${x.id}">✎</button></div>`).join('')}</div>
+    <div class="mlist" id="dlist">${D.modules.map((x,k)=>`<div class="mitem ${x.hidden?'off':''}" data-k="${k}"><span class="drag" title="Ziehen">⠿</span><span class="num">${k+1}</span><span>${TYPES[x.type].i}</span><div class="t"><b>${esc(x.title||x.name||'–')}</b><span class="mut" style="font-size:.8rem">${x.hidden?'<span class="badge">ausgeblendet</span> ':''}${esc(TYPES[x.type].n)}${x.questions?` · ${x.questions.length} Fragen`:''}</span></div>
+      <button class="ibtn" data-hide="${k}" title="${x.hidden?'Einblenden':'Ausblenden'}">${x.hidden?'🙈':'👁'}</button><button class="ibtn" data-ed="${x.id}">✎</button></div>`).join('')}</div>
     <div class="card" style="margin-top:14px"><label class="lbl" style="margin-top:0">Neues Modul hinzufügen</label><div class="row2"><select id="ntype">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v.i} ${v.n}</option>`).join('')}</select><button class="btn" id="add">＋</button></div></div>
     <div class="card"><h2 style="font-size:1.4rem">Allgemein</h2>
       <label class="lbl">Veranstaltung</label><input id="s_event" value="${esc(D.settings.event)}">
@@ -793,13 +799,33 @@ function hostEdit(){
   const mark = () => { H.dirty = true; $('#save').disabled = false; $('#discard').disabled = false; };
   ['event','club','prize'].forEach(k => $('#s_'+k).oninput = e => { D.settings[k] = e.target.value; mark(); });
   imgField($('#s_logo'), D.settings.logo ? [D.settings.logo] : [], 1, list => { D.settings.logo = list[0] || ''; mark(); });
-  document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const k=+b.dataset.up; [D.modules[k-1],D.modules[k]]=[D.modules[k],D.modules[k-1]]; H.dirty=true; hostEdit(); });
-  document.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const k=+b.dataset.dn; [D.modules[k+1],D.modules[k]]=[D.modules[k],D.modules[k+1]]; H.dirty=true; hostEdit(); });
+  document.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => { const x = D.modules[+b.dataset.hide]; x.hidden = !x.hidden; if (!x.hidden) delete x.hidden; H.dirty = true; hostEdit(); });
+  dragList($('#dlist'), (from, to) => { const [x] = D.modules.splice(from, 1); D.modules.splice(to, 0, x); H.dirty = true; hostEdit(); });
   document.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { H.edit = b.dataset.ed; hostEdit(); window.scrollTo(0,0); });
   $('#add').onclick = () => { const t = $('#ntype').value; const m = newModule(t); D.modules.push(m); H.dirty = true; H.edit = m.id; hostEdit(); window.scrollTo(0,0); };
   $('#save').onclick = () => saveDraft();
   $('#discard').onclick = () => { H.draft = null; H.dirty = false; hostEdit(); };
   $('#tpl').onclick = () => { if (confirm('Ganzes Programm durch die Vorlage ersetzen?')){ H.draft = defaultProgram(); H.dirty = true; hostEdit(); } };
+}
+function dragList(list, onMove){
+  list.querySelectorAll('.drag').forEach(h => {
+    h.onpointerdown = e => {
+      e.preventDefault();
+      const item = h.closest('.mitem'), items = [...list.children], from = items.indexOf(item);
+      const rects = items.map(el => el.getBoundingClientRect()), hgt = rects[from].height + 8, y0 = e.clientY;
+      let to = from;
+      item.classList.add('dragging'); h.setPointerCapture(e.pointerId);
+      const move = ev => {
+        const dy = ev.clientY - y0; item.style.transform = `translateY(${dy}px)`;
+        const mid = rects[from].top + rects[from].height / 2 + dy;
+        to = from; rects.forEach((r, i) => { if (i < from && mid < r.top + r.height / 2) to = Math.min(to, i); if (i > from && mid > r.top + r.height / 2) to = Math.max(to, i); });
+        items.forEach((el, i) => { if (el === item) return; el.style.transform = (from < to && i > from && i <= to) ? `translateY(${-hgt}px)` : (to < from && i >= to && i < from) ? `translateY(${hgt}px)` : ''; });
+        const sc = 60; if (ev.clientY < sc) scrollBy(0, -12); else if (ev.clientY > innerHeight - sc) scrollBy(0, 12);
+      };
+      const up = () => { h.onpointermove = null; h.onpointerup = h.onpointercancel = null; items.forEach(el => el.style.transform = ''); item.classList.remove('dragging'); if (to !== from) onMove(from, to); };
+      h.onpointermove = move; h.onpointerup = up; h.onpointercancel = up;
+    };
+  });
 }
 async function saveDraft(){
   try{ await hostSet(null, H.draft); H.dirty = false; H.draft = null; toast('Gespeichert ✓'); hostEdit(); }
