@@ -428,7 +428,9 @@ function renderQuestion(m){
   const phase = st.phase || 'intro', rev = phase === 'reveal';
   const n = m.questions.length;
   const kick = `<div class="kicker">Frage ${qi+1} von ${n}${m.type==='whois'?' · je schneller, desto mehr Tore':''}${m.type==='estimate'?' · die 3 besten Tipps treffen':''}</div>`;
-  const live = `<div class="livebar"><div class="timer" id="tmr"><i></i></div><div class="count"><span id="acount">0</span> / <span id="pcount2">0</span> Antworten</div></div>`;
+  const live = phase === 'closed'
+    ? `<div class="livebar"><span class="pill">⏹ Abfrage gestoppt</span><div style="flex:1"></div><div class="count"><span id="acount">0</span> / <span id="pcount2">0</span> Antworten</div></div>`
+    : `<div class="livebar"><div class="timer" id="tmr"><i></i></div><div class="count"><span id="acount">0</span> / <span id="pcount2">0</span> Antworten</div></div>`;
   if (m.type === 'estimate'){
     return `${kick}<h1 class="qtext">${esc(q.text)}</h1>
       ${rev ? `<div id="estline"></div>` : `<div class="sub">Tippt eine Zahl am Handy ein${q.unit?` (in ${esc(q.unit)})`:''}.</div>`}
@@ -671,6 +673,18 @@ async function spinWheel(){
   rerender();
 }
 let rerender = () => {};
+let autoBusy = false;
+function autoStop(){
+  if (!H.pin) return;
+  const m = curModule(), st = S.state;
+  if (!m || !QTYPES.includes(m.type) || st.phase !== 'open' || !st.openedAt) return;
+  const q = m.questions?.[Number(st.q||0)]; const lim = (q?.limit || 20) * 1000;
+  const left = Math.max(0, Math.ceil((lim - (serverNow() - st.openedAt)) / 1000));
+  const hl = $('#hleft'); if (hl) hl.textContent = left;
+  if (left <= 0 && !autoBusy){ autoBusy = true;
+    hostSet({...st, phase:'closed'}).then(() => rerender()).catch(()=>{}).finally(() => { autoBusy = false; }); }
+}
+setInterval(autoStop, 400);
 function hostInit(){
   const app = document.getElementById('app');
   if (!H.pin){
@@ -696,7 +710,7 @@ function hostRender(){
 function phaseLabel(m, st){
   if (!m || !QTYPES.includes(m.type)) return '';
   const ph = st.phase || 'intro', q = Number(st.q||0) + 1, n = m.questions?.length || 0;
-  return `Frage ${q}/${n} · ` + ({intro:'Frage wird gezeigt', open:'Abstimmung läuft', closed:'Abstimmung beendet', reveal:'Aufgelöst'}[ph]);
+  return `Frage ${q}/${n} · ` + ({intro:'Frage wird gezeigt', open:'Abstimmung läuft', closed:'Abfrage gestoppt', reveal:'Aufgelöst'}[ph]);
 }
 function nextLabel(m, st){
   if (!m) return 'Start ▶';
@@ -714,7 +728,7 @@ function hostLive(){
     const qi = Number(st.q||0), q = m.questions?.[qi];
     const ans = S.board.answers.filter(a => a.m === m.id && a.q === qi).length;
     live = `<div class="mut" style="margin-top:10px">${esc(q?.text||'')}</div>${m.type!=='estimate'&&q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Richtig: <b style="color:var(--grn)">${LET[q.correct]} · ${esc(q.options[q.correct])}</b></div>`:(q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Lösung: <b style="color:var(--grn)">${fmt(q.answer)} ${esc(q.unit||'')}</b></div>`:'')}
-      <div class="stat"><span><b>${ans}</b> / ${pls} Antworten</span></div>`;
+      <div class="stat"><span><b>${ans}</b> / ${pls} Antworten</span>${st.phase==='open'?`<span>⏱ <b id="hleft">–</b> s</span>`:''}${st.phase==='closed'?`<span style="color:var(--gold);font-weight:600">⏹ Abfrage gestoppt</span>`:''}</div>`;
   }
   if (m && m.type === 'wheel' && st.wheel && st.wheel.at){ const w = st.wheel.cands[st.wheel.winner]; live = `<div class="stat">Gewinner: <b style="color:var(--gold)">${esc(w?.name)}</b></div>`; }
   const nxt = P.modules[i+1];
