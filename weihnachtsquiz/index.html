@@ -305,7 +305,7 @@ async function pollBoard(onChange){
 }
 
 /* ====== Wertung ====== */
-// Quiz & Wer ist das?: richtig = 100 bis 50 Punkte je nach Tempo · Schätzen: die 3 nächsten Tipps = 100/75/50 Punkte
+// Quiz & Wer ist das?: richtig = 100 bis 50 Tore je nach Tempo · Schätzen: die 3 nächsten Tipps = 100/75/50 Tore
 function scoreAll(){
   const P = prog(), revealed = new Set(S.state.revealed || []);
   const pl = {}; S.board.players.forEach(p => pl[p.id] = {id:p.id, name:p.name, team:p.team||'', goals:0, ms:0, hits:0});
@@ -428,7 +428,7 @@ function renderQuestion(m){
   if (!q) return `<h1 class="big">${esc(m.title)}</h1>`;
   const phase = st.phase || 'intro', rev = phase === 'reveal';
   const n = m.questions.length;
-  const kick = `<div class="kicker">Frage ${qi+1} von ${n}${m.type==='estimate'?' · die 3 besten Tipps punkten':' · je schneller, desto mehr Punkte'}</div>`;
+  const kick = `<div class="kicker">Frage ${qi+1} von ${n}${m.type==='estimate'?' · die 3 besten Tipps treffen':' · je schneller, desto mehr Tore'}</div>`;
   const live = phase === 'closed'
     ? `<div class="livebar"><span class="pill">⏹ Abfrage gestoppt</span><div style="flex:1"></div><div class="count"><span id="acount">0</span> / <span id="pcount2">0</span> Antworten</div></div>`
     : `<div class="livebar"><div class="timer" id="tmr"><i></i></div><div class="count"><span id="acount">0</span> / <span id="pcount2">0</span> Antworten</div></div>`;
@@ -485,14 +485,14 @@ function estimateView(q, ans){
   const dots = r.map((x,i)=>`<div class="dot ${x.place<=3?'top':''}" style="left:${X(x.v)};animation-delay:${i*30}ms">${x.place<=3?`<b>${esc(names[x.p]||'?')}</b>`:''}</div>`).join('');
   return `<div class="line"><div class="axis"></div><div class="target" style="left:${X(q.answer)}"><span>${fmt(q.answer)} ${esc(q.unit||'')}</span></div>${dots}
     <div class="tick" style="left:0">${fmt(Math.round(lo))}</div><div class="tick" style="left:100%">${fmt(Math.round(hi))}</div></div>
-    <div class="podium">${r.filter(x=>x.place<=3).slice(0,3).map(x=>`<div><b>${x.place}. Platz · +${x.g} Punkte</b>${esc(names[x.p]||'?')} – Tipp ${fmt(x.v)}</div>`).join('')}</div>`;
+    <div class="podium">${r.filter(x=>x.place<=3).slice(0,3).map(x=>`<div><b>${x.place}. Platz · +${x.g} Tore</b>${esc(names[x.p]||'?')} – Tipp ${fmt(x.v)}</div>`).join('')}</div>`;
 }
 function renderStandings(m){
   const el = $('#standbody'); if (!el) return;
   const arr = scoreAll(), top = arr.slice(0, 10), ts = teamScores(arr);
   const max = Math.max(1, ...ts.map(t=>t.avg));
-  el.innerHTML = `<div class="stand" style="${m.teams?'':'grid-template-columns:1fr'}"><div><div class="kicker">Top 10 Familien · Punkte</div><div class="rows">${top.length?top.map((p,i)=>`<div class="row" style="animation-delay:${i*60}ms"><span class="rk">${p.rank}</span><span>${esc(p.name)}<small>${esc(p.team)}</small></span><span class="gl">${fmt(p.goals)}</span></div>`).join(''):'<div class="sub">Noch keine Punkte vergeben.</div>'}</div></div>
-    ${m.teams?`<div><div class="kicker">Beste Mannschaft · Ø Punkte pro Familie</div><div class="tbars">${ts.map((t,i)=>`<div class="tbar ${i===0&&t.n?'win':''}">${esc(t.name)} <span class="mut" style="font-size:19px">(${t.n} ${t.n===1?'Familie':'Familien'})</span><div class="tr"><i style="width:${Math.max(8,t.avg/max*100)}%">${fmt(Math.round(t.avg))}</i></div></div>`).join('')}</div></div>`:''}</div>`;
+  el.innerHTML = `<div class="stand" style="${m.teams?'':'grid-template-columns:1fr'}"><div><div class="kicker">Top 10 Familien · Tore</div><div class="rows">${top.length?top.map((p,i)=>`<div class="row" style="animation-delay:${i*60}ms"><span class="rk">${p.rank}</span><span>${esc(p.name)}<small>${esc(p.team)}</small></span><span class="gl">${fmt(p.goals)}</span></div>`).join(''):'<div class="sub">Noch keine Tore gefallen.</div>'}</div></div>
+    ${m.teams?`<div><div class="kicker">Beste Mannschaft · Ø Tore pro Familie</div><div class="tbars">${ts.map((t,i)=>`<div class="tbar ${i===0&&t.n?'win':''}">${esc(t.name)} <span class="mut" style="font-size:19px">(${t.n} ${t.n===1?'Familie':'Familien'})</span><div class="tr"><i style="width:${Math.max(8,t.avg/max*100)}%">${fmt(Math.round(t.avg))}</i></div></div>`).join('')}</div></div>`:''}</div>`;
 }
 /* --- Glücksrad --- */
 const WCOL = ['#c8102e','#f5f3ef','#1d1d22','#f2c14e','#8e0018','#2f7de1','#24a35a','#e8a917'];
@@ -507,7 +507,7 @@ function renderWheel(m, force){
   el.innerHTML = `<div class="wheelwrap"><div class="wheelbox"><div class="ptr"></div><canvas id="wcv" width="1000" height="1000"></canvas></div>
     <div><div class="kicker">Die Top ${cands.length} sind im Rad</div><h1 class="big">Wer gewinnt ${esc(P.settings?.prize||'den Preis')}?</h1>
     <div class="rows" style="margin-top:38px">${cands.map((c,i)=>`<div class="row"><span class="rk" style="color:${WCOL[i%WCOL.length]==='#f5f3ef'?'#fff':WCOL[i%WCOL.length]}">●</span><span>${esc(c.name)}</span><span class="gl">${c.goals != null ? fmt(c.goals) : ''}</span></div>`).join('')}</div></div></div>`;
-  if (!cands.length){ el.innerHTML = '<div class="sub">Noch keine Familien mit Punkten.</div>'; return; }
+  if (!cands.length){ el.innerHTML = '<div class="sub">Noch keine Familien mit Toren.</div>'; return; }
   const cv = $('#wcv'), ctx = cv.getContext('2d');
   const draw = rot => {
     const n = cands.length, R = 490; ctx.clearRect(0,0,1000,1000); ctx.save(); ctx.translate(500,500); ctx.rotate(rot);
@@ -611,7 +611,7 @@ async function playerRender(changed){
       if (m.type === 'estimate') top = `<div class="feedback" style="color:var(--gold)">${fmt(q.answer)} ${esc(q.unit||'')}</div><p class="mut" style="text-align:center">${mine!==undefined?`Euer Tipp: <b>${fmt(mine.v)}</b> · Abstand ${fmt(Math.abs(mine.v-q.answer))}`:'Kein Tipp abgegeben.'}</p>`;
       else { const ok = mine !== undefined && Number(mine.i) === Number(q.correct);
         top = mine === undefined ? `<div class="feedback no">Verpasst</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(q.options[q.correct])}</b></p>`
-          : ok ? `<div class="feedback ok">Richtig! <span id="fbpts"></span></div><p class="mut" style="text-align:center">${esc(q.options[q.correct])}</p>` : `<div class="feedback no">Daneben</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(q.options[q.correct])}</b></p>`; }
+          : ok ? `<div class="feedback ok">Tooor! ⚽</div><p class="mut" style="text-align:center">${esc(q.options[q.correct])}</p>` : `<div class="feedback no">Daneben</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(q.options[q.correct])}</b></p>`; }
     } else top = `<div class="watch">👀</div><p style="text-align:center">Schaut auf die Leinwand – gleich kommt die Frage!</p>`;
   } else if (m && m.type === 'title' && m.quiet){
     top = `<div class="watch">🕯️</div><p style="text-align:center">${esc(m.title)}</p>`;
@@ -620,14 +620,13 @@ async function playerRender(changed){
   } else {
     top = `<div class="watch">🎄</div><p style="text-align:center">${m && m.type==='team' ? `Jetzt: Rückblick <b>${esc(m.name)}</b>` : 'Schaut auf die Leinwand.'}<br><span class="mut">Die nächste Quizrunde erscheint hier automatisch.</span></p>`;
   }
-  body.innerHTML = `<div class="card">${top}</div><div class="card"><div class="mut" style="font-size:.85rem">${esc(PL.name)}</div><div class="score" id="myscore"><div><b>–</b><span>Punkte</span></div><div><b>–</b><span>Platz</span></div></div></div>
+  body.innerHTML = `<div class="card">${top}</div><div class="card"><div class="mut" style="font-size:.85rem">${esc(PL.name)}</div><div class="score" id="myscore"><div><b>–</b><span>Tore gesamt</span></div><div><b>–</b><span>Platz</span></div></div></div>
     <p class="mut" style="text-align:center;font-size:.8rem;margin-top:20px">Nicht ihr? <a href="#" id="relog" style="color:var(--mut)">Abmelden</a></p>`;
-  $('#relog').onclick = e => { e.preventDefault(); if (confirm('Wirklich abmelden? Eure Punkte bleiben unter dem alten Namen.')){ forget(); PL.view=''; playerRender(true); } };
+  $('#relog').onclick = e => { e.preventDefault(); if (confirm('Wirklich abmelden? Eure Tore bleiben unter dem alten Namen.')){ forget(); PL.view=''; playerRender(true); } };
   // eigene Wertung laden (nur bei Änderungen)
   try{ S.board = await api('/api/board?e=' + EVENT); const arr = scoreAll(), me = arr.find(p => p.id === PL.id);
     if (!me){ forget(); PL.view=''; return playerRender(true); }
-    const fb = $('#fbpts'); if (fb && q){ const a = S.board.answers.find(x => x.p === PL.id && x.m === m.id && x.q === qi); if (a) fb.textContent = '+' + speedPts(a.ms, q.limit); }
-    $('#myscore').innerHTML = `<div><b>${fmt(me.goals)}</b><span>Punkte</span></div><div><b>${me.rank}.</b><span>Platz von ${arr.length}</span></div>`; }catch(e){}
+    $('#myscore').innerHTML = `<div><b>${fmt(me.goals)}</b><span>Tore gesamt</span></div><div><b>${me.rank}.</b><span>Platz von ${arr.length}</span></div>`; }catch(e){}
 }
 async function sendAnswer(m, qi, a){
   const key = m.id + ':' + qi;
@@ -669,7 +668,7 @@ function hostAdvance(){
 async function spinWheel(){
   const m = curModule(); await pollBoard(()=>{});
   const cands = scoreAll().filter(p => p.goals > 0).slice(0, m.top || 5).map(p => ({id:p.id, name:p.name, goals:p.goals}));
-  if (!cands.length) return toast('Noch keine Familie mit Punkten');
+  if (!cands.length) return toast('Noch keine Familie mit Toren');
   const winner = Math.floor(Math.random() * cands.length);
   await hostSet({...S.state, wheel:{cands, winner, at: serverNow() + 600, turns: 6 + Math.floor(Math.random()*3), jitter: Math.random()*2-1}});
   rerender();
@@ -767,7 +766,7 @@ function hostFam(){
   const chip = (val, label, n) => `<button class="btn sm ${((val===undefined&&f===undefined)||(val!==undefined&&f===val))?'pri':''}" data-ff="${val===undefined?'__all':esc(val)}">${esc(label)} <b>${n}</b></button>`;
   $('#hbody').innerHTML = `<div class="card"><h2>Familien (${all.length})</h2>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px">${chip(undefined,'Alle',all.length)}${tc.filter(t=>t.name||t.n).map(t=>chip(t.name, t.name||t.label, t.n)).join('')}</div>
-    <div class="plist">${arr.map(p=>`<div><b style="width:28px">${p.rank}.</b><span>${esc(p.name)} <span class="mut" style="font-size:.8rem">${esc(p.team)}</span></span><b>${fmt(p.goals)} P.</b><button class="ibtn del" data-k="${p.id}" title="Entfernen">✕</button></div>`).join('') || (all.length ? '<p class="mut">Keine Familie in dieser Mannschaft.</p>' : '<p class="mut">Noch niemand angemeldet.</p>')}</div></div>
+    <div class="plist">${arr.map(p=>`<div><b style="width:28px">${p.rank}.</b><span>${esc(p.name)} <span class="mut" style="font-size:.8rem">${esc(p.team)}</span></span><b>${fmt(p.goals)} Tore</b><button class="ibtn del" data-k="${p.id}" title="Entfernen">✕</button></div>`).join('') || (all.length ? '<p class="mut">Keine Familie in dieser Mannschaft.</p>' : '<p class="mut">Noch niemand angemeldet.</p>')}</div></div>
     <div class="card"><h2>Testlauf zurücksetzen</h2><p class="mut">Löscht alle angemeldeten Familien und Antworten und setzt die Leinwand auf den Anfang. Das Programm bleibt erhalten.</p><div style="margin-top:12px"><button class="btn" id="reset" style="color:#ff7b7b">Alles zurücksetzen</button></div></div>`;
   document.querySelectorAll('[data-ff]').forEach(b => b.onclick = () => { H.famFilter = b.dataset.ff === '__all' ? undefined : b.dataset.ff; hostFam(); });
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { if (!confirm('Diese Familie entfernen?')) return; await api('/api/kick', {e:EVENT, pin:H.pin, player:b.dataset.k}); await pollBoard(()=>{}); hostFam(); });
