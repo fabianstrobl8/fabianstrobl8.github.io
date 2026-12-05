@@ -251,22 +251,22 @@ function defaultProgram(){
     {id:uid(), type:'join', title:'Spielt mit beim Weihnachtsquiz!', sub:'Ein Handy pro Familie · QR-Code scannen · Familienname eingeben'},
     {id:uid(), type:'team', name:'Fußballkindergarten', label:'Unsere Jüngsten', trainers:['Bettina Hieger'], highlights:[], photos:[]},
     {id:uid(), type:'quiz', title:'Quizrunde 1', questions:[
-      {text:'Wie viele Spieler stehen bei einem normalen Fußballspiel pro Mannschaft auf dem Feld?', options:['9','10','11','12'], correct:2, limit:20},
-      {text:'In welcher Halle fand heuer unser Hallenturnier statt?', options:['Prandtauerhalle St. Pölten','Pielachtalhalle','Arena Nova','Stadthalle Tulln'], correct:0, limit:20},
-      {text:'Wie viele Mannschaften waren beim 9. Landgarten-Hallenturnier dabei?', options:['12','18','24','30'], correct:1, limit:20}]},
+      {text:'Wie viele Spieler stehen bei einem normalen Fußballspiel pro Mannschaft auf dem Feld?', options:['9','10','11','12'], correct:2, limit:10},
+      {text:'In welcher Halle fand heuer unser Hallenturnier statt?', options:['Prandtauerhalle St. Pölten','Pielachtalhalle','Arena Nova','Stadthalle Tulln'], correct:0, limit:10},
+      {text:'Wie viele Mannschaften waren beim 9. Landgarten-Hallenturnier dabei?', options:['12','18','24','30'], correct:1, limit:10}]},
     {id:uid(), type:'team', name:'U7', label:'', trainers:['Dominic Gronister'], highlights:[], photos:[]},
     {id:uid(), type:'whois', title:'Wer ist das?', questions:[
-      {image:'', text:'Welcher Trainer ist auf diesem Kinderfoto?', options:['Stefan Felbinger','Christian Plank','Sebastian Höfler','Dominic Gronister'], correct:0, limit:30},
-      {image:'', text:'Und wer ist das?', options:['Markus Grünsteidl','Bettina Hieger','Sebastian Matzunski','Christian Plank'], correct:1, limit:30}]},
+      {image:'', text:'Welcher Trainer ist auf diesem Kinderfoto?', options:['Stefan Felbinger','Christian Plank','Sebastian Höfler','Dominic Gronister'], correct:0, limit:10},
+      {image:'', text:'Und wer ist das?', options:['Markus Grünsteidl','Bettina Hieger','Sebastian Matzunski','Christian Plank'], correct:1, limit:10}]},
     {id:uid(), type:'team', name:'U9', label:'', trainers:['Stefan Felbinger','Markus Grünsteidl'], highlights:[], photos:[]},
     {id:uid(), type:'estimate', title:'Schätzfragen', questions:[
-      {text:'Wie viele Kinder haben beim Hallenturnier in St. Pölten mitgespielt?', answer:250, unit:'Kinder', limit:30},
-      {text:'Wie viel wiegt ein Fußball (Größe 5) ungefähr?', answer:430, unit:'Gramm', limit:30}]},
+      {text:'Wie viele Kinder haben beim Hallenturnier in St. Pölten mitgespielt?', answer:250, unit:'Kinder', limit:10},
+      {text:'Wie viel wiegt ein Fußball (Größe 5) ungefähr?', answer:430, unit:'Gramm', limit:10}]},
     {id:uid(), type:'team', name:'U11', label:'', trainers:['Christian Plank'], highlights:[], photos:[]},
     {id:uid(), type:'quiz', title:'Quizrunde 2', questions:[
-      {text:'Welche Karte bekommt ein Spieler, der vom Platz fliegt?', options:['Gelb','Rot','Grün','Blau'], correct:1, limit:20},
-      {text:'Wo darf der Tormann den Ball mit den Händen nehmen?', options:['Im Mittelkreis','Im eigenen Strafraum','Überall','Nur beim Einwurf'], correct:1, limit:20},
-      {text:'Wer bringt bei uns am 24. Dezember die Geschenke?', options:['Der Weihnachtsmann','Der Nikolaus','Das Christkind','Der Krampus'], correct:2, limit:20}]},
+      {text:'Welche Karte bekommt ein Spieler, der vom Platz fliegt?', options:['Gelb','Rot','Grün','Blau'], correct:1, limit:10},
+      {text:'Wo darf der Tormann den Ball mit den Händen nehmen?', options:['Im Mittelkreis','Im eigenen Strafraum','Überall','Nur beim Einwurf'], correct:1, limit:10},
+      {text:'Wer bringt bei uns am 24. Dezember die Geschenke?', options:['Der Weihnachtsmann','Der Nikolaus','Das Christkind','Der Krampus'], correct:2, limit:10}]},
     {id:uid(), type:'standings', title:'Zwischenstand', teams:true},
     {id:uid(), type:'team', name:'U12', label:'', trainers:['Sebastian Höfler','Sebastian Matzunski'], highlights:[], photos:[]},
     {id:uid(), type:'standings', title:'Endstand & beste Mannschaft', teams:true},
@@ -305,7 +305,7 @@ async function pollBoard(onChange){
 }
 
 /* ====== Wertung ====== */
-// Quiz: richtig = 1 Tor · Wer ist das?: 3/2/1 Tore je nach Tempo · Schätzen: nächste 3 Tipps = 3/2/1 Tore
+// Quiz & Wer ist das?: richtig = 100 bis 50 Punkte je nach Tempo · Schätzen: die 3 nächsten Tipps = 100/75/50 Punkte
 function scoreAll(){
   const P = prog(), revealed = new Set(S.state.revealed || []);
   const pl = {}; S.board.players.forEach(p => pl[p.id] = {id:p.id, name:p.name, team:p.team||'', goals:0, ms:0, hits:0});
@@ -318,8 +318,7 @@ function scoreAll(){
       const list = (byQ[key] || []).filter(a => pl[a.p]);
       if (m.type === 'quiz' || m.type === 'whois'){
         list.forEach(a => { if (Number(a.a.i) === Number(q.correct)){
-          const lim = (q.limit || 20) * 1000;
-          const g = m.type === 'whois' ? (a.ms < lim/3 ? 3 : a.ms < lim*2/3 ? 2 : 1) : 1;
+          const g = speedPts(a.ms, q.limit);
           pl[a.p].goals += g; pl[a.p].ms += a.ms; pl[a.p].hits++; } });
       } else {
         estRank(list, q).forEach(r => { pl[r.p].goals += r.g; pl[r.p].ms += r.ms; if (r.g) pl[r.p].hits++; });
@@ -330,12 +329,14 @@ function scoreAll(){
   arr.forEach((p,i) => p.rank = i + 1);
   return arr;
 }
+const MAXP = 100, MINP = 50, LIMIT = 10;
+function speedPts(ms, limSec){ const lim = (limSec || LIMIT) * 1000; return Math.round(MAXP - (MAXP - MINP) * Math.min(1, Math.max(0, ms) / lim)); }
 function estRank(list, q){
   const target = Number(q.answer);
   const s = list.map(a => ({p:a.p, v:Number(a.a.v), ms:a.ms, d:Math.abs(Number(a.a.v) - target)})).filter(x => isFinite(x.v))
     .sort((a,b) => a.d - b.d || a.ms - b.ms);
   let place = 0, last = null;
-  s.forEach((x,i) => { if (x.d !== last){ place = i + 1; last = x.d; } x.place = place; x.g = place === 1 ? 3 : place === 2 ? 2 : place === 3 ? 1 : 0; });
+  s.forEach((x,i) => { if (x.d !== last){ place = i + 1; last = x.d; } x.place = place; x.g = place === 1 ? 100 : place === 2 ? 75 : place === 3 ? 50 : 0; });
   return s;
 }
 function teamScores(arr){
@@ -427,7 +428,7 @@ function renderQuestion(m){
   if (!q) return `<h1 class="big">${esc(m.title)}</h1>`;
   const phase = st.phase || 'intro', rev = phase === 'reveal';
   const n = m.questions.length;
-  const kick = `<div class="kicker">Frage ${qi+1} von ${n}${m.type==='whois'?' · je schneller, desto mehr Tore':''}${m.type==='estimate'?' · die 3 besten Tipps treffen':''}</div>`;
+  const kick = `<div class="kicker">Frage ${qi+1} von ${n}${m.type==='estimate'?' · die 3 besten Tipps punkten':' · je schneller, desto mehr Punkte'}</div>`;
   const live = phase === 'closed'
     ? `<div class="livebar"><span class="pill">⏹ Abfrage gestoppt</span><div style="flex:1"></div><div class="count"><span id="acount">0</span> / <span id="pcount2">0</span> Antworten</div></div>`
     : `<div class="livebar"><div class="timer" id="tmr"><i></i></div><div class="count"><span id="acount">0</span> / <span id="pcount2">0</span> Antworten</div></div>`;
@@ -469,7 +470,7 @@ function beamerLive(force){
       const sc = $('#scorers'); const names = Object.fromEntries(pls.map(p=>[p.id,p.name]));
       const hit = ans.filter(a => Number(a.a.i) === Number(q.correct)).sort((a,b)=>a.ms-b.ms);
       if (sc && (force || sc.dataset.n != hit.length)){ sc.dataset.n = hit.length;
-        sc.innerHTML = `<span style="background:var(--grn);color:#08140d;border:0;font-weight:700">⚽ ${hit.length} ${hit.length===1?'Treffer':'Treffer'}</span>` + hit.slice(0,30).map((a,i)=>`<span style="animation-delay:${i*40}ms">${esc(names[a.p]||'?')}${m.type==='whois'?` +${a.ms<(q.limit||30)*1000/3?3:a.ms<(q.limit||30)*2000/3?2:1}`:''}</span>`).join(''); }
+        sc.innerHTML = `<span style="background:var(--grn);color:#08140d;border:0;font-weight:700">✔ ${hit.length} richtig</span>` + hit.slice(0,30).map((a,i)=>`<span style="animation-delay:${i*40}ms">${esc(names[a.p]||'?')} <b>+${speedPts(a.ms, q.limit)}</b></span>`).join(''); }
     }
   }
   if (m.type === 'standings') renderStandings(m);
@@ -484,14 +485,14 @@ function estimateView(q, ans){
   const dots = r.map((x,i)=>`<div class="dot ${x.place<=3?'top':''}" style="left:${X(x.v)};animation-delay:${i*30}ms">${x.place<=3?`<b>${esc(names[x.p]||'?')}</b>`:''}</div>`).join('');
   return `<div class="line"><div class="axis"></div><div class="target" style="left:${X(q.answer)}"><span>${fmt(q.answer)} ${esc(q.unit||'')}</span></div>${dots}
     <div class="tick" style="left:0">${fmt(Math.round(lo))}</div><div class="tick" style="left:100%">${fmt(Math.round(hi))}</div></div>
-    <div class="podium">${r.filter(x=>x.place<=3).slice(0,3).map(x=>`<div><b>${x.place}. Platz · +${x.g} ⚽</b>${esc(names[x.p]||'?')} – Tipp ${fmt(x.v)}</div>`).join('')}</div>`;
+    <div class="podium">${r.filter(x=>x.place<=3).slice(0,3).map(x=>`<div><b>${x.place}. Platz · +${x.g} Punkte</b>${esc(names[x.p]||'?')} – Tipp ${fmt(x.v)}</div>`).join('')}</div>`;
 }
 function renderStandings(m){
   const el = $('#standbody'); if (!el) return;
   const arr = scoreAll(), top = arr.slice(0, 10), ts = teamScores(arr);
   const max = Math.max(1, ...ts.map(t=>t.avg));
-  el.innerHTML = `<div class="stand" style="${m.teams?'':'grid-template-columns:1fr'}"><div><div class="kicker">Top 10 Familien · Tore</div><div class="rows">${top.length?top.map((p,i)=>`<div class="row" style="animation-delay:${i*60}ms"><span class="rk">${p.rank}</span><span>${esc(p.name)}<small>${esc(p.team)}</small></span><span class="gl">${p.goals} ⚽</span></div>`).join(''):'<div class="sub">Noch keine Tore gefallen.</div>'}</div></div>
-    ${m.teams?`<div><div class="kicker">Beste Mannschaft · Ø Tore pro Familie</div><div class="tbars">${ts.map((t,i)=>`<div class="tbar ${i===0&&t.n?'win':''}">${esc(t.name)} <span class="mut" style="font-size:19px">(${t.n} ${t.n===1?'Familie':'Familien'})</span><div class="tr"><i style="width:${Math.max(8,t.avg/max*100)}%">${t.avg.toFixed(1).replace('.',',')}</i></div></div>`).join('')}</div></div>`:''}</div>`;
+  el.innerHTML = `<div class="stand" style="${m.teams?'':'grid-template-columns:1fr'}"><div><div class="kicker">Top 10 Familien · Punkte</div><div class="rows">${top.length?top.map((p,i)=>`<div class="row" style="animation-delay:${i*60}ms"><span class="rk">${p.rank}</span><span>${esc(p.name)}<small>${esc(p.team)}</small></span><span class="gl">${fmt(p.goals)}</span></div>`).join(''):'<div class="sub">Noch keine Punkte vergeben.</div>'}</div></div>
+    ${m.teams?`<div><div class="kicker">Beste Mannschaft · Ø Punkte pro Familie</div><div class="tbars">${ts.map((t,i)=>`<div class="tbar ${i===0&&t.n?'win':''}">${esc(t.name)} <span class="mut" style="font-size:19px">(${t.n} ${t.n===1?'Familie':'Familien'})</span><div class="tr"><i style="width:${Math.max(8,t.avg/max*100)}%">${fmt(Math.round(t.avg))}</i></div></div>`).join('')}</div></div>`:''}</div>`;
 }
 /* --- Glücksrad --- */
 const WCOL = ['#c8102e','#f5f3ef','#1d1d22','#f2c14e','#8e0018','#2f7de1','#24a35a','#e8a917'];
@@ -505,8 +506,8 @@ function renderWheel(m, force){
   const P = prog();
   el.innerHTML = `<div class="wheelwrap"><div class="wheelbox"><div class="ptr"></div><canvas id="wcv" width="1000" height="1000"></canvas></div>
     <div><div class="kicker">Die Top ${cands.length} sind im Rad</div><h1 class="big">Wer gewinnt ${esc(P.settings?.prize||'den Preis')}?</h1>
-    <div class="rows" style="margin-top:38px">${cands.map((c,i)=>`<div class="row"><span class="rk" style="color:${WCOL[i%WCOL.length]==='#f5f3ef'?'#fff':WCOL[i%WCOL.length]}">●</span><span>${esc(c.name)}</span><span class="gl">${c.goals ?? ''} ⚽</span></div>`).join('')}</div></div></div>`;
-  if (!cands.length){ el.innerHTML = '<div class="sub">Noch keine Familien mit Toren.</div>'; return; }
+    <div class="rows" style="margin-top:38px">${cands.map((c,i)=>`<div class="row"><span class="rk" style="color:${WCOL[i%WCOL.length]==='#f5f3ef'?'#fff':WCOL[i%WCOL.length]}">●</span><span>${esc(c.name)}</span><span class="gl">${c.goals != null ? fmt(c.goals) : ''}</span></div>`).join('')}</div></div></div>`;
+  if (!cands.length){ el.innerHTML = '<div class="sub">Noch keine Familien mit Punkten.</div>'; return; }
   const cv = $('#wcv'), ctx = cv.getContext('2d');
   const draw = rot => {
     const n = cands.length, R = 490; ctx.clearRect(0,0,1000,1000); ctx.save(); ctx.translate(500,500); ctx.rotate(rot);
@@ -537,7 +538,7 @@ function tick(){
   const m = curModule(), st = S.state;
   if (m && QTYPES.includes(m.type) && st.phase === 'open'){
     const q = m.questions?.[Number(st.q||0)];
-    const lim = (q?.limit || 20) * 1000, el = (serverNow() - (st.openedAt || serverNow()));
+    const lim = (q?.limit || 10) * 1000, el = (serverNow() - (st.openedAt || serverNow()));
     const f = Math.max(0, 1 - el / lim);
     const t = $('#tmr i'); if (t) t.style.transform = `scaleX(${f})`;
     const pt = $('#ptmr i'); if (pt) pt.style.transform = `scaleX(${f})`;
@@ -610,7 +611,7 @@ async function playerRender(changed){
       if (m.type === 'estimate') top = `<div class="feedback" style="color:var(--gold)">${fmt(q.answer)} ${esc(q.unit||'')}</div><p class="mut" style="text-align:center">${mine!==undefined?`Euer Tipp: <b>${fmt(mine.v)}</b> · Abstand ${fmt(Math.abs(mine.v-q.answer))}`:'Kein Tipp abgegeben.'}</p>`;
       else { const ok = mine !== undefined && Number(mine.i) === Number(q.correct);
         top = mine === undefined ? `<div class="feedback no">Verpasst</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(q.options[q.correct])}</b></p>`
-          : ok ? `<div class="feedback ok">Tooor! ⚽</div><p class="mut" style="text-align:center">${esc(q.options[q.correct])}</p>` : `<div class="feedback no">Daneben</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(q.options[q.correct])}</b></p>`; }
+          : ok ? `<div class="feedback ok">Richtig! <span id="fbpts"></span></div><p class="mut" style="text-align:center">${esc(q.options[q.correct])}</p>` : `<div class="feedback no">Daneben</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(q.options[q.correct])}</b></p>`; }
     } else top = `<div class="watch">👀</div><p style="text-align:center">Schaut auf die Leinwand – gleich kommt die Frage!</p>`;
   } else if (m && m.type === 'title' && m.quiet){
     top = `<div class="watch">🕯️</div><p style="text-align:center">${esc(m.title)}</p>`;
@@ -619,13 +620,14 @@ async function playerRender(changed){
   } else {
     top = `<div class="watch">🎄</div><p style="text-align:center">${m && m.type==='team' ? `Jetzt: Rückblick <b>${esc(m.name)}</b>` : 'Schaut auf die Leinwand.'}<br><span class="mut">Die nächste Quizrunde erscheint hier automatisch.</span></p>`;
   }
-  body.innerHTML = `<div class="card">${top}</div><div class="card"><div class="mut" style="font-size:.85rem">${esc(PL.name)}</div><div class="score" id="myscore"><div><b>–</b><span>Tore</span></div><div><b>–</b><span>Platz</span></div></div></div>
+  body.innerHTML = `<div class="card">${top}</div><div class="card"><div class="mut" style="font-size:.85rem">${esc(PL.name)}</div><div class="score" id="myscore"><div><b>–</b><span>Punkte</span></div><div><b>–</b><span>Platz</span></div></div></div>
     <p class="mut" style="text-align:center;font-size:.8rem;margin-top:20px">Nicht ihr? <a href="#" id="relog" style="color:var(--mut)">Abmelden</a></p>`;
-  $('#relog').onclick = e => { e.preventDefault(); if (confirm('Wirklich abmelden? Eure Tore bleiben unter dem alten Namen.')){ forget(); PL.view=''; playerRender(true); } };
+  $('#relog').onclick = e => { e.preventDefault(); if (confirm('Wirklich abmelden? Eure Punkte bleiben unter dem alten Namen.')){ forget(); PL.view=''; playerRender(true); } };
   // eigene Wertung laden (nur bei Änderungen)
   try{ S.board = await api('/api/board?e=' + EVENT); const arr = scoreAll(), me = arr.find(p => p.id === PL.id);
     if (!me){ forget(); PL.view=''; return playerRender(true); }
-    $('#myscore').innerHTML = `<div><b>${me.goals}</b><span>Tore</span></div><div><b>${me.rank}.</b><span>Platz von ${arr.length}</span></div>`; }catch(e){}
+    const fb = $('#fbpts'); if (fb && q){ const a = S.board.answers.find(x => x.p === PL.id && x.m === m.id && x.q === qi); if (a) fb.textContent = '+' + speedPts(a.ms, q.limit); }
+    $('#myscore').innerHTML = `<div><b>${fmt(me.goals)}</b><span>Punkte</span></div><div><b>${me.rank}.</b><span>Platz von ${arr.length}</span></div>`; }catch(e){}
 }
 async function sendAnswer(m, qi, a){
   const key = m.id + ':' + qi;
@@ -655,7 +657,7 @@ function hostAdvance(){
     const qi = Number(st.q||0), q = m.questions?.[qi];
     if (!q) return hostGo(1);
     const ph = st.phase || 'intro';
-    if (ph === 'intro') return hostSet({...st, phase:'open', openedAt:null, limit:q.limit||20}).then(rerender);
+    if (ph === 'intro') return hostSet({...st, phase:'open', openedAt:null, limit:q.limit||10}).then(rerender);
     if (ph === 'open') return hostSet({...st, phase:'closed'}).then(rerender);
     if (ph === 'closed') return hostSet({...st, phase:'reveal', revealed:[...new Set([...(st.revealed||[]), m.id+':'+qi])]}).then(rerender);
     if (qi + 1 < m.questions.length) return hostSet({...st, q:qi+1, phase:'intro', openedAt:null}).then(rerender);
@@ -667,7 +669,7 @@ function hostAdvance(){
 async function spinWheel(){
   const m = curModule(); await pollBoard(()=>{});
   const cands = scoreAll().filter(p => p.goals > 0).slice(0, m.top || 5).map(p => ({id:p.id, name:p.name, goals:p.goals}));
-  if (!cands.length) return toast('Noch keine Familie mit Toren');
+  if (!cands.length) return toast('Noch keine Familie mit Punkten');
   const winner = Math.floor(Math.random() * cands.length);
   await hostSet({...S.state, wheel:{cands, winner, at: serverNow() + 600, turns: 6 + Math.floor(Math.random()*3), jitter: Math.random()*2-1}});
   rerender();
@@ -678,7 +680,7 @@ function autoStop(){
   if (!H.pin) return;
   const m = curModule(), st = S.state;
   if (!m || !QTYPES.includes(m.type) || st.phase !== 'open' || !st.openedAt) return;
-  const q = m.questions?.[Number(st.q||0)]; const lim = (q?.limit || 20) * 1000;
+  const q = m.questions?.[Number(st.q||0)]; const lim = (q?.limit || 10) * 1000;
   const left = Math.max(0, Math.ceil((lim - (serverNow() - st.openedAt)) / 1000));
   const hl = $('#hleft'); if (hl) hl.textContent = left;
   if (left <= 0 && !autoBusy){ autoBusy = true;
@@ -765,7 +767,7 @@ function hostFam(){
   const chip = (val, label, n) => `<button class="btn sm ${((val===undefined&&f===undefined)||(val!==undefined&&f===val))?'pri':''}" data-ff="${val===undefined?'__all':esc(val)}">${esc(label)} <b>${n}</b></button>`;
   $('#hbody').innerHTML = `<div class="card"><h2>Familien (${all.length})</h2>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px">${chip(undefined,'Alle',all.length)}${tc.filter(t=>t.name||t.n).map(t=>chip(t.name, t.name||t.label, t.n)).join('')}</div>
-    <div class="plist">${arr.map(p=>`<div><b style="width:28px">${p.rank}.</b><span>${esc(p.name)} <span class="mut" style="font-size:.8rem">${esc(p.team)}</span></span><b>${p.goals} ⚽</b><button class="ibtn del" data-k="${p.id}" title="Entfernen">✕</button></div>`).join('') || (all.length ? '<p class="mut">Keine Familie in dieser Mannschaft.</p>' : '<p class="mut">Noch niemand angemeldet.</p>')}</div></div>
+    <div class="plist">${arr.map(p=>`<div><b style="width:28px">${p.rank}.</b><span>${esc(p.name)} <span class="mut" style="font-size:.8rem">${esc(p.team)}</span></span><b>${fmt(p.goals)} P.</b><button class="ibtn del" data-k="${p.id}" title="Entfernen">✕</button></div>`).join('') || (all.length ? '<p class="mut">Keine Familie in dieser Mannschaft.</p>' : '<p class="mut">Noch niemand angemeldet.</p>')}</div></div>
     <div class="card"><h2>Testlauf zurücksetzen</h2><p class="mut">Löscht alle angemeldeten Familien und Antworten und setzt die Leinwand auf den Anfang. Das Programm bleibt erhalten.</p><div style="margin-top:12px"><button class="btn" id="reset" style="color:#ff7b7b">Alles zurücksetzen</button></div></div>`;
   document.querySelectorAll('[data-ff]').forEach(b => b.onclick = () => { H.famFilter = b.dataset.ff === '__all' ? undefined : b.dataset.ff; hostFam(); });
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { if (!confirm('Diese Familie entfernen?')) return; await api('/api/kick', {e:EVENT, pin:H.pin, player:b.dataset.k}); await pollBoard(()=>{}); hostFam(); });
@@ -808,9 +810,9 @@ function newModule(t){
   if (t==='title') return {id, type:t, title:'Neuer Titel', sub:'', note:''};
   if (t==='join') return {id, type:t, title:'Spielt mit beim Weihnachtsquiz!', sub:'Ein Handy pro Familie · QR-Code scannen'};
   if (t==='team') return {id, type:t, name:'Neue Mannschaft', label:'', trainers:[''], highlights:[], photos:[]};
-  if (t==='quiz') return {id, type:t, title:'Quizrunde', questions:[{text:'', options:['','','',''], correct:0, limit:20}]};
-  if (t==='whois') return {id, type:t, title:'Wer ist das?', questions:[{image:'', text:'Wer ist das?', options:['','','',''], correct:0, limit:30}]};
-  if (t==='estimate') return {id, type:t, title:'Schätzfrage', questions:[{text:'', answer:0, unit:'', limit:30}]};
+  if (t==='quiz') return {id, type:t, title:'Quizrunde', questions:[{text:'', options:['','','',''], correct:0, limit:10}]};
+  if (t==='whois') return {id, type:t, title:'Wer ist das?', questions:[{image:'', text:'Wer ist das?', options:['','','',''], correct:0, limit:10}]};
+  if (t==='estimate') return {id, type:t, title:'Schätzfrage', questions:[{text:'', answer:0, unit:'', limit:10}]};
   if (t==='standings') return {id, type:t, title:'Zwischenstand', teams:true};
   if (t==='wheel') return {id, type:t, title:'Glücksrad-Finale', top:5};
 }
@@ -852,7 +854,7 @@ function renderQs(m){
     <label class="lbl">${m.type==='whois'?'Text (optional)':'Frage'}</label><textarea rows="2" data-f="text">${esc(q.text||'')}</textarea>
     ${m.type==='estimate'?`<div class="row2"><div><label class="lbl">Richtige Zahl</label><input type="number" data-f="answer" value="${esc(q.answer)}"></div><div><label class="lbl">Einheit</label><input data-f="unit" value="${esc(q.unit||'')}"></div></div>`
       :`<label class="lbl">Antworten · richtige markieren</label>${q.options.map((o,i)=>`<div class="optrow"><input type="radio" name="c${qi}" value="${i}" ${Number(q.correct)===i?'checked':''}><span class="pbtn o${i}" style="min-height:0;padding:0;width:34px;height:34px;justify-content:center;border-radius:8px;flex:none"><b>${LET[i]}</b></span><input data-o="${i}" value="${esc(o)}"></div>`).join('')}`}
-    <label class="lbl">Zeit in Sekunden</label><input type="number" data-f="limit" value="${q.limit||20}" min="5" max="120"></div>`).join('');
+    <label class="lbl">Zeit in Sekunden</label><input type="number" data-f="limit" value="${q.limit||10}" min="5" max="120"></div>`).join('');
   box.querySelectorAll('.qed').forEach(el => {
     const q = m.questions[+el.dataset.qi];
     el.querySelectorAll('[data-f]').forEach(x => x.oninput = () => { const k = x.dataset.f; q[k] = (k==='answer'||k==='limit') ? Number(x.value) : x.value; mark(); });
