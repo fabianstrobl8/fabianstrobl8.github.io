@@ -389,7 +389,7 @@ function beamerRender(){
   let h = '';
   $('#beamer').classList.toggle('quiet', !!(m.type === 'title' && m.quiet));
   if (m.type === 'title' && m.quiet){
-    h = `<div class="memo2"><img class="kerze" src="kerze.jpg" alt=""><div class="mtext"><img class="lw" src="logo-weiss.png" alt=""><h1>${esc(m.title)}</h1><div class="mline"></div>${m.sub?`<div class="msub">${esc(m.sub)}</div>`:''}${m.note?`<div class="msub" style="margin-top:14px">${esc(m.note)}</div>`:''}</div></div>`;
+    h = `<div class="memo2"><img class="kerze" src="kerze.jpg" alt=""><div class="mtext"><img class="lw" src="logo-weiss-v2.png" alt=""><h1>${esc(m.title)}</h1><div class="mline"></div>${m.sub?`<div class="msub">${esc(m.sub)}</div>`:''}${m.note?`<div class="msub" style="margin-top:14px">${esc(m.note)}</div>`:''}</div></div>`;
   } else if (m.type === 'title'){
     h = head() + `<div class="bbody"><div class="titlewrap">${crest('titlecrest')}<div><div class="kicker">${esc(m.sub||'')}</div><h1 class="mega">${esc(m.title)}</h1><div class="redbar"></div><div class="sub">${esc(m.note||'')}</div></div></div></div>`;
   } else if (m.type === 'join'){
