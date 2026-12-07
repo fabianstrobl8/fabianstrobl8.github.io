@@ -220,20 +220,33 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .tlline{position:absolute;left:0;right:0;top:15px;height:4px;background:linear-gradient(90deg,var(--red),var(--gold))}
 .tli{min-width:0;position:relative;padding-top:52px;animation:flyin .9s cubic-bezier(.2,.8,.3,1.1) both}
 .tli.still{animation:none}
-.tlwrap{position:relative;margin-top:130px;height:520px;overflow:hidden;margin-left:-20px;margin-right:-20px;padding-left:20px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40px,#000 calc(100% - 120px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 40px,#000 calc(100% - 120px),transparent 100%)}
+.tlwrap{position:relative;margin-top:110px;height:560px;overflow:hidden;margin-left:-20px;margin-right:-20px;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 60px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 60px),transparent 100%)}
 .tl2{position:relative;height:100%;transition:transform 1.4s cubic-bezier(.45,.05,.25,1)}
 .tlline2{position:absolute;left:0;top:15px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width 1.4s ease;z-index:1}
 .tlline2.ghostline{width:100%;background:rgba(255,255,255,.12);z-index:0}
 .tli2{position:absolute;top:0;padding-top:58px;z-index:2}
+.tlball{position:absolute;top:-8px;font-size:44px;line-height:1;z-index:4;transition:left 1.3s cubic-bezier(.45,.05,.3,1);filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.tlball.roll{animation:rollball 1.3s cubic-bezier(.45,.05,.3,1)}
+@keyframes rollball{from{transform:rotate(-540deg)}to{transform:rotate(0)}}
+.tli2.in .tldot::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:4px solid var(--gold);animation:ring 1.2s 1.2s ease-out both}
+@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(3.2);opacity:0}}
+.tlicon{position:absolute;right:10px;top:54px;font-size:92px;line-height:1;opacity:.9}
+.tli2.in .tlicon{animation:iconpop .9s cubic-bezier(.2,1.6,.4,1) 1.5s both}
+@keyframes iconpop{from{transform:scale(0) rotate(-30deg);opacity:0}}
+.tlcd{display:inline-block;margin-top:14px;font-family:"Barlow Condensed";font-weight:800;font-size:26px;color:#111;background:#fff;border-radius:99px;padding:4px 14px}
+.tli2.gold .tlcd{background:var(--gold)}
+.tli2 .confetti{position:fixed}
 .tli2.off .tldot,.tli2.off.gold .tldot{background:#1a1a1e;box-shadow:0 0 0 4px rgba(255,255,255,.3)}
 .tli2.off>*:not(.tldot){visibility:hidden}
-.tli2.in>*:not(.tldot){animation:flyin 1s cubic-bezier(.2,.8,.3,1.1) .7s both}
-.tli2.in .tldot{animation:pop .5s .6s both}
-.tli2 .tldot{width:36px;height:36px;top:0}
+.tli2 .tlm,.tli2 .tld{padding-right:100px;min-height:0}
+.tli2 .tld{min-height:68px}
+.tli2.in>*:not(.tldot):not(.tlicon):not(.confetti){animation:flyin 1s cubic-bezier(.2,.8,.3,1.1) 1.3s both}
+.tli2.in .tldot{animation:pop .5s 1.15s both}
+.tli2 .tldot{width:36px;height:36px;top:0;position:absolute}
 .tli2.gold .tldot{background:var(--gold);box-shadow:0 0 0 6px var(--gold),0 0 34px var(--gold)}
 .tli2 .tlm{font-size:40px}
 .tli2 .tld{font-size:28px}
-.tli2 .tlt{font-family:"Barlow Condensed";font-weight:800;font-size:58px;line-height:1;text-transform:uppercase;margin-top:16px}
+ .tli2 .tlt{font-family:"Barlow Condensed";font-weight:800;font-size:50px;line-height:1;text-transform:uppercase;margin-top:16px}
 .tli2.gold .tlt{color:var(--gold)}
 .tli2 .tln{font-size:24px;color:var(--mut);margin-top:12px;line-height:1.3}
 .tli.ghost{animation:none;opacity:.35}
@@ -652,23 +665,32 @@ function renderTasks(m, force){
   }
 }
 /* --- Termine --- */
-const TL_W = 600, TL_PAD = 60, TL_VIEW = 1810;
+const TL_W = 560, TL_PAD = 20, TL_VIEW = 1810, TL_FIT = 3;
 function renderDates(m){
   const el = $('#datebody'); if (!el) return;
   const it = m.items || [], rv = Math.min(Number(S.state.reveal || 0), it.length), sig = String(rv);
   const prev = (B.dateRv && B.dateRv.id === m.id) ? B.dateRv.rv : rv;
   if (B.dateRv && B.dateRv.id === m.id && B.dateRv.rv === rv && el.dataset.sig === sig) return;
   B.dateRv = {id:m.id, rv}; el.dataset.sig = sig;
-  const trackW = TL_PAD * 2 + it.length * TL_W;
-  const xFor = k => k <= 0 ? 0 : Math.max(Math.min(0, TL_VIEW - trackW), Math.min(0, TL_VIEW * 0.62 - (TL_PAD + (k - 1) * TL_W + TL_W / 2)));
+  const trackW = TL_PAD * 2 + it.length * TL_W, fresh = rv > prev;
+  const xFor = k => -Math.max(0, k - TL_FIT) * TL_W, dotX = k => TL_PAD + k * TL_W + 18;
+  const lineW = k => k > 0 ? dotX(k - 1) : 0;
   const x0 = xFor(prev), x1 = xFor(rv);
+  const days = d => { if (!d) return ''; const n = Math.ceil((new Date(d + 'T00:00:00') - new Date(serverNow())) / 864e5); return n > 0 ? `noch ${fmt(n)} Tage` : ''; };
   el.innerHTML = `<div class="kicker">${esc(m.sub||'')}</div><h1 class="big">${esc(m.title)}</h1>
     <div class="tlwrap"><div class="tl2" id="tl2" style="width:${trackW}px;transform:translateX(${x0}px)">
-      <div class="tlline2" style="width:${Math.max(0, TL_PAD + rv * TL_W)}px"></div><div class="tlline2 ghostline"></div>
-      ${it.map((x,i)=>`<div class="tli2 ${x.hl?'gold':''} ${i < rv ? (i === rv-1 && rv > prev ? 'in' : 'on') : 'off'}" style="left:${TL_PAD + i*TL_W}px;width:${TL_W - 40}px">
-        <div class="tldot"></div><div class="tlm">${esc(x.month||'')}</div><div class="tld">${esc(x.when||'')}</div><div class="tlt">${esc(x.what||'')}</div>${x.note?`<div class="tln">${esc(x.note)}</div>`:''}${x.extra?`<div class="pill" style="margin-top:16px;font-size:20px;padding:7px 16px">${esc(x.extra)}</div>`:''}</div>`).join('')}
+      <div class="tlline2 ghostline"></div><div class="tlline2" id="tlline" style="width:${lineW(fresh ? prev : rv)}px"></div>
+      ${rv > 0 ? `<div class="tlball" id="tlball" style="left:${dotX(Math.max(0, (fresh ? prev : rv) - 1)) - 22}px">⚽</div>` : ''}
+      ${it.map((x,i)=>{ const st = i < rv ? (fresh && i === rv - 1 ? 'in' : 'on') : 'off', dd = days(x.date);
+        return `<div class="tli2 ${x.hl?'gold':''} ${st}" style="left:${TL_PAD + i*TL_W}px;width:${TL_W - 40}px">
+        <div class="tldot"></div>${x.icon?`<div class="tlicon">${esc(x.icon)}</div>`:''}<div class="tlm">${esc(x.month||'')}</div><div class="tld">${esc(x.when||'')}</div><div class="tlt">${esc(x.what||'')}</div>${x.note?`<div class="tln">${esc(x.note)}</div>`:''}${dd?`<div class="tlcd">⏳ ${dd}</div>`:''}${x.extra?`<div class="pill" style="margin-top:16px;font-size:20px;padding:7px 16px">${esc(x.extra)}</div>`:''}${st==='in'&&x.hl?confetti():''}</div>`; }).join('')}
     </div></div>`;
-  if (x0 !== x1) requestAnimationFrame(() => requestAnimationFrame(() => { const t = $('#tl2'); if (t) t.style.transform = `translateX(${x1}px)`; }));
+  if (fresh) requestAnimationFrame(() => requestAnimationFrame(() => {
+    const t = $('#tl2'), l = $('#tlline'), b = $('#tlball');
+    if (t) t.style.transform = `translateX(${x1}px)`;
+    if (l) l.style.width = lineW(rv) + 'px';
+    if (b){ b.classList.add('roll'); b.style.left = (dotX(rv - 1) - 22) + 'px'; }
+  }));
 }
 /* --- Pakete --- */
 const FLIP_MS = 1100;
@@ -1128,7 +1150,7 @@ function editModule(m){
   if (m.type==='dates') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (gold)',m.sub) +
      (m.items||[]).map((x,xi)=>`<div class="qed"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">Termin ${xi+1}</b><button class="ibtn del" data-dx="${xi}">✕</button></div>
        <div class="row2"><div><label class="lbl">Monat</label><input data-df="${xi}:month" value="${esc(x.month||'')}"></div><div><label class="lbl">Datum</label><input data-df="${xi}:when" value="${esc(x.when||'')}"></div></div>
-       <label class="lbl">Was</label><input data-df="${xi}:what" value="${esc(x.what||'')}"><label class="lbl">Zusatz</label><input data-df="${xi}:note" value="${esc(x.note||'')}"><label class="lbl">Roter Hinweis (optional)</label><input data-df="${xi}:extra" value="${esc(x.extra||'')}">
+       <label class="lbl">Was</label><input data-df="${xi}:what" value="${esc(x.what||'')}"><div class="row2"><div style="flex:0 0 80px"><label class="lbl">Symbol</label><input data-df="${xi}:icon" value="${esc(x.icon||'')}"></div><div><label class="lbl">Startdatum für Countdown (optional)</label><input type="date" data-df="${xi}:date" value="${esc(x.date||'')}"></div></div><label class="lbl">Zusatz</label><input data-df="${xi}:note" value="${esc(x.note||'')}"><label class="lbl">Roter Hinweis (optional)</label><input data-df="${xi}:extra" value="${esc(x.extra||'')}">
        <label class="lbl"><input type="checkbox" data-dh="${xi}" ${x.hl?'checked':''} style="width:auto;margin-right:8px">Hervorheben (gold)</label></div>`).join('') + `<button class="btn" id="addd" style="margin-top:12px;width:100%">＋ Termin hinzufügen</button>`;
   if (m.type==='packs') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (gold)',m.sub) + inp('cta','Aufruf (2. Klick)',m.cta) + inp('cta2','Zweite Zeile des Aufrufs',m.cta2) + inp('phone','Handynummer für WhatsApp-QR (optional)',m.phone) +
      (m.packs||[]).map((p,pi)=>`<div class="qed"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">Paket ${pi+1}</b><button class="ibtn del" data-px="${pi}">✕</button></div>
