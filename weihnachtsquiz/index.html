@@ -576,7 +576,7 @@ const TILE_MS = 650, COL_PAUSE = 900;
 function renderTasks(m, force){
   const el = $('#taskbody'); if (!el) return;
   const groups = m.groups || [];
-  const rv = Number(S.state.reveal || 0), shown = rv >= 1, cta = rv >= 2, sig = String(rv);
+  const rv = Number(S.state.reveal || 0), shown = rv >= 1, cta = false, sig = String(rv);
   const key = m.id, prevRv = (B.taskVg && B.taskVg.id === key) ? B.taskVg.rv : rv;
   if (B.taskVg && B.taskVg.id === key && B.taskVg.rv === rv && el.dataset.sig === sig) return;
   B.taskVg = {id:key, rv}; el.dataset.sig = sig;
@@ -592,7 +592,7 @@ function renderTasks(m, force){
     t += COL_PAUSE; return `<div class="tcol"><div class="tgname">${esc(g.name)}</div>${shown ? html : ''}</div>`; });
   const totH = sched.reduce((a, x) => a + (x.it.done ? 0 : Number(x.it.h)||0), 0), totN = sched.filter(x => !x.it.done).length;
   el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub || '')}</div><h1 class="big">${esc(m.title)}</h1></div>
-    <div style="display:flex;gap:46px"><div class="tcount"><b id="cntH">${shown && !animate ? '~' + fmt(Math.round(totH/10)*10) : 0}</b><span>Std. pro Jahr</span><em id="cntW">${shown && !animate ? '≈ ' + fmt(Math.round(totH/46)) + ' Std. pro Woche · Schätzung' : 'Schätzung'}</em></div><div class="tcount"><b id="cntN">${shown && !animate ? totN : 0}</b><span>Aufgaben</span>${anyDone?'<em>+ bereits in guten Händen</em>':''}</div></div></div>
+    <div style="display:flex;gap:46px"><div class="tcount"><b id="cntH">${shown && !animate ? '~' + fmt(Math.round(totH/10)*10) : 0}</b><span>Std. pro Jahr</span><em id="cntW">${shown && !animate ? '≈ ' + fmt(Math.round(totH/46)) + ' Std. pro Woche · Schätzung' : 'Schätzung'}</em></div><div class="tcount"><b id="cntN">${shown && !animate ? totN : 0}</b><span>Aufgaben</span>${anyDone?`<em>+ ${groups.reduce((x, g) => x + (g.items||[]).filter(it => it.done).length, 0)}× bereits in guten Händen</em>`:''}</div></div></div>
     <div class="tgrid">${cols.join('')}</div>
     ${cta ? `<div class="cta">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Schon ein Thema hilft!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}`;
   if (cta && wa && window.QRCode) new QRCode($('#ctaqr'), {text: wa, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
@@ -853,7 +853,7 @@ function hostAdvance(){
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
   if (m.type === 'packs' && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
-  if (m.type === 'tasks' && Number(st.reveal || 0) < 2) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
+  if (m.type === 'tasks' && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'ceremony' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   return hostGo(1);
 }
@@ -917,7 +917,7 @@ function nextLabel(m, st){
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return '🎡 Glücksrad drehen';
   if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '🙋 Aufruf zeigen'; }
-  if (m.type === 'tasks'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Aufgaben einfliegen lassen'; if (rv === 1) return '🙋 Mithilfe-Aufruf zeigen'; }
+  if (m.type === 'tasks'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Aufgaben einfliegen lassen'; }
   if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['🥉 Platz 3 zeigen','🥈 Platz 2 zeigen','🥇 Platz 1 zeigen'][rv]; }
   return nextPageLabel(m);
 }
@@ -934,7 +934,7 @@ function hostLive(){
   if (m && m.type === 'packs'){ const rv = Number(st.reveal||0);
     live = `<div class="stat" style="flex-direction:column;gap:4px"><span>✅ ${(m.packs||[]).length} Pakete sichtbar</span><span>${rv >= 1 ? '✅' : '⬜'} Aufruf</span></div>`; }
   if (m && m.type === 'tasks'){ const rv = Number(st.reveal||0), G = (m.groups||[]).length;
-    live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 1 ? '✅' : '⬜'} Aufgaben (alle ${G} Bereiche nacheinander, ca. ${Math.round(((m.groups||[]).reduce((a,g)=>a+(g.items||[]).length,0)*TILE_MS + G*COL_PAUSE)/1000)} s)</span><span>${rv >= 2 ? '✅' : '⬜'} Mithilfe-Aufruf</span></div>`; }
+    live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 1 ? '✅' : '⬜'} Aufgaben (alle ${G} Bereiche nacheinander, ca. ${Math.round(((m.groups||[]).reduce((a,g)=>a+(g.items||[]).length,0)*TILE_MS + G*COL_PAUSE)/1000)} s)</span></div>`; }
   if (m && m.type === 'ceremony'){ const r = ceremonyRanks(m), rv = Number(st.reveal||0);
     live = `<div class="stat" style="flex-direction:column;gap:4px">${r.map((x,i)=>`<span>${['🥇','🥈','🥉'][i]} ${esc(x.name)} – ${fmt(x.val)} ${rv >= 3 - i ? '✓' : '<span class="mut">(noch verdeckt)</span>'}</span>`).join('')}</div>`; }
   if (m && m.type === 'wheel' && st.wheel && st.wheel.at){ const w = st.wheel.cands[st.wheel.winner]; live = `<div class="stat">Gewinner: <b style="color:var(--gold)">${esc(w?.name)}</b></div>`; }
