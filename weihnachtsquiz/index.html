@@ -220,35 +220,33 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .tlline{position:absolute;left:0;right:0;top:15px;height:4px;background:linear-gradient(90deg,var(--red),var(--gold))}
 .tli{min-width:0;position:relative;padding-top:52px;animation:flyin .9s cubic-bezier(.2,.8,.3,1.1) both}
 .tli.still{animation:none}
-.tlwrap{position:relative;margin-top:110px;height:560px;overflow:hidden;margin-left:-20px;margin-right:-20px;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 60px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 60px),transparent 100%)}
-.tl2{position:relative;height:100%;transition:transform 1.4s cubic-bezier(.45,.05,.25,1)}
-.tlline2{position:absolute;left:0;top:15px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width 1.4s ease;z-index:1}
-.tlline2.ghostline{width:100%;background:rgba(255,255,255,.12);z-index:0}
-.tli2{position:absolute;top:0;padding-top:58px;z-index:2}
-.tlball{position:absolute;top:-8px;font-size:44px;line-height:1;z-index:4;transition:left 1.3s cubic-bezier(.45,.05,.3,1);filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
-.tlball.roll{animation:rollball 1.3s cubic-bezier(.45,.05,.3,1)}
-@keyframes rollball{from{transform:rotate(-540deg)}to{transform:rotate(0)}}
-.tli2.in .tldot::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:4px solid var(--gold);animation:ring 1.2s 1.2s ease-out both}
-@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(3.2);opacity:0}}
-.tlicon{position:absolute;right:10px;top:54px;font-size:92px;line-height:1;opacity:.9}
-.tli2.in .tlicon{animation:iconpop .9s cubic-bezier(.2,1.6,.4,1) 1.5s both}
-@keyframes iconpop{from{transform:scale(0) rotate(-30deg);opacity:0}}
-.tlcd{display:inline-block;margin-top:14px;font-family:"Barlow Condensed";font-weight:800;font-size:26px;color:#111;background:#fff;border-radius:99px;padding:4px 14px}
-.tli2.gold .tlcd{background:var(--gold)}
-.tli2 .confetti{position:fixed}
-.tli2.off .tldot,.tli2.off.gold .tldot{background:#1a1a1e;box-shadow:0 0 0 4px rgba(255,255,255,.3)}
-.tli2.off>*:not(.tldot){visibility:hidden}
-.tli2 .tlm,.tli2 .tld{padding-right:100px;min-height:0}
-.tli2 .tld{min-height:68px}
-.tli2.in>*:not(.tldot):not(.tlicon):not(.confetti){animation:flyin 1s cubic-bezier(.2,.8,.3,1.1) 1.3s both}
-.tli2.in .tldot{animation:pop .5s 1.15s both}
-.tli2 .tldot{width:36px;height:36px;top:0;position:absolute}
-.tli2.gold .tldot{background:var(--gold);box-shadow:0 0 0 6px var(--gold),0 0 34px var(--gold)}
-.tli2 .tlm{font-size:40px}
-.tli2 .tld{font-size:28px}
- .tli2 .tlt{font-family:"Barlow Condensed";font-weight:800;font-size:50px;line-height:1;text-transform:uppercase;margin-top:16px}
+.tli2{position:absolute;top:0;height:100%;z-index:2}
+.tli2 .tldot{position:absolute;top:30px;left:0;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px var(--red);z-index:3}
+.tli2.gold .tldot{background:var(--gold);box-shadow:0 0 0 7px var(--gold),0 0 40px var(--gold)}
+.tli2.off .tldot{background:#1a1a1e;box-shadow:0 0 0 4px rgba(255,255,255,.3)}
+.tli2.in .tldot{animation:pop .5s .9s both}
+.tli2.in .tldot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:4px solid var(--gold);animation:ring 1.2s 1s ease-out both}
+@keyframes ring{from{transform:scale(.6);opacity:1}to{transform:scale(3);opacity:0}}
+.tlstem{position:absolute;left:18px;top:70px;width:4px;height:36px;background:rgba(255,255,255,.35)}
+.tli2.gold .tlstem{background:var(--gold)}
+.tlcard{position:absolute;top:106px;left:0;right:0;background:linear-gradient(180deg,#25252b,#1b1b20);border-radius:18px;border-top:6px solid var(--red);padding:22px 26px 26px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.tli2.gold .tlcard{border-top-color:var(--gold);background:linear-gradient(180deg,#3a2f12,#1f1b10)}
+.tli2.off .tlstem,.tli2.off .tlcard{visibility:hidden}
+.tli2.in .tlstem{animation:grow .4s 1.2s both;transform-origin:top}
+@keyframes grow{from{transform:scaleY(0)}}
+.tli2.in .tlcard{animation:flyin 1s cubic-bezier(.2,.8,.3,1.1) 1.35s both}
+.tli2 .tlm{font-family:"Barlow Condensed";font-weight:800;font-size:34px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold)}
+.tli2 .tld{font-size:26px;color:#e8e4dc;margin-top:2px}
+.tli2 .tlt{font-family:"Barlow Condensed";font-weight:800;font-size:48px;line-height:1.02;text-transform:uppercase;margin-top:14px}
 .tli2.gold .tlt{color:var(--gold)}
-.tli2 .tln{font-size:24px;color:var(--mut);margin-top:12px;line-height:1.3}
+.tli2 .tln{font-size:22px;color:var(--mut);margin-top:10px;line-height:1.3}
+.tlcd{display:inline-block;margin-top:16px;font-family:"Barlow Condensed";font-weight:800;font-size:26px;color:#111;background:#fff;border-radius:99px;padding:4px 16px}
+.tli2.gold .tlcd{background:var(--gold)}
+.tlwrap{position:relative;margin-top:70px;height:640px;overflow:hidden;margin-left:-20px;margin-right:-20px;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 60px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 60px),transparent 100%)}
+.tl2{position:relative;height:100%;transition:transform 1.4s cubic-bezier(.45,.05,.25,1)}
+.tlline2{position:absolute;left:0;top:47px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width 1s ease;z-index:1}
+.tlline2.ghostline{width:100%;background:rgba(255,255,255,.12);z-index:0}
+ .tli2 .tlt{font-family:"Barlow Condensed";font-weight:800;font-size:50px;line-height:1;text-transform:uppercase;margin-top:16px}
 .tli.ghost{animation:none;opacity:.35}
 .tli.ghost .tldot{background:transparent;box-shadow:0 0 0 4px rgba(255,255,255,.4)}
 .tldot{position:absolute;top:2px;left:0;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px var(--red)}
@@ -344,9 +342,9 @@ const API = 'https://br-lingering-lake-bhgq63h8-quiz.compute.c-10.eu-central-1.a
 const EVENT = new URLSearchParams(location.search).get('e') || 'jwf2026';
 const LS = k => 'fcuq_' + EVENT + '_' + k;
 const TYPES = {
-  title:{n:'Titel / Text', i:'🎄'}, join:{n:'Anmeldung (QR-Code)', i:'📱'}, team:{n:'Mannschaft', i:'⚽'},
-  quiz:{n:'Quizrunde', i:'❓'}, whois:{n:'Wer ist das?', i:'🕵️'}, estimate:{n:'Schätzfragen', i:'🔢'},
-  standings:{n:'Zwischenstand', i:'📊'}, ceremony:{n:'Siegerehrung (3–2–1)', i:'🏆'}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:'🧩'}, packs:{n:'Pakete zum Mitnehmen', i:'📦'}, dates:{n:'Terminankündigung', i:'📅'}, wheel:{n:'Glücksrad-Finale', i:'🎡'}
+  title:{n:'Titel / Text', i:''}, join:{n:'Anmeldung (QR-Code)', i:''}, team:{n:'Mannschaft', i:''},
+  quiz:{n:'Quizrunde', i:''}, whois:{n:'Wer ist das?', i:''}, estimate:{n:'Schätzfragen', i:''},
+  standings:{n:'Zwischenstand', i:''}, ceremony:{n:'Siegerehrung (3–2–1)', i:''}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:''}, packs:{n:'Pakete zum Mitnehmen', i:''}, dates:{n:'Terminankündigung', i:''}, wheel:{n:'Glücksrad-Finale', i:''}
 };
 const QTYPES = ['quiz','whois','estimate'];
 const LET = ['A','B','C','D'];
@@ -595,7 +593,7 @@ function beamerLive(force){
       const sc = $('#scorers'); const names = Object.fromEntries(pls.map(p=>[p.id,p.name]));
       const hit = ans.filter(a => Number(a.a.i) === Number(q.correct)).sort((a,b)=>a.ms-b.ms);
       if (sc && (force || sc.dataset.n != hit.length)){ sc.dataset.n = hit.length;
-        sc.innerHTML = `<span style="background:var(--grn);color:#08140d;border:0;font-weight:700">✔ ${hit.length} richtig</span>` + hit.slice(0,30).map((a,i)=>`<span style="animation-delay:${i*40}ms">${esc(names[a.p]||'?')} <b>+${speedPts(a.ms, q.limit)}</b></span>`).join(''); }
+        sc.innerHTML = `<span style="background:var(--grn);color:#08140d;border:0;font-weight:700"> ${hit.length} richtig</span>` + hit.slice(0,30).map((a,i)=>`<span style="animation-delay:${i*40}ms">${esc(names[a.p]||'?')} <b>+${speedPts(a.ms, q.limit)}</b></span>`).join(''); }
     }
   }
   if (m.type === 'standings') renderStandings(m);
@@ -621,7 +619,7 @@ function renderStandings(m){
   const el = $('#standbody'); if (!el) return;
   const arr = scoreAll(), top = arr.slice(0, m.top || 10), ts = teamScores(arr), mk = Number(m.mark || 0);
   const max = Math.max(1, ...ts.map(t=>t.avg));
-  el.innerHTML = `<div class="stand" style="${m.teams?'':'grid-template-columns:1fr'}"><div>${m.teams?'':`<h1 class="big" style="margin-bottom:12px">${esc(m.title)}</h1>`}<div class="kicker">Top ${m.top || 10} Familien · Tore${mk ? ` · <span style="color:#fff">🎡 die besten ${mk} kommen ins Glücksrad-Finale</span>` : ''}</div><div class="rows ${m.teams?'':'wide'}">${top.length?top.map((p,i)=>`<div class="row ${mk && i < mk && p.goals > 0 ? 'wheelin' : ''}" style="animation-delay:${i*90}ms"><span class="rk">${p.rank}</span><span>${esc(p.name)}<small>${esc(p.team)}</small></span><span class="gl">${mk && i < mk && p.goals > 0 ? '<i class="wtag">🎡 Glücksrad</i>' : ''}${fmt(p.goals)}</span></div>`).join(''):'<div class="sub">Noch keine Tore gefallen.</div>'}</div></div>
+  el.innerHTML = `<div class="stand" style="${m.teams?'':'grid-template-columns:1fr'}"><div>${m.teams?'':`<h1 class="big" style="margin-bottom:12px">${esc(m.title)}</h1>`}<div class="kicker">Top ${m.top || 10} Familien · Tore${mk ? ` · <span style="color:#fff"> die besten ${mk} kommen ins Glücksrad-Finale</span>` : ''}</div><div class="rows ${m.teams?'':'wide'}">${top.length?top.map((p,i)=>`<div class="row ${mk && i < mk && p.goals > 0 ? 'wheelin' : ''}" style="animation-delay:${i*90}ms"><span class="rk">${p.rank}</span><span>${esc(p.name)}<small>${esc(p.team)}</small></span><span class="gl">${mk && i < mk && p.goals > 0 ? '<i class="wtag"> Glücksrad</i>' : ''}${fmt(p.goals)}</span></div>`).join(''):'<div class="sub">Noch keine Tore gefallen.</div>'}</div></div>
     ${m.teams?`<div><div class="kicker">Beste Mannschaft · Ø Tore pro Familie</div><div class="tbars">${ts.map((t,i)=>`<div class="tbar ${i===0&&t.n?'win':''}">${esc(t.name)} <span class="mut" style="font-size:19px">(${t.n} ${t.n===1?'Familie':'Familien'})</span><div class="tr"><i style="width:${Math.max(8,t.avg/max*100)}%">${fmt(Math.round(t.avg))}</i></div></div>`).join('')}</div></div>`:''}</div>`;
 }
 /* --- Aufgaben-Wand --- */
@@ -673,23 +671,21 @@ function renderDates(m){
   if (B.dateRv && B.dateRv.id === m.id && B.dateRv.rv === rv && el.dataset.sig === sig) return;
   B.dateRv = {id:m.id, rv}; el.dataset.sig = sig;
   const trackW = TL_PAD * 2 + it.length * TL_W, fresh = rv > prev;
-  const xFor = k => -Math.max(0, k - TL_FIT) * TL_W, dotX = k => TL_PAD + k * TL_W + 18;
+  const xFor = k => -Math.max(0, k - TL_FIT) * TL_W, dotX = k => TL_PAD + k * TL_W + 20;
   const lineW = k => k > 0 ? dotX(k - 1) : 0;
   const x0 = xFor(prev), x1 = xFor(rv);
   const days = d => { if (!d) return ''; const n = Math.ceil((new Date(d + 'T00:00:00') - new Date(serverNow())) / 864e5); return n > 0 ? `noch ${fmt(n)} Tage` : ''; };
   el.innerHTML = `<div class="kicker">${esc(m.sub||'')}</div><h1 class="big">${esc(m.title)}</h1>
     <div class="tlwrap"><div class="tl2" id="tl2" style="width:${trackW}px;transform:translateX(${x0}px)">
       <div class="tlline2 ghostline"></div><div class="tlline2" id="tlline" style="width:${lineW(fresh ? prev : rv)}px"></div>
-      ${rv > 0 ? `<div class="tlball" id="tlball" style="left:${dotX(Math.max(0, (fresh ? prev : rv) - 1)) - 22}px">⚽</div>` : ''}
       ${it.map((x,i)=>{ const st = i < rv ? (fresh && i === rv - 1 ? 'in' : 'on') : 'off', dd = days(x.date);
         return `<div class="tli2 ${x.hl?'gold':''} ${st}" style="left:${TL_PAD + i*TL_W}px;width:${TL_W - 40}px">
-        <div class="tldot"></div>${x.icon?`<div class="tlicon">${esc(x.icon)}</div>`:''}<div class="tlm">${esc(x.month||'')}</div><div class="tld">${esc(x.when||'')}</div><div class="tlt">${esc(x.what||'')}</div>${x.note?`<div class="tln">${esc(x.note)}</div>`:''}${dd?`<div class="tlcd">⏳ ${dd}</div>`:''}${x.extra?`<div class="pill" style="margin-top:16px;font-size:20px;padding:7px 16px">${esc(x.extra)}</div>`:''}${st==='in'&&x.hl?confetti():''}</div>`; }).join('')}
+        <div class="tldot"></div><div class="tlstem"></div><div class="tlcard"><div class="tlm">${esc(x.month||'')}</div><div class="tld">${esc(x.when||'')}</div><div class="tlt">${esc(x.what||'')}</div>${x.note?`<div class="tln">${esc(x.note)}</div>`:''}${dd?`<div class="tlcd">${dd}</div>`:''}${x.extra?`<div class="pill" style="margin-top:16px;font-size:20px;padding:7px 16px">${esc(x.extra)}</div>`:''}</div>${st==='in'&&x.hl?confetti():''}</div>`; }).join('')}
     </div></div>`;
   if (fresh) requestAnimationFrame(() => requestAnimationFrame(() => {
-    const t = $('#tl2'), l = $('#tlline'), b = $('#tlball');
+    const t = $('#tl2'), l = $('#tlline');
     if (t) t.style.transform = `translateX(${x1}px)`;
     if (l) l.style.width = lineW(rv) + 'px';
-    if (b){ b.classList.add('roll'); b.style.left = (dotX(rv - 1) - 22) + 'px'; }
   }));
 }
 /* --- Pakete --- */
@@ -727,10 +723,10 @@ function renderCeremony(m, force){
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   const shown = place => rv >= 4 - place; // Platz 3 bei Klick 1, Platz 2 bei Klick 2, Platz 1 bei Klick 3
   const col = (place, h, medal) => { const x = r[place - 1];
-    return `<div class="pcol p${place}"><div class="pwho ${shown(place)&&x?'on':''}">${x?`<div class="pmedal">${medal}</div><div class="pname">${esc(x.name)}</div><div class="pval">${fmt(x.val)}</div><div class="psub">${esc(x.sub)}</div>`:''}</div><div class="pblock" style="height:${h}px"><span>${place}</span></div></div>`; };
-  el.innerHTML = `<div class="kicker" style="text-align:center">${rv === 0 ? 'Gleich wird’s spannend …' : rv < 3 ? 'Und weiter geht’s …' : '🎉 Herzlichen Glückwunsch! 🎉'}</div>
+    return `<div class="pcol p${place}"><div class="pwho ${shown(place)&&x?'on':''}">${x?`<div class="pname">${esc(x.name)}</div><div class="pval">${fmt(x.val)}</div><div class="psub">${esc(x.sub)}</div>`:''}</div><div class="pblock" style="height:${h}px"><span>${place}</span></div></div>`; };
+  el.innerHTML = `<div class="kicker" style="text-align:center">${rv === 0 ? 'Gleich wird’s spannend …' : rv < 3 ? 'Und weiter geht’s …' : ' Herzlichen Glückwunsch! '}</div>
     <h1 class="big" style="text-align:center">${esc(m.title || (m.mode === 'teams' ? 'Beste Mannschaft' : 'Siegerehrung'))}</h1>
-    <div class="podium3">${col(2, 230, '🥈')}${col(1, 330, '🥇')}${col(3, 150, '🥉')}</div>${rv >= 3 ? confetti() : ''}`;
+    <div class="podium3">${col(2, 230, '')}${col(1, 330, '')}${col(3, 150, '')}</div>${rv >= 3 ? confetti() : ''}`;
 }
 /* --- Glücksrad --- */
 const WCOL = ['#c8102e','#f5f3ef','#1d1d22','#f2c14e','#8e0018','#2f7de1','#24a35a','#e8a917'];
@@ -754,7 +750,7 @@ function renderWheel(m, force){
       ctx.save(); ctx.rotate((a0+a1)/2); ctx.textAlign='right'; ctx.textBaseline='middle'; const bg = WCOL[i%WCOL.length];
       ctx.fillStyle = (bg==='#f5f3ef'||bg==='#f2c14e'||bg==='#e8a917') ? '#111' : '#fff'; ctx.font = '700 ' + (n>6?40:52) + 'px "Barlow Condensed", sans-serif';
       let t = cands[i].name; if (t.length > 18) t = t.slice(0,17) + '…'; ctx.fillText(t, R - 34, 0); ctx.restore(); }
-    ctx.beginPath(); ctx.arc(0,0,70,0,2*Math.PI); ctx.fillStyle='#fff'; ctx.fill(); ctx.font='800 54px "Barlow Condensed"'; ctx.fillStyle='#c8102e'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('⚽',0,4);
+    ctx.beginPath(); ctx.arc(0,0,70,0,2*Math.PI); ctx.fillStyle='#fff'; ctx.fill(); ctx.beginPath(); ctx.arc(0,0,34,0,2*Math.PI); ctx.fillStyle='#c8102e'; ctx.fill();
     ctx.restore(); };
   if (!w || !w.at){ draw(0); return; }
   const n = cands.length, seg = 2*Math.PI/n;
@@ -766,7 +762,7 @@ function renderWheel(m, force){
     if (t < 1){ requestAnimationFrame(step); }
     else if (!$('#winbox')){
       const wn = cands[w.winner];
-      el.insertAdjacentHTML('beforeend', `<div class="winner" id="winbox"><div><div class="kicker" style="font-size:38px">🎉 Gewonnen! 🎉</div><h1 class="mega" style="color:var(--gold)">${esc(wn?.name||'')}</h1><div class="sub" style="font-size:41.8px">${esc(P.settings?.prize ? 'Ihr bekommt ' + P.settings.prize + '!' : '')}</div></div></div>${confetti()}`);
+      el.insertAdjacentHTML('beforeend', `<div class="winner" id="winbox"><div><div class="kicker" style="font-size:38px"> Gewonnen! </div><h1 class="mega" style="color:var(--gold)">${esc(wn?.name||'')}</h1><div class="sub" style="font-size:41.8px">${esc(P.settings?.prize ? 'Ihr bekommt ' + P.settings.prize + '!' : '')}</div></div></div>${confetti()}`);
     }
   };
   step();
@@ -808,10 +804,10 @@ async function playerRender(changed){
     if (PL.view === 'join') return;
     PL.view = 'join';
     const teams = P.modules.filter(x => x.type === 'team').map(x => x.name);
-    body.innerHTML = `<div class="card"><h2>Mitspielen 🎄</h2><p class="mut">Ein Handy pro Familie. Gebt euren Familiennamen (oder einen lustigen Teamnamen) ein.</p>
+    body.innerHTML = `<div class="card"><h2>Mitspielen </h2><p class="mut">Ein Handy pro Familie. Gebt euren Familiennamen (oder einen lustigen Teamnamen) ein.</p>
       <label class="lbl">Familie / Teamname</label><input id="jname" maxlength="40" placeholder="z. B. Familie Huber" autocomplete="off">
       <label class="lbl">Für welche Mannschaft spielt ihr?</label><select id="jteam"><option value="">– Gast / keine –</option>${teams.map(t=>`<option>${esc(t)}</option>`).join('')}</select>
-      <div style="margin-top:18px"><button class="btn pri big" id="jbtn">Los geht's ⚽</button></div><p class="mut" id="jerr" style="margin-top:10px"></p></div>`;
+      <div style="margin-top:18px"><button class="btn pri big" id="jbtn">Los geht's </button></div><p class="mut" id="jerr" style="margin-top:10px"></p></div>`;
     $('#jbtn').onclick = async () => {
       const name = $('#jname').value.trim(); if (!name){ $('#jerr').textContent = 'Bitte einen Namen eingeben.'; return; }
       $('#jbtn').disabled = true;
@@ -844,27 +840,27 @@ async function playerRender(changed){
     const mine = PL.mine[key];
     if (st.phase === 'open' || st.phase === 'closed'){
       top = mine !== undefined ? `<div class="feedback" style="color:var(--gold)">Gespeichert ✓</div><p class="mut" style="text-align:center">${m.type==='estimate'?`Euer Tipp: <b>${fmt(mine.v)}</b>`:`Eure Antwort: <b>${LET[mine.i]} · ${esc(q.options[mine.i])}</b>`}<br>Gleich kommt die Auflösung auf der Leinwand.</p>`
-        : `<div class="watch">⏱️</div><p style="text-align:center">${st.phase==='closed'?'Zeit ist um!':'Gleich geht\'s los …'}</p>`;
+        : `<div class="watch"></div><p style="text-align:center">${st.phase==='closed'?'Zeit ist um!':'Gleich geht\'s los …'}</p>`;
     } else if (st.phase === 'reveal'){
       if (m.type === 'estimate') top = `<div class="feedback" style="color:var(--gold)">${fmt(q.answer)} ${esc(q.unit||'')}</div><p class="mut" style="text-align:center">${mine!==undefined?`Euer Tipp: <b>${fmt(mine.v)}</b> · Abstand ${fmt(Math.abs(mine.v-q.answer))}`:'Kein Tipp abgegeben.'}</p>`;
       else { const ok = mine !== undefined && Number(mine.i) === Number(q.correct);
         top = mine === undefined ? `<div class="feedback no">Verpasst</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(q.options[q.correct])}</b></p>`
-          : ok ? `<div class="feedback ok">Tooor! ⚽</div><p class="mut" style="text-align:center">${esc(q.options[q.correct])}</p>` : `<div class="feedback no">Daneben</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(q.options[q.correct])}</b></p>`; }
-    } else top = `<div class="watch">👀</div><p style="text-align:center">Schaut auf die Leinwand – gleich kommt die Frage!</p>`;
+          : ok ? `<div class="feedback ok">Tooor!</div><p class="mut" style="text-align:center">${esc(q.options[q.correct])}</p>` : `<div class="feedback no">Daneben</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(q.options[q.correct])}</b></p>`; }
+    } else top = `<div class="watch"></div><p style="text-align:center">Schaut auf die Leinwand – gleich kommt die Frage!</p>`;
   } else if (m && m.type === 'title' && m.quiet){
-    top = `<div class="watch">🕯️</div><p style="text-align:center">${esc(m.title)}</p>`;
+    top = `<div class="watch"></div><p style="text-align:center">${esc(m.title)}</p>`;
   } else if (m && m.type === 'packs'){
     const wa = waLink(m);
-    top = `<div class="watch">📦</div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) >= 2 && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich übernehme ein Paket – WhatsApp an Fabian</a></div>` : ''}`;
+    top = `<div class="watch"></div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) >= 2 && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich übernehme ein Paket – WhatsApp an Fabian</a></div>` : ''}`;
   } else if (m && m.type === 'tasks'){
     const wa = m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung mithelfen, und zwar bei: ') : '';
-    top = `<div class="watch">🙋</div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) >= 2 && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich helfe mit – WhatsApp an Fabian</a></div>` : ''}`;
+    top = `<div class="watch"></div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) >= 2 && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich helfe mit – WhatsApp an Fabian</a></div>` : ''}`;
   } else if (m && m.type === 'ceremony'){
-    top = `<div class="watch">🏆</div><p style="text-align:center">${esc(m.title || 'Siegerehrung')} – schaut auf die Leinwand!</p>`;
+    top = `<div class="watch"></div><p style="text-align:center">${esc(m.title || 'Siegerehrung')} – schaut auf die Leinwand!</p>`;
   } else if (m && m.type === 'wheel'){
-    top = `<div class="watch">🎡</div><p style="text-align:center">Das Glücksrad entscheidet! Schaut auf die Leinwand.</p>`;
+    top = `<div class="watch"></div><p style="text-align:center">Das Glücksrad entscheidet! Schaut auf die Leinwand.</p>`;
   } else {
-    top = `<div class="watch">🎄</div><p style="text-align:center">${m && m.type==='team' ? `Jetzt: Rückblick <b>${esc(m.name)}</b>` : 'Schaut auf die Leinwand.'}<br><span class="mut">Die nächste Quizrunde erscheint hier automatisch.</span></p>`;
+    top = `<div class="watch"></div><p style="text-align:center">${m && m.type==='team' ? `Jetzt: Rückblick <b>${esc(m.name)}</b>` : 'Schaut auf die Leinwand.'}<br><span class="mut">Die nächste Quizrunde erscheint hier automatisch.</span></p>`;
   }
   body.innerHTML = `<div class="card">${top}</div><div class="card"><div class="mut" style="font-size:.85rem">${esc(PL.name)}</div><div class="score" id="myscore"><div><b>–</b><span>Tore gesamt</span></div><div><b>–</b><span>Platz</span></div></div></div>
     <p class="mut" style="text-align:center;font-size:.8rem;margin-top:20px">Nicht ihr? <a href="#" id="relog" style="color:var(--mut)">Abmelden</a></p>`;
@@ -995,13 +991,13 @@ function nextPageLabel(m){
 function nextLabel(m, st){
   if (!m) return 'Start ▶';
   if (QTYPES.includes(m.type)){ const ph = st.phase||'intro', qi = Number(st.q||0);
-    if (ph==='intro') return '▶ Abstimmung starten'; if (ph==='open') return '⏹ Abstimmung stoppen'; if (ph==='closed') return '✅ Auflösen';
+    if (ph==='intro') return '▶ Abstimmung starten'; if (ph==='open') return '⏹ Abstimmung stoppen'; if (ph==='closed') return '✓ Auflösen';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
-  if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return '🎡 Glücksrad drehen';
+  if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return ' Glücksrad drehen';
   if (m.type === 'dates'){ const rv = Number(st.reveal || 0), it = m.items || []; if (rv < it.length) return '▶ Termin: ' + (it[rv].what || it[rv].month || rv + 1); }
-  if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete öffnen'; if (rv === 1) return '🙋 Aufruf zeigen'; }
-  if (m.type === 'tasks'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Aufgaben einfliegen lassen'; if (rv === 1) return '⏩ Alle Aufgaben sofort zeigen'; }
-  if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['🥉 Platz 3 zeigen','🥈 Platz 2 zeigen','🥇 Platz 1 zeigen'][rv]; }
+  if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete öffnen'; if (rv === 1) return ' Aufruf zeigen'; }
+  if (m.type === 'tasks'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Aufgaben einfliegen lassen'; if (rv === 1) return ' Alle Aufgaben sofort zeigen'; }
+  if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return [' Platz 3 zeigen',' Platz 2 zeigen',' Platz 1 zeigen'][rv]; }
   return nextPageLabel(m);
 }
 function hostLive(){
@@ -1012,16 +1008,16 @@ function hostLive(){
     const qi = Number(st.q||0), q = m.questions?.[qi];
     const ans = S.board.answers.filter(a => a.m === m.id && a.q === qi).length;
     live = `<div class="mut" style="margin-top:10px">${esc(q?.text||'')}</div>${m.type!=='estimate'&&q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Richtig: <b style="color:var(--grn)">${LET[q.correct]} · ${esc(q.options[q.correct])}</b></div>`:(q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Lösung: <b style="color:var(--grn)">${fmt(q.answer)} ${esc(q.unit||'')}</b></div>`:'')}
-      <div class="stat"><span><b>${ans}</b> / ${pls} Antworten</span>${st.phase==='open'?`<span>⏱ <b id="hleft">–</b> s</span>`:''}${st.phase==='closed'?`<span style="color:var(--gold);font-weight:600">⏹ Abfrage gestoppt</span>`:''}</div>`;
+      <div class="stat"><span><b>${ans}</b> / ${pls} Antworten</span>${st.phase==='open'?`<span> <b id="hleft">–</b> s</span>`:''}${st.phase==='closed'?`<span style="color:var(--gold);font-weight:600">⏹ Abfrage gestoppt</span>`:''}</div>`;
   }
   if (m && m.type === 'dates'){ const rv = Number(st.reveal||0);
-    live = `<div class="stat" style="flex-direction:column;gap:4px">${(m.items||[]).map((x,i)=>`<span>${i < rv ? '✅' : '⬜'} ${esc(x.month||'')} – ${esc(x.what||'')}</span>`).join('')}</div>`; }
+    live = `<div class="stat" style="flex-direction:column;gap:4px">${(m.items||[]).map((x,i)=>`<span>${i < rv ? '✓' : '○'} ${esc(x.month||'')} – ${esc(x.what||'')}</span>`).join('')}</div>`; }
   if (m && m.type === 'packs'){ const rv = Number(st.reveal||0);
-    live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 1 ? '✅' : '⬜'} ${(m.packs||[]).length} Pakete geöffnet</span><span>${rv >= 2 ? '✅' : '⬜'} Aufruf</span></div>`; }
+    live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 1 ? '✓' : '○'} ${(m.packs||[]).length} Pakete geöffnet</span><span>${rv >= 2 ? '✓' : '○'} Aufruf</span></div>`; }
   if (m && m.type === 'tasks'){ const rv = Number(st.reveal||0), G = (m.groups||[]).length;
-    live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 2 ? '✅' : rv === 1 ? '⏳' : '⬜'} Aufgaben (alle ${G} Bereiche nacheinander, ca. ${Math.round(((m.groups||[]).reduce((a,g)=>a+(g.items||[]).length,0)*TILE_MS + G*COL_PAUSE)/1000)} s)</span></div>`; }
+    live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 2 ? '✓' : rv === 1 ? '' : '○'} Aufgaben (alle ${G} Bereiche nacheinander, ca. ${Math.round(((m.groups||[]).reduce((a,g)=>a+(g.items||[]).length,0)*TILE_MS + G*COL_PAUSE)/1000)} s)</span></div>`; }
   if (m && m.type === 'ceremony'){ const r = ceremonyRanks(m), rv = Number(st.reveal||0);
-    live = `<div class="stat" style="flex-direction:column;gap:4px">${r.map((x,i)=>`<span>${['🥇','🥈','🥉'][i]} ${esc(x.name)} – ${fmt(x.val)} ${rv >= 3 - i ? '✓' : '<span class="mut">(noch verdeckt)</span>'}</span>`).join('')}</div>`; }
+    live = `<div class="stat" style="flex-direction:column;gap:4px">${r.map((x,i)=>`<span>${['','',''][i]} ${esc(x.name)} – ${fmt(x.val)} ${rv >= 3 - i ? '✓' : '<span class="mut">(noch verdeckt)</span>'}</span>`).join('')}</div>`; }
   if (m && m.type === 'wheel' && st.wheel && st.wheel.at){ const w = st.wheel.cands[st.wheel.winner]; live = `<div class="stat">Gewinner: <b style="color:var(--gold)">${esc(w?.name)}</b></div>`; }
   const nxt = P.modules.slice(i+1).find(x => !x.hidden);
   $('#hbody').innerHTML = `<div class="card"><span class="badge">${m ? (i+1)+' / '+P.modules.length+' · '+esc(TYPES[m.type]?.n) : 'Noch nicht gestartet'}</span>
@@ -1030,10 +1026,10 @@ function hostLive(){
       <div style="margin-top:16px"><button class="btn pri big" id="adv">${nextLabel(m, st)}</button></div>
       <div class="grid2"><button class="btn" id="prev">◀ Seite zurück</button><button class="btn" id="skip">Seite überspringen ▶</button></div>
       ${m && QTYPES.includes(m.type) ? `<div class="grid2"><button class="btn sm" id="qprev">◀ Frage zurück</button><button class="btn sm" id="qreset">↺ Frage neu starten</button></div>`:''}
-      ${m && m.type==='wheel' && st.wheel?.at ? `<div class="grid2"><button class="btn sm" id="respin">🎡 Nochmal drehen</button></div>`:''}
+      ${m && m.type==='wheel' && st.wheel?.at ? `<div class="grid2"><button class="btn sm" id="respin"> Nochmal drehen</button></div>`:''}
       ${nxt?`<p class="mut" style="margin-top:12px;font-size:.9rem">Danach: ${esc(TYPES[nxt.type].i)} ${esc(nxt.title||nxt.name)}</p>`:''}</div>
     <div class="card"><b>${pls}</b> Familien angemeldet
-      <div class="grid2"><a class="btn sm" href="#leinwand" target="_blank">🖥 Leinwand öffnen</a><a class="btn sm" href="${esc(playerUrl())}" target="_blank">📱 Handy-Ansicht</a></div></div>
+      <div class="grid2"><a class="btn sm" href="#leinwand" target="_blank"> Leinwand öffnen</a><a class="btn sm" href="${esc(playerUrl())}" target="_blank"> Handy-Ansicht</a></div></div>
     <div class="mlist">${P.modules.map((x,k)=>`<div class="mitem ${x===m?'cur':''} ${x.hidden?'off':''}"><span class="num">${k+1}</span><span>${TYPES[x.type].i}</span><div class="t"><b>${esc(x.title||x.name)}</b><span class="mut" style="font-size:.8rem">${x.hidden?'ausgeblendet · ':''}${esc(TYPES[x.type].n)}</span></div><button class="btn sm" data-go="${k}">Zeigen</button></div>`).join('')}</div>`;
   $('#adv').onclick = () => busy($('#adv'), hostAdvance());
   $('#prev').onclick = () => hostGo(-1); $('#skip').onclick = () => hostGo(1);
@@ -1069,10 +1065,10 @@ function hostEdit(){
   if (!H.draft){ H.draft = JSON.parse(JSON.stringify(prog())); H.base = JSON.stringify(prog()); }
   const D = H.draft;
   if (H.edit) return editModule(D.modules.find(x => x.id === H.edit));
-  $('#hbody').innerHTML = `<div class="card"><h2>Programm</h2><p class="mut">Reihenfolge am Griff ⠿ ziehen, 👁 blendet einen Punkt aus, ✎ bearbeiten. Änderungen erst mit „Speichern“ übernehmen.</p>
-      <div class="row2" style="margin-top:12px"><button class="btn pri" id="save" ${H.dirty?'':'disabled'}>💾 Speichern</button><button class="btn" id="discard" ${H.dirty?'':'disabled'}>Verwerfen</button></div></div>
+  $('#hbody').innerHTML = `<div class="card"><h2>Programm</h2><p class="mut">Reihenfolge am Griff ⠿ ziehen,  blendet einen Punkt aus,  bearbeiten. Änderungen erst mit „Speichern“ übernehmen.</p>
+      <div class="row2" style="margin-top:12px"><button class="btn pri" id="save" ${H.dirty?'':'disabled'}> Speichern</button><button class="btn" id="discard" ${H.dirty?'':'disabled'}>Verwerfen</button></div></div>
     <div class="mlist" id="dlist">${D.modules.map((x,k)=>`<div class="mitem ${x.hidden?'off':''}" data-k="${k}"><span class="drag" title="Ziehen">⠿</span><span class="num">${k+1}</span><span>${TYPES[x.type].i}</span><div class="t"><b>${esc(x.title||x.name||'–')}</b><span class="mut" style="font-size:.8rem">${x.hidden?'<span class="badge">ausgeblendet</span> ':''}${esc(TYPES[x.type].n)}${x.questions?` · ${x.questions.length} Fragen`:''}</span></div>
-      <button class="ibtn" data-hide="${k}" title="${x.hidden?'Einblenden':'Ausblenden'}">${x.hidden?'🙈':'👁'}</button><button class="ibtn" data-ed="${x.id}">✎</button></div>`).join('')}</div>
+      <button class="ibtn" data-hide="${k}" title="${x.hidden?'Einblenden':'Ausblenden'}">${x.hidden?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><path d="M3 3l18 18"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</button><button class="ibtn" data-ed="${x.id}" title="Bearbeiten"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg></button></div>`).join('')}</div>
     <div class="card" style="margin-top:14px"><label class="lbl" style="margin-top:0">Neue Seite hinzufügen</label><div class="row2"><select id="ntype">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v.i} ${v.n}</option>`).join('')}</select><button class="btn" id="add">＋</button></div></div>
     <div class="card"><h2 style="font-size:1.4rem">Allgemein</h2>
       <label class="lbl">Veranstaltung</label><input id="s_event" value="${esc(D.settings.event)}">
@@ -1127,7 +1123,7 @@ function newModule(t){
   if (t==='estimate') return {id, type:t, title:'Schätzfrage', questions:[{text:'', answer:0, unit:'', limit:10}]};
   if (t==='standings') return {id, type:t, title:'Zwischenstand', teams:false, top:10, mark:0};
   if (t==='dates') return {id, type:t, title:'Termine 2027', sub:'Save the date', items:[{month:'', when:'', what:'', note:''}]};
-  if (t==='packs') return {id, type:t, title:'Pakete zum Mitnehmen', sub:'Jugendleitung 2027', packs:[{icon:'📦', name:'Neues Paket', items:[], h:10, owner:''}], keep:{icon:'🔒', name:'Bleibt bei mir', items:[], h:0}, cta:'Such dir dein Paket aus!', cta2:'', phone:''};
+  if (t==='packs') return {id, type:t, title:'Pakete zum Mitnehmen', sub:'Jugendleitung 2027', packs:[{icon:'', name:'Neues Paket', items:[], h:10, owner:''}], keep:{icon:'', name:'Bleibt bei mir', items:[], h:0}, cta:'Such dir dein Paket aus!', cta2:'', phone:''};
   if (t==='tasks') return {id, type:t, title:'Wer packt mit an?', sub:'Jugendleitung 2027', groups:[{name:'Bereich 1', items:[]}], cta:'Schon ein Thema hilft!', cta2:'', phone:''};
   if (t==='ceremony') return {id, type:t, title:'Siegerehrung', mode:'families'};
   if (t==='wheel') return {id, type:t, title:'Glücksrad-Finale', top:5};
@@ -1135,7 +1131,7 @@ function newModule(t){
 function editModule(m){
   if (!m){ H.edit = null; return hostEdit(); }
   const D = H.draft;
-  const back = `<div class="row2" style="margin-bottom:12px"><button class="btn" id="back">◀ Zur Liste</button><button class="btn pri" id="save2">💾 Speichern</button></div>`;
+  const back = `<div class="row2" style="margin-bottom:12px"><button class="btn" id="back">◀ Zur Liste</button><button class="btn pri" id="save2"> Speichern</button></div>`;
   let f = '';
   const inp = (k, label, v, ph='') => `<label class="lbl">${label}</label><input data-k="${k}" value="${esc(v??'')}" placeholder="${esc(ph)}">`;
   if (m.type==='title') f = inp('title','Titel',m.title) + inp('sub', m.quiet ? 'Text darunter' : 'Zeile darüber (gold)',m.sub) + inp('note', m.quiet ? 'Zweite Zeile (optional)' : 'Zeile darunter',m.note) + (m.quiet ? '' : inp('extra','Hervorgehobener Hinweis (optional, rot)',m.extra)) +
@@ -1165,7 +1161,7 @@ function editModule(m){
   if (m.type==='ceremony') f = inp('title','Titel',m.title) + `<label class="lbl">Wer wird geehrt?</label><select data-s="mode"><option value="families" ${m.mode!=='teams'?'selected':''}>Die 3 besten Familien</option><option value="teams" ${m.mode==='teams'?'selected':''}>Die 3 besten Mannschaften (Ø Tore pro Familie)</option></select><p class="mut" style="margin-top:8px;font-size:.9rem">Auf der Leinwand erscheinen auf Klick Platz 3, dann 2, dann 1.</p>`;
   if (m.type==='wheel') f = inp('title','Titel',m.title) + `<label class="lbl">Wie viele der Besten kommen ins Rad?</label><input type="number" data-n="top" min="2" max="8" value="${m.top||5}">`;
   $('#hbody').innerHTML = back + `<div class="card"><span class="badge">${TYPES[m.type].i} ${TYPES[m.type].n}</span>${f}</div>
-    <div class="row2"><button class="btn" id="dup">⧉ Duplizieren</button><button class="btn" id="del" style="color:#ff7b7b">🗑 Löschen</button></div>`;
+    <div class="row2"><button class="btn" id="dup">⧉ Duplizieren</button><button class="btn" id="del" style="color:#ff7b7b"> Löschen</button></div>`;
   const mark = () => { H.dirty = true; };
   $('#hbody').querySelectorAll('[data-k]').forEach(x => x.oninput = () => { m[x.dataset.k] = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-l]').forEach(x => x.oninput = () => { m[x.dataset.l] = x.value.split('\n').map(s=>s.trim()).filter(Boolean); mark(); });
@@ -1175,10 +1171,10 @@ function editModule(m){
   if ($('#addd')) $('#addd').onclick = () => { m.items.push({month:'', when:'', what:'', note:''}); mark(); editModule(m); };
   $('#hbody').querySelectorAll('[data-pf]').forEach(x => x.oninput = () => { const [pi, k] = x.dataset.pf.split(':'); m.packs[+pi][k] = k === 'h' ? Number(x.value) || 0 : x.value; mark(); });
   $('#hbody').querySelectorAll('[data-pl]').forEach(x => x.oninput = () => { m.packs[+x.dataset.pl].items = x.value.split('\n').map(l => l.trim()).filter(Boolean); mark(); });
-  $('#hbody').querySelectorAll('[data-kf]').forEach(x => x.oninput = () => { m.keep = m.keep || {icon:'🔒', items:[]}; m.keep[x.dataset.kf] = x.dataset.kf === 'h' ? Number(x.value) || 0 : x.value; mark(); });
-  $('#hbody').querySelectorAll('[data-kl]').forEach(x => x.oninput = () => { m.keep = m.keep || {icon:'🔒'}; m.keep.items = x.value.split('\n').map(l => l.trim()).filter(Boolean); mark(); });
+  $('#hbody').querySelectorAll('[data-kf]').forEach(x => x.oninput = () => { m.keep = m.keep || {icon:'', items:[]}; m.keep[x.dataset.kf] = x.dataset.kf === 'h' ? Number(x.value) || 0 : x.value; mark(); });
+  $('#hbody').querySelectorAll('[data-kl]').forEach(x => x.oninput = () => { m.keep = m.keep || {icon:''}; m.keep.items = x.value.split('\n').map(l => l.trim()).filter(Boolean); mark(); });
   $('#hbody').querySelectorAll('[data-px]').forEach(b => b.onclick = () => { if (!confirm('Paket löschen?')) return; m.packs.splice(+b.dataset.px, 1); mark(); editModule(m); });
-  if ($('#addpk')) $('#addpk').onclick = () => { m.packs.push({icon:'📦', name:'Neues Paket', items:[], h:10, owner:''}); mark(); editModule(m); };
+  if ($('#addpk')) $('#addpk').onclick = () => { m.packs.push({icon:'', name:'Neues Paket', items:[], h:10, owner:''}); mark(); editModule(m); };
   $('#hbody').querySelectorAll('[data-gn]').forEach(x => x.oninput = () => { m.groups[+x.dataset.gn].name = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-gi]').forEach(x => x.oninput = () => { m.groups[+x.dataset.gi].items = x.value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const done = l.startsWith('~'); l = l.replace(/^~\s*/, ''); const help = l.startsWith('!'); l = l.replace(/^!\s*/, ''); let h; const hm = l.match(/\s*\[(\d+(?:[.,]\d+)?)\s*h?\]\s*$/); if (hm){ h = Number(hm[1].replace(',','.')); l = l.slice(0, hm.index); } const mm = l.match(/^(.*?)\s*\(([^()]*)\)$/); const o = mm ? {t:mm[1], note:mm[2], help} : {t:l, help}; if (h) o.h = h; if (done) o.done = true; return o; }); mark(); });
   $('#hbody').querySelectorAll('[data-s]').forEach(x => x.onchange = () => { m[x.dataset.s] = x.value; mark(); });
@@ -1215,7 +1211,7 @@ function renderQs(m){
 function imgField(el, list, max, onChange){
   const draw = () => {
     el.innerHTML = `<div class="thumbs">${list.map((x,i)=>`<div><img src="${esc(src(x))}" alt=""><button data-rm="${i}">✕</button></div>`).join('')}</div>
-      ${list.length < max ? `<label class="btn sm" style="margin-top:8px">📷 Foto wählen<input type="file" accept="image/*" ${max>1?'multiple':''} hidden></label>` : ''}`;
+      ${list.length < max ? `<label class="btn sm" style="margin-top:8px"> Foto wählen<input type="file" accept="image/*" ${max>1?'multiple':''} hidden></label>` : ''}`;
     el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { list.splice(+b.dataset.rm,1); onChange(list); draw(); });
     const fi = el.querySelector('input[type=file]');
     if (fi) fi.onchange = async () => {
