@@ -181,6 +181,31 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .cta b{display:block;font-family:"Barlow Condensed";font-weight:800;font-size:44px;line-height:1;text-transform:uppercase;color:var(--red)}
 .cta span{display:block;font-size:24px;margin-top:6px}
 .ctaqr{width:150px;height:150px}.ctaqr img,.ctaqr canvas{width:100%!important;height:100%!important}
+.pkgrid{display:grid;grid-template-columns:repeat(4,1fr) .9fr;grid-template-rows:repeat(2,330px);gap:20px}
+.pkkeepwrap{grid-column:5;grid-row:1 / span 2;display:flex}
+.pk{perspective:1600px}
+.pkkeepwrap .pk{flex:1}
+.pkin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.7,.3,1.1)}
+.pk.anim .pkin{transition-delay:inherit}
+.pk.open.go .pkin{transform:rotateY(180deg)}
+.pk:not(.anim).open .pkin{transition:none}
+.pkback,.pkfront{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden}
+.pkback{background:repeating-linear-gradient(135deg,var(--red) 0 26px,var(--red2) 26px 52px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:inset 0 0 0 4px rgba(255,255,255,.25)}
+.pkback .crest{height:120px;width:auto}
+.pkback span{font-family:"Barlow Condensed";font-weight:800;font-size:34px;text-transform:uppercase;letter-spacing:.08em;color:#fff}
+.pkfront{transform:rotateY(180deg);background:#f5f3ef;color:#151517;padding:20px 22px 0;display:flex;flex-direction:column}
+.pk.keep .pkfront{background:#2a2a30;color:#ddd}
+.pkhead{display:flex;align-items:center;gap:12px}
+.pki{font-size:40px;line-height:1;flex:none}
+.pkhead b{font-family:"Barlow Condensed";font-weight:800;font-size:27px;line-height:1.02;text-transform:uppercase;overflow-wrap:anywhere;hyphens:auto}
+.pkfront ul{margin:14px 0 0 22px;font-size:19px;line-height:1.3;flex:1}
+.pk.keep .pkfront ul{font-size:17px}
+.pkh{font-family:"Barlow Condensed";font-weight:800;font-size:40px;color:var(--red);line-height:1}
+.pkh small{font-family:Barlow;font-weight:400;font-size:17px;color:#666;margin-left:8px}
+.pk.keep .pkh{color:var(--gold)}.pk.keep .pkh small{color:#aaa}
+.pkband{margin:12px -22px 0;background:var(--red);color:#fff;text-align:center;font-family:"Barlow Condensed";font-weight:800;font-size:24px;text-transform:uppercase;letter-spacing:.08em;padding:8px}
+.pkband.ok{background:var(--grn);color:#062}
+.pkband.grey{background:#45454d;color:#ddd;font-size:19px}
 .podium3{display:flex;justify-content:center;align-items:flex-end;gap:28px;margin-top:30px;flex:1}
 .pcol{width:420px;display:flex;flex-direction:column;align-items:center}
 .pwho{text-align:center;opacity:0;transform:translateY(30px) scale(.9);transition:all .7s cubic-bezier(.2,.8,.3,1.2);min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:16px}
@@ -269,7 +294,7 @@ const LS = k => 'fcuq_' + EVENT + '_' + k;
 const TYPES = {
   title:{n:'Titel / Text', i:'🎄'}, join:{n:'Anmeldung (QR-Code)', i:'📱'}, team:{n:'Mannschaft', i:'⚽'},
   quiz:{n:'Quizrunde', i:'❓'}, whois:{n:'Wer ist das?', i:'🕵️'}, estimate:{n:'Schätzfragen', i:'🔢'},
-  standings:{n:'Zwischenstand', i:'📊'}, ceremony:{n:'Siegerehrung (3–2–1)', i:'🏆'}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:'🧩'}, wheel:{n:'Glücksrad-Finale', i:'🎡'}
+  standings:{n:'Zwischenstand', i:'📊'}, ceremony:{n:'Siegerehrung (3–2–1)', i:'🏆'}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:'🧩'}, packs:{n:'Pakete zum Mitnehmen', i:'📦'}, wheel:{n:'Glücksrad-Finale', i:'🎡'}
 };
 const QTYPES = ['quiz','whois','estimate'];
 const LET = ['A','B','C','D'];
@@ -444,6 +469,8 @@ function beamerRender(){
     h = head(m.title) + `<div class="bbody">${renderQuestion(m)}</div>`;
   } else if (m.type === 'standings'){
     h = head(m.title) + `<div class="bbody" id="standbody"></div>`;
+  } else if (m.type === 'packs'){
+    h = head('Mithelfen') + `<div class="bbody" id="packbody"></div>`;
   } else if (m.type === 'tasks'){
     h = head('Mithelfen') + `<div class="bbody" id="taskbody"></div>`;
   } else if (m.type === 'ceremony'){
@@ -520,6 +547,7 @@ function beamerLive(force){
   if (m.type === 'standings') renderStandings(m);
   if (m.type === 'ceremony') renderCeremony(m, force);
   if (m.type === 'tasks') renderTasks(m, force);
+  if (m.type === 'packs') renderPacks(m, force);
   if (m.type === 'wheel') renderWheel(m, false);
 }
 function estimateView(q, ans){
@@ -573,6 +601,29 @@ function renderTasks(m, force){
       if (a) a.textContent = fmt(h); if (b) b.textContent = n; if (w) w.textContent = '≈ ' + fmt(Math.round(h/46)) + ' Std. pro Woche · Schätzung'; }, d + 400)); });
     B.taskTimers.push(setTimeout(() => { const a = $('#cntH'); if (a) a.textContent = '~' + fmt(Math.round(totH/10)*10); }, t + 200));
   }
+}
+/* --- Pakete --- */
+const FLIP_MS = 1100;
+function waLink(m){ return m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung ein Paket übernehmen: ') : ''; }
+function renderPacks(m, force){
+  const el = $('#packbody'); if (!el) return;
+  const rv = Number(S.state.reveal || 0), shown = rv >= 1, cta = rv >= 2, sig = String(rv);
+  const key = m.id, prevRv = (B.packRv && B.packRv.id === key) ? B.packRv.rv : rv;
+  if (B.packRv && B.packRv.id === key && B.packRv.rv === rv && el.dataset.sig === sig) return;
+  B.packRv = {id:key, rv}; el.dataset.sig = sig;
+  const animate = shown && prevRv < 1, packs = m.packs || [], keep = m.keep, wa = waLink(m);
+  const card = (p, i, isKeep) => `<div class="pk ${isKeep?'keep':''} ${shown?'open':''} ${animate?'anim':''}" style="transition-delay:${animate ? i*FLIP_MS : 0}ms">
+      <div class="pkin"><div class="pkback">${crest()}<span>${isKeep ? '' : 'Paket ' + (i+1)}</span></div>
+      <div class="pkfront"><div class="pkhead"><span class="pki">${esc(p.icon||'')}</span><b>${esc(p.name)}</b></div>
+        <ul>${(p.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+        <div class="pkh">ca. ${fmt(p.h||0)} h<small>/ Jahr ≈ ${fmt(Math.max(1, Math.round((p.h||0)/12)))} h im Monat</small></div>
+        ${isKeep ? '<div class="pkband grey">bleibt bei der Jugendleitung</div>' : (p.owner ? `<div class="pkband ok">✓ übernommen von ${esc(p.owner)}</div>` : '<div class="pkband">Pat:in gesucht</div>')}</div></div></div>`;
+  el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub||'')}</div><h1 class="big">${esc(m.title)}</h1></div></div>
+    <div class="pkgrid">${packs.map((p,i)=>card(p,i,false)).join('')}${keep ? `<div class="pkkeepwrap">${card(keep, packs.length, true)}</div>` : ''}</div>
+    ${cta ? `<div class="cta" style="left:auto;right:0;width:auto">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Such dir dein Paket aus!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}`;
+  if (cta && wa && window.QRCode) new QRCode($('#ctaqr'), {text: wa, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
+  if (animate){ requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.pk').forEach(x => x.classList.add('go')))); }
+  else el.querySelectorAll('.pk').forEach(x => x.classList.add('go'));
 }
 /* --- Siegerehrung --- */
 function ceremonyRanks(m){
@@ -712,6 +763,9 @@ async function playerRender(changed){
     } else top = `<div class="watch">👀</div><p style="text-align:center">Schaut auf die Leinwand – gleich kommt die Frage!</p>`;
   } else if (m && m.type === 'title' && m.quiet){
     top = `<div class="watch">🕯️</div><p style="text-align:center">${esc(m.title)}</p>`;
+  } else if (m && m.type === 'packs'){
+    const wa = waLink(m);
+    top = `<div class="watch">📦</div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) >= 2 && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich übernehme ein Paket – WhatsApp an Fabian</a></div>` : ''}`;
   } else if (m && m.type === 'tasks'){
     const wa = m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung mithelfen, und zwar bei: ') : '';
     top = `<div class="watch">🙋</div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) >= 2 && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich helfe mit – WhatsApp an Fabian</a></div>` : ''}`;
@@ -759,7 +813,7 @@ function hostBack(){
   const m = curModule(), st = S.state;
   if (!m) return;
   const rv = Number(st.reveal || 0);
-  if ((m.type === 'tasks' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
+  if ((m.type === 'tasks' || m.type === 'packs' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
   if (QTYPES.includes(m.type)){
     const qi = Number(st.q || 0), ph = st.phase || 'intro';
     if (ph !== 'intro') return hostSet({...st, phase:'intro', openedAt:null}).then(rerender);
@@ -789,6 +843,7 @@ function hostAdvance(){
     return hostGo(1);
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
+  if (m.type === 'packs' && Number(st.reveal || 0) < 2) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'tasks' && Number(st.reveal || 0) < 2) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'ceremony' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   return hostGo(1);
@@ -852,6 +907,7 @@ function nextLabel(m, st){
     if (ph==='intro') return '▶ Abstimmung starten'; if (ph==='open') return '⏹ Abstimmung stoppen'; if (ph==='closed') return '✅ Auflösen';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return '🎡 Glücksrad drehen';
+  if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete aufdecken'; if (rv === 1) return '🙋 Aufruf zeigen'; }
   if (m.type === 'tasks'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Aufgaben einfliegen lassen'; if (rv === 1) return '🙋 Mithilfe-Aufruf zeigen'; }
   if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['🥉 Platz 3 zeigen','🥈 Platz 2 zeigen','🥇 Platz 1 zeigen'][rv]; }
   return nextPageLabel(m);
@@ -866,6 +922,8 @@ function hostLive(){
     live = `<div class="mut" style="margin-top:10px">${esc(q?.text||'')}</div>${m.type!=='estimate'&&q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Richtig: <b style="color:var(--grn)">${LET[q.correct]} · ${esc(q.options[q.correct])}</b></div>`:(q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Lösung: <b style="color:var(--grn)">${fmt(q.answer)} ${esc(q.unit||'')}</b></div>`:'')}
       <div class="stat"><span><b>${ans}</b> / ${pls} Antworten</span>${st.phase==='open'?`<span>⏱ <b id="hleft">–</b> s</span>`:''}${st.phase==='closed'?`<span style="color:var(--gold);font-weight:600">⏹ Abfrage gestoppt</span>`:''}</div>`;
   }
+  if (m && m.type === 'packs'){ const rv = Number(st.reveal||0);
+    live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 1 ? '✅' : '⬜'} Pakete aufgedeckt (${(m.packs||[]).length})</span><span>${rv >= 2 ? '✅' : '⬜'} Aufruf mit QR-Code</span></div>`; }
   if (m && m.type === 'tasks'){ const rv = Number(st.reveal||0), G = (m.groups||[]).length;
     live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 1 ? '✅' : '⬜'} Aufgaben (alle ${G} Bereiche nacheinander, ca. ${Math.round(((m.groups||[]).reduce((a,g)=>a+(g.items||[]).length,0)*TILE_MS + G*COL_PAUSE)/1000)} s)</span><span>${rv >= 2 ? '✅' : '⬜'} Mithilfe-Aufruf</span></div>`; }
   if (m && m.type === 'ceremony'){ const r = ceremonyRanks(m), rv = Number(st.reveal||0);
@@ -974,6 +1032,7 @@ function newModule(t){
   if (t==='whois') return {id, type:t, title:'Wer ist das?', questions:[{image:'', text:'Wer ist das?', options:['','','',''], correct:0, limit:10}]};
   if (t==='estimate') return {id, type:t, title:'Schätzfrage', questions:[{text:'', answer:0, unit:'', limit:10}]};
   if (t==='standings') return {id, type:t, title:'Zwischenstand', teams:true};
+  if (t==='packs') return {id, type:t, title:'Pakete zum Mitnehmen', sub:'Jugendleitung 2027', packs:[{icon:'📦', name:'Neues Paket', items:[], h:10, owner:''}], keep:{icon:'🔒', name:'Bleibt bei mir', items:[], h:0}, cta:'Such dir dein Paket aus!', cta2:'', phone:''};
   if (t==='tasks') return {id, type:t, title:'Wer packt mit an?', sub:'Jugendleitung 2027', groups:[{name:'Bereich 1', items:[]}], cta:'Schon ein Thema hilft!', cta2:'', phone:''};
   if (t==='ceremony') return {id, type:t, title:'Siegerehrung', mode:'families'};
   if (t==='wheel') return {id, type:t, title:'Glücksrad-Finale', top:5};
@@ -993,6 +1052,13 @@ function editModule(m){
       <label class="lbl">Fotos (bis zu 4)</label><div id="ph"></div>`;
   if (QTYPES.includes(m.type)) f = inp('title','Titel',m.title) + `<div id="qs"></div><button class="btn" id="addq" style="margin-top:12px;width:100%">＋ Frage hinzufügen</button>`;
   if (m.type==='standings') f = inp('title','Titel',m.title) + `<label class="lbl"><input type="checkbox" data-c="teams" ${m.teams?'checked':''} style="width:auto;margin-right:8px">Mannschafts-Wertung anzeigen</label>`;
+  if (m.type==='packs') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (gold)',m.sub) + inp('cta','Aufruf (2. Klick)',m.cta) + inp('cta2','Zweite Zeile des Aufrufs',m.cta2) + inp('phone','Handynummer für WhatsApp-QR (optional)',m.phone) +
+     (m.packs||[]).map((p,pi)=>`<div class="qed"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">Paket ${pi+1}</b><button class="ibtn del" data-px="${pi}">✕</button></div>
+       <div class="row2"><div style="flex:0 0 70px"><label class="lbl">Symbol</label><input data-pf="${pi}:icon" value="${esc(p.icon||'')}"></div><div><label class="lbl">Name</label><input data-pf="${pi}:name" value="${esc(p.name)}"></div></div>
+       <label class="lbl">Inhalte (eine pro Zeile)</label><textarea data-pl="${pi}" rows="4">${esc((p.items||[]).join('\n'))}</textarea>
+       <div class="row2"><div><label class="lbl">Stunden/Jahr</label><input type="number" data-pf="${pi}:h" value="${p.h||0}"></div><div><label class="lbl">Übernommen von</label><input data-pf="${pi}:owner" value="${esc(p.owner||'')}" placeholder="leer = gesucht"></div></div></div>`).join('') +
+     `<button class="btn" id="addpk" style="margin-top:12px;width:100%">＋ Paket hinzufügen</button>
+      <div class="qed"><b>Bleibt bei der Jugendleitung</b><label class="lbl">Name</label><input data-kf="name" value="${esc(m.keep?.name||'')}"><label class="lbl">Inhalte</label><textarea data-kl="1" rows="5">${esc((m.keep?.items||[]).join('\n'))}</textarea><label class="lbl">Stunden/Jahr</label><input type="number" data-kf="h" value="${m.keep?.h||0}"></div>`;
   if (m.type==='tasks') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (gold)',m.sub) + inp('cta','Aufruf (nach Klick)',m.cta) + inp('cta2','Zweite Zeile des Aufrufs',m.cta2) + inp('phone','Handynummer für WhatsApp-QR (optional)',m.phone) +
      `<p class="mut" style="margin-top:12px;font-size:.9rem">Eine Aufgabe pro Zeile. Ein <b>!</b> am Anfang markiert „Hilfe gesucht“ (leuchtet nach dem Klick rot), ein <b>~</b> am Anfang „bereits in guten Händen“ (hell, ans Spaltenende). Zusatz in Klammern wird klein darunter angezeigt, Stunden pro Jahr in eckigen Klammern am Ende, z. B. <b>[10 h]</b>.</p>` +
      (m.groups||[]).map((g,gi)=>`<label class="lbl">Bereich ${gi+1}</label><input data-gn="${gi}" value="${esc(g.name)}"><textarea data-gi="${gi}" rows="7" style="margin-top:6px">${esc((g.items||[]).map(it=>(it.done?'~':'')+(it.help?'!':'')+it.t+(it.note?' ('+it.note+')':'')+(it.h?' ['+it.h+' h]':'')).join('\n'))}</textarea>`).join('');
@@ -1003,6 +1069,12 @@ function editModule(m){
   const mark = () => { H.dirty = true; };
   $('#hbody').querySelectorAll('[data-k]').forEach(x => x.oninput = () => { m[x.dataset.k] = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-l]').forEach(x => x.oninput = () => { m[x.dataset.l] = x.value.split('\n').map(s=>s.trim()).filter(Boolean); mark(); });
+  $('#hbody').querySelectorAll('[data-pf]').forEach(x => x.oninput = () => { const [pi, k] = x.dataset.pf.split(':'); m.packs[+pi][k] = k === 'h' ? Number(x.value) || 0 : x.value; mark(); });
+  $('#hbody').querySelectorAll('[data-pl]').forEach(x => x.oninput = () => { m.packs[+x.dataset.pl].items = x.value.split('\n').map(l => l.trim()).filter(Boolean); mark(); });
+  $('#hbody').querySelectorAll('[data-kf]').forEach(x => x.oninput = () => { m.keep = m.keep || {icon:'🔒', items:[]}; m.keep[x.dataset.kf] = x.dataset.kf === 'h' ? Number(x.value) || 0 : x.value; mark(); });
+  $('#hbody').querySelectorAll('[data-kl]').forEach(x => x.oninput = () => { m.keep = m.keep || {icon:'🔒'}; m.keep.items = x.value.split('\n').map(l => l.trim()).filter(Boolean); mark(); });
+  $('#hbody').querySelectorAll('[data-px]').forEach(b => b.onclick = () => { if (!confirm('Paket löschen?')) return; m.packs.splice(+b.dataset.px, 1); mark(); editModule(m); });
+  if ($('#addpk')) $('#addpk').onclick = () => { m.packs.push({icon:'📦', name:'Neues Paket', items:[], h:10, owner:''}); mark(); editModule(m); };
   $('#hbody').querySelectorAll('[data-gn]').forEach(x => x.oninput = () => { m.groups[+x.dataset.gn].name = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-gi]').forEach(x => x.oninput = () => { m.groups[+x.dataset.gi].items = x.value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const done = l.startsWith('~'); l = l.replace(/^~\s*/, ''); const help = l.startsWith('!'); l = l.replace(/^!\s*/, ''); let h; const hm = l.match(/\s*\[(\d+(?:[.,]\d+)?)\s*h?\]\s*$/); if (hm){ h = Number(hm[1].replace(',','.')); l = l.slice(0, hm.index); } const mm = l.match(/^(.*?)\s*\(([^()]*)\)$/); const o = mm ? {t:mm[1], note:mm[2], help} : {t:l, help}; if (h) o.h = h; if (done) o.done = true; return o; }); mark(); });
   $('#hbody').querySelectorAll('[data-s]').forEach(x => x.onchange = () => { m[x.dataset.s] = x.value; mark(); });
