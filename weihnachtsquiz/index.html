@@ -168,7 +168,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .tile small{display:block;font-size:15px;line-height:1.15;color:var(--mut);margin-top:2px}
 .tile.dim{opacity:.35}
 .tile.still{animation:none}
-.tile.fly{animation:flyin .55s cubic-bezier(.2,.8,.3,1.15) both}
+.tile.fly{animation:flyin .9s cubic-bezier(.2,.8,.3,1.15) both}
 @keyframes flyin{from{opacity:0;transform:translateY(40px) scale(.9)}}
 .tcol.pending .tgname{opacity:.35}
 #taskbody{justify-content:flex-start;padding-top:20px}
@@ -547,8 +547,10 @@ function renderTasks(m, force){
   const groups = m.groups || [], G = groups.length;
   const rv = Number(S.state.reveal || 0), vg = Math.min(rv, G), cta = rv > G, sig = String(rv);
   if (!force && el.dataset.sig === sig) return;
-  const prevVg = el.dataset.vg !== undefined ? Number(el.dataset.vg) : vg;
-  el.dataset.sig = sig; el.dataset.vg = vg;
+  const key = m.id, prevVg = (B.taskVg && B.taskVg.id === key) ? B.taskVg.vg : vg;
+  if (B.taskVg && B.taskVg.id === key && B.taskVg.rv === rv && el.dataset.sig === sig) return;
+  B.taskVg = {id:key, vg, rv};
+  el.dataset.sig = sig;
   const sumH = k => groups.slice(0, k).reduce((a, g) => a + (g.items||[]).reduce((b, it) => b + (it.done ? 0 : Number(it.h)||0), 0), 0);
   const sumN = k => groups.slice(0, k).reduce((a, g) => a + (g.items||[]).filter(it => !it.done).length, 0);
   const hrs = sumH(vg), n = sumN(vg), hrsFrom = sumH(Math.min(prevVg, vg)), nFrom = sumN(Math.min(prevVg, vg));
@@ -556,11 +558,11 @@ function renderTasks(m, force){
   const wa = m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung mithelfen, und zwar bei: ') : '';
   el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub || '')}</div><h1 class="big">${esc(m.title)}</h1></div>
     <div style="display:flex;gap:46px"><div class="tcount"><b id="cntH">${hrsFrom}</b><span>Std. pro Jahr</span><em id="cntW">≈ ${fmt(Math.round(hrs/46))} Std. pro Woche · Schätzung</em></div><div class="tcount"><b id="cntN">${nFrom}</b><span>Aufgaben</span>${anyDone?'<em>+ bereits in guten Händen</em>':''}</div></div></div>
-    <div class="tgrid">${groups.map((g, gi) => `<div class="tcol ${gi < vg ? '' : 'pending'}"><div class="tgname">${esc(g.name)}</div>${gi < vg ? [...(g.items||[]).filter(it => !it.done), ...(g.items||[]).filter(it => it.done)].map((it,i) => `<div class="tile ${gi === vg - 1 && vg > prevVg ? 'fly' : 'still'} ${it.done ? 'done' : ''} ${cta && it.help ? 'help' : ''} ${cta && anyHelp && !it.help && !it.done ? 'dim' : ''}" style="animation-delay:${i*180}ms">${it.done?'<i class="th">in guten Händen ✓</i>':(it.h?`<i class="th">ca. ${fmt(it.h)} h</i>`:'')}${esc(it.t)}${it.note?`<small>${esc(it.note)}</small>`:''}</div>`).join('') : ''}</div>`).join('')}</div>
+    <div class="tgrid">${groups.map((g, gi) => `<div class="tcol ${gi < vg ? '' : 'pending'}"><div class="tgname">${esc(g.name)}</div>${gi < vg ? [...(g.items||[]).filter(it => !it.done), ...(g.items||[]).filter(it => it.done)].map((it,i) => `<div class="tile ${gi === vg - 1 && vg > prevVg ? 'fly' : 'still'} ${it.done ? 'done' : ''} ${cta && it.help ? 'help' : ''} ${cta && anyHelp && !it.help && !it.done ? 'dim' : ''}" style="animation-delay:${i*420}ms">${it.done?'<i class="th">in guten Händen ✓</i>':(it.h?`<i class="th">ca. ${fmt(it.h)} h</i>`:'')}${esc(it.t)}${it.note?`<small>${esc(it.note)}</small>`:''}</div>`).join('') : ''}</div>`).join('')}</div>
     ${cta ? `<div class="cta">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Schon ein Thema hilft!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}`;
   if (cta && wa && window.QRCode) new QRCode($('#ctaqr'), {text: wa, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
   // Zähler hochlaufen lassen
-  const items = vg > prevVg ? (groups[vg-1].items||[]).length : 0, dur = Math.max(900, items * 180 + 400), t0 = performance.now();
+  const items = vg > prevVg ? (groups[vg-1].items||[]).length : 0, dur = Math.max(1200, items * 420 + 700), t0 = performance.now();
   const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 2);
     const h = $('#cntH'), c = $('#cntN'); if (!h) return;
     h.textContent = k >= 1 && vg === G ? '~' + fmt(Math.round(hrs / 10) * 10) : fmt(Math.round(hrsFrom + (hrs - hrsFrom) * e)); c.textContent = Math.round(nFrom + (n - nFrom) * e);
@@ -734,7 +736,9 @@ async function sendAnswer(m, qi, a){
    ===================================================================== */
 const H = { pin: localStorage.getItem(LS('pin')), tab:'live', draft:null, edit:null, dirty:false };
 async function hostSet(state, program){
-  const j = await api('/api/host', {e:EVENT, pin:H.pin, state, program});
+  let j;
+  try{ j = await api('/api/host', {e:EVENT, pin:H.pin, state, program}); }
+  catch(e){ if (e.status === 403){ localStorage.removeItem(LS('pin')); H.pin = null; toast('PIN wurde geändert – bitte neu anmelden'); if (/regie|host/.test(location.hash)) setTimeout(hostInit, 600); else { const n = $('#navhint'); if (n){ n.style.display = ''; n.textContent = 'PIN geändert: bitte in der Regie neu anmelden'; } } } throw e; }
   S.rev = -1; await pollState(() => { if (window._onState) window._onState(); }); return j;
 }
 function hostGo(d, toIdx){
@@ -833,15 +837,19 @@ function phaseLabel(m, st){
   const ph = st.phase || 'intro', q = Number(st.q||0) + 1, n = m.questions?.length || 0;
   return `Frage ${q}/${n} · ` + ({intro:'Frage wird gezeigt', open:'Abstimmung läuft', closed:'Abfrage gestoppt', reveal:'Aufgelöst'}[ph]);
 }
+function nextPageLabel(m){
+  const P = prog(), i = P.modules.indexOf(m), nx = P.modules.slice(i + 1).find(x => !x.hidden);
+  return nx ? '▶ Nächste Seite: ' + (nx.title || nx.name || TYPES[nx.type]?.n || '') : '■ Ende der Präsentation';
+}
 function nextLabel(m, st){
   if (!m) return 'Start ▶';
   if (QTYPES.includes(m.type)){ const ph = st.phase||'intro', qi = Number(st.q||0);
     if (ph==='intro') return '▶ Abstimmung starten'; if (ph==='open') return '⏹ Abstimmung stoppen'; if (ph==='closed') return '✅ Auflösen';
-    return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : '▶ Nächstes Modul'; }
+    return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return '🎡 Glücksrad drehen';
   if (m.type === 'tasks'){ const rv = Number(st.reveal || 0), G = (m.groups||[]).length; if (rv < G) return '▶ Bereich: ' + (m.groups[rv].name || (rv+1)); if (rv === G) return '🙋 Mithilfe-Aufruf zeigen'; }
   if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['🥉 Platz 3 zeigen','🥈 Platz 2 zeigen','🥇 Platz 1 zeigen'][rv]; }
-  return '▶ Nächstes Modul';
+  return nextPageLabel(m);
 }
 function hostLive(){
   const P = prog(), m = curModule(), st = S.state, i = P.modules.indexOf(m);
@@ -853,6 +861,8 @@ function hostLive(){
     live = `<div class="mut" style="margin-top:10px">${esc(q?.text||'')}</div>${m.type!=='estimate'&&q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Richtig: <b style="color:var(--grn)">${LET[q.correct]} · ${esc(q.options[q.correct])}</b></div>`:(q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Lösung: <b style="color:var(--grn)">${fmt(q.answer)} ${esc(q.unit||'')}</b></div>`:'')}
       <div class="stat"><span><b>${ans}</b> / ${pls} Antworten</span>${st.phase==='open'?`<span>⏱ <b id="hleft">–</b> s</span>`:''}${st.phase==='closed'?`<span style="color:var(--gold);font-weight:600">⏹ Abfrage gestoppt</span>`:''}</div>`;
   }
+  if (m && m.type === 'tasks'){ const rv = Number(st.reveal||0), G = (m.groups||[]).length;
+    live = `<div class="stat" style="flex-direction:column;gap:4px">${(m.groups||[]).map((g,gi)=>`<span>${gi < rv ? '✅' : '⬜'} ${esc(g.name)}</span>`).join('')}<span>${rv > G ? '✅' : '⬜'} Mithilfe-Aufruf</span></div>`; }
   if (m && m.type === 'ceremony'){ const r = ceremonyRanks(m), rv = Number(st.reveal||0);
     live = `<div class="stat" style="flex-direction:column;gap:4px">${r.map((x,i)=>`<span>${['🥇','🥈','🥉'][i]} ${esc(x.name)} – ${fmt(x.val)} ${rv >= 3 - i ? '✓' : '<span class="mut">(noch verdeckt)</span>'}</span>`).join('')}</div>`; }
   if (m && m.type === 'wheel' && st.wheel && st.wheel.at){ const w = st.wheel.cands[st.wheel.winner]; live = `<div class="stat">Gewinner: <b style="color:var(--gold)">${esc(w?.name)}</b></div>`; }
@@ -861,7 +871,7 @@ function hostLive(){
       <div class="now" style="margin-top:8px">${m ? esc(m.title || m.name) : esc(P.settings?.event)}</div>
       <div class="mut" style="margin-top:4px">${esc(phaseLabel(m, st))}</div>${live}
       <div style="margin-top:16px"><button class="btn pri big" id="adv">${nextLabel(m, st)}</button></div>
-      <div class="grid2"><button class="btn" id="prev">◀ Modul zurück</button><button class="btn" id="skip">Modul weiter ▶</button></div>
+      <div class="grid2"><button class="btn" id="prev">◀ Seite zurück</button><button class="btn" id="skip">Seite überspringen ▶</button></div>
       ${m && QTYPES.includes(m.type) ? `<div class="grid2"><button class="btn sm" id="qprev">◀ Frage zurück</button><button class="btn sm" id="qreset">↺ Frage neu starten</button></div>`:''}
       ${m && m.type==='wheel' && st.wheel?.at ? `<div class="grid2"><button class="btn sm" id="respin">🎡 Nochmal drehen</button></div>`:''}
       ${nxt?`<p class="mut" style="margin-top:12px;font-size:.9rem">Danach: ${esc(TYPES[nxt.type].i)} ${esc(nxt.title||nxt.name)}</p>`:''}</div>
@@ -906,7 +916,7 @@ function hostEdit(){
       <div class="row2" style="margin-top:12px"><button class="btn pri" id="save" ${H.dirty?'':'disabled'}>💾 Speichern</button><button class="btn" id="discard" ${H.dirty?'':'disabled'}>Verwerfen</button></div></div>
     <div class="mlist" id="dlist">${D.modules.map((x,k)=>`<div class="mitem ${x.hidden?'off':''}" data-k="${k}"><span class="drag" title="Ziehen">⠿</span><span class="num">${k+1}</span><span>${TYPES[x.type].i}</span><div class="t"><b>${esc(x.title||x.name||'–')}</b><span class="mut" style="font-size:.8rem">${x.hidden?'<span class="badge">ausgeblendet</span> ':''}${esc(TYPES[x.type].n)}${x.questions?` · ${x.questions.length} Fragen`:''}</span></div>
       <button class="ibtn" data-hide="${k}" title="${x.hidden?'Einblenden':'Ausblenden'}">${x.hidden?'🙈':'👁'}</button><button class="ibtn" data-ed="${x.id}">✎</button></div>`).join('')}</div>
-    <div class="card" style="margin-top:14px"><label class="lbl" style="margin-top:0">Neues Modul hinzufügen</label><div class="row2"><select id="ntype">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v.i} ${v.n}</option>`).join('')}</select><button class="btn" id="add">＋</button></div></div>
+    <div class="card" style="margin-top:14px"><label class="lbl" style="margin-top:0">Neue Seite hinzufügen</label><div class="row2"><select id="ntype">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v.i} ${v.n}</option>`).join('')}</select><button class="btn" id="add">＋</button></div></div>
     <div class="card"><h2 style="font-size:1.4rem">Allgemein</h2>
       <label class="lbl">Veranstaltung</label><input id="s_event" value="${esc(D.settings.event)}">
       <label class="lbl">Verein</label><input id="s_club" value="${esc(D.settings.club)}">
@@ -998,7 +1008,7 @@ function editModule(m){
   $('#back').onclick = () => { H.edit = null; hostEdit(); };
   $('#save2').onclick = () => { H.edit = null; saveDraft(); };
   $('#dup').onclick = () => { const c = JSON.parse(JSON.stringify(m)); c.id = uid(); D.modules.splice(D.modules.indexOf(m)+1, 0, c); mark(); H.edit = c.id; hostEdit(); toast('Dupliziert'); };
-  $('#del').onclick = () => { if (!confirm('Modul löschen?')) return; D.modules.splice(D.modules.indexOf(m), 1); mark(); H.edit = null; hostEdit(); };
+  $('#del').onclick = () => { if (!confirm('Seite löschen?')) return; D.modules.splice(D.modules.indexOf(m), 1); mark(); H.edit = null; hostEdit(); };
 }
 function renderQs(m){
   const box = $('#qs'); const mark = () => { H.dirty = true; };
