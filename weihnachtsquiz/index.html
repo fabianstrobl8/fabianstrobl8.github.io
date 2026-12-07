@@ -175,7 +175,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .tile small{display:block;font-size:15px;line-height:1.15;color:var(--mut);margin-top:2px}
 .tile.dim{opacity:.35}
 .tile.still{animation:none}
-.tile.fly{animation:flyin 1.4s cubic-bezier(.2,.8,.3,1.1) both}
+.tile.fly{animation:flyin 1.8s cubic-bezier(.2,.8,.3,1.1) both}
 @keyframes flyin{from{opacity:0;transform:translateY(40px) scale(.9)}}
 .tcol.pending .tgname{opacity:.35}
 #taskbody{justify-content:flex-start;padding-top:20px}
@@ -629,7 +629,7 @@ function renderStandings(m){
     ${m.teams?`<div><div class="kicker">Beste Mannschaft · Ø Tore pro Familie</div><div class="tbars">${ts.map((t,i)=>`<div class="tbar ${i===0&&t.n?'win':''}">${esc(t.name)} <span class="mut" style="font-size:19px">(${t.n} ${t.n===1?'Familie':'Familien'})</span><div class="tr"><i style="width:${Math.max(8,t.avg/max*100)}%">${fmt(Math.round(t.avg))}</i></div></div>`).join('')}</div></div>`:''}</div>`;
 }
 /* --- Aufgaben-Wand --- */
-const TILE_MS = 1000, COL_PAUSE = 1400;
+const TILE_MS = 1500, COL_PAUSE = 2000;
 function renderTasks(m, force){
   const el = $('#taskbody'); if (!el) return;
   const groups = m.groups || [];
