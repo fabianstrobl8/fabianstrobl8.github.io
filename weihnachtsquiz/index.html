@@ -93,6 +93,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 @keyframes shoot{0%{transform:translate(0,120px) scale(1.8);opacity:0}15%{opacity:1}100%{transform:translate(0,0) scale(1)}}
 .net{animation:netw .4s ease-out 1.25s 2 alternate}
 @keyframes netw{to{transform:scaleY(1.06) translateY(-2px)}}
+.opts.rev .opt.spot{opacity:1;transform:scale(1.04);background:linear-gradient(90deg,#8a6a12,#c99a1f);color:#fff;box-shadow:0 0 0 4px var(--gold),0 0 40px rgba(242,193,78,.6);animation:spotpulse 1.2s ease-out}
+@keyframes spotpulse{0%{transform:scale(.9)}60%{transform:scale(1.08)}100%{transform:scale(1.04)}}
+.spottag{margin-left:20px;font-family:"Barlow Condensed";font-weight:800;font-size:26px;text-transform:uppercase;letter-spacing:.08em;background:#fff;color:#7a5600;border-radius:99px;padding:4px 16px}
 .explain{margin-top:22px;font-size:30px;background:rgba(242,193,78,.14);border-left:6px solid var(--gold);padding:12px 20px;border-radius:8px;max-width:1500px}
 .scorers{margin-top:28.5px;display:flex;flex-wrap:wrap;gap:9.5px 15.4px;max-height:190.1px;overflow:hidden}
 .scorers span{background:rgba(47,191,113,.16);border:1px solid rgba(47,191,113,.5);padding:5.7px 19.2px;border-radius:99px;font-size:22.8px;animation:pop .4s both}
@@ -577,13 +580,13 @@ function renderQuestion(m){
       ${rev ? `<div id="estline"></div>` : `<div class="sub">Tippt eine Zahl am Handy ein${q.unit?` (in ${esc(q.unit)})`:''}.</div>`}
       ${phase === 'intro' ? '' : (rev ? '' : live)}`;
   }
-  const opts = `<div class="opts ${rev?'rev':''} ${q.options.length > 4 ? 'five' : ''}">${q.options.map((o,i)=>`<div class="opt o${i} ${rev && isRight(q, i)?'ok':''}"><span class="sym">${LET[i]}</span><span>${esc(o)}</span>${rev?`<span class="pc" id="pc${i}"></span><i class="bar" id="bar${i}" style="width:0"></i>`:''}</div>`).join('')}</div>`;
+  const opts = `<div class="opts ${rev?'rev':''} ${q.options.length > 4 ? 'five' : ''}">${q.options.map((o,i)=>`<div class="opt o${i} ${rev && isRight(q, i)?'ok':''} ${rev && st.spotShown && Number(q.spot) === i && q.spot !== '' && q.spot != null ? 'spot' : ''}"><span class="sym">${LET[i]}</span><span>${esc(o)}</span>${rev && st.spotShown && Number(q.spot) === i && q.spot !== '' && q.spot != null ? `<span class="spottag">${esc(q.spotLabel || 'Hauptsponsor')}</span>` : ''}${rev?`<span class="pc" id="pc${i}"></span><i class="bar" id="bar${i}" style="width:0"></i>`:''}</div>`).join('')}</div>`;
   const goal = rev ? `<div class="goalbox">${goalSvg()}</div>` : '';
   if (m.type === 'whois'){
     return `<div class="whois"><div class="whoimg">${q.image?`<img id="whoimg" src="${esc(src(q.image))}" alt="" style="${rev?'':'transform:scale(3.2);filter:blur(22px)'}">`:'<div class="ph">?</div>'}</div>
       <div>${kick}<h1 class="qtext" style="font-size:51.3px">${esc(q.text||'Wer ist das?')}</h1>${phase==='intro'?'':opts}${rev?`<div class="scorers" id="scorers"></div>`:(phase==='intro'?'':live)}</div></div>${goal}`;
   }
-  return `${goal}${kick}<h1 class="qtext">${esc(q.text)}</h1>${phase==='intro'?'':opts}${rev && q.explain?`<div class="explain">${esc(q.explain)}</div>`:''}${rev?`<div class="scorers" id="scorers"></div>`:(phase==='intro'?'':live)}`;
+  return `${goal}${kick}<h1 class="qtext">${esc(q.text)}</h1>${phase==='intro'?'':opts}${rev && q.explain && (q.spot == null || q.spot === '' || st.spotShown)?`<div class="explain">${esc(q.explain)}</div>`:''}${rev?`<div class="scorers" id="scorers"></div>`:(phase==='intro'?'':live)}`;
 }
 function goalSvg(){
   return `<svg viewBox="0 0 300 200"><g class="net" style="transform-origin:150px 180px"><rect x="20" y="30" width="260" height="150" fill="none" stroke="#fff" stroke-width="8"/>
@@ -919,7 +922,7 @@ function hostGo(d, toIdx){
   if (ni === undefined){ ni = i < 0 ? -1 : i; do { ni += d || 1; } while (ni >= 0 && ni < P.modules.length && P.modules[ni].hidden); }
   if (ni < 0 || ni >= P.modules.length) return Promise.resolve();
   const m = P.modules[ni]; if (!m) return;
-  const st = {...S.state, moduleId:m.id, q:0, phase:'intro', openedAt:null, wheel:null, reveal:0};
+  const st = {...S.state, moduleId:m.id, q:0, phase:'intro', openedAt:null, wheel:null, reveal:0, spotShown:false};
   return hostSet(st).then(rerender);
 }
 function hostBack(){
@@ -929,6 +932,7 @@ function hostBack(){
   if ((m.type === 'tasks' || m.type === 'packs' || m.type === 'dates' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
   if (QTYPES.includes(m.type)){
     const qi = Number(st.q || 0), ph = st.phase || 'intro';
+    if (ph === 'reveal' && st.spotShown) return hostSet({...st, spotShown:false}).then(rerender);
     if (ph !== 'intro') return hostSet({...st, phase:'intro', openedAt:null}).then(rerender);
     if (qi > 0) return hostSet({...st, q: qi - 1, phase:'intro', openedAt:null}).then(rerender);
   }
@@ -951,8 +955,9 @@ function hostAdvance(){
     const ph = st.phase || 'intro';
     if (ph === 'intro') return hostSet({...st, phase:'open', openedAt:null, limit:q.limit||10}).then(rerender);
     if (ph === 'open') return hostSet({...st, phase:'closed'}).then(rerender);
-    if (ph === 'closed') return hostSet({...st, phase:'reveal', revealed:[...new Set([...(st.revealed||[]), m.id+':'+qi])]}).then(rerender);
-    if (qi + 1 < m.questions.length) return hostSet({...st, q:qi+1, phase:'intro', openedAt:null}).then(rerender);
+    if (ph === 'closed') return hostSet({...st, phase:'reveal', spotShown:false, revealed:[...new Set([...(st.revealed||[]), m.id+':'+qi])]}).then(rerender);
+    if (ph === 'reveal' && q.spot != null && q.spot !== '' && !st.spotShown) return hostSet({...st, spotShown:true}).then(rerender);
+    if (qi + 1 < m.questions.length) return hostSet({...st, q:qi+1, phase:'intro', openedAt:null, spotShown:false}).then(rerender);
     return hostGo(1);
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
@@ -1021,6 +1026,7 @@ function nextLabel(m, st){
   if (!m) return 'Start ▶';
   if (QTYPES.includes(m.type)){ const ph = st.phase||'intro', qi = Number(st.q||0);
     if (ph==='intro') return '▶ Abstimmung starten'; if (ph==='open') return 'Abstimmung stoppen'; if (ph==='closed') return '✓ Auflösen';
+    if (ph==='reveal' && m.questions[qi] && m.questions[qi].spot != null && m.questions[qi].spot !== '' && !st.spotShown) return '★ ' + (m.questions[qi].options[m.questions[qi].spot] || '') + ' als ' + (m.questions[qi].spotLabel || 'Hauptsponsor') + ' hervorheben';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return ' Glücksrad drehen';
   if (m.type === 'dates'){ const rv = Number(st.reveal || 0), it = m.items || []; if (rv < it.length) return '▶ Termin: ' + (it[rv].what || it[rv].month || rv + 1); if (rv === it.length) return '▶ Übersicht aller Termine'; }
@@ -1225,12 +1231,14 @@ function renderQs(m){
     <label class="lbl">${m.type==='whois'?'Text (optional)':'Frage'}</label><textarea rows="2" data-f="text">${esc(q.text||'')}</textarea>
     ${m.type==='estimate'?`<div class="row2"><div><label class="lbl">Richtige Zahl</label><input type="number" data-f="answer" value="${esc(q.answer)}"></div><div><label class="lbl">Einheit</label><input data-f="unit" value="${esc(q.unit||'')}"></div></div>`
       :`<label class="lbl">Antworten · richtige ankreuzen (auch mehrere möglich)</label>${q.options.map((o,i)=>`<div class="optrow"><input type="checkbox" class="cbx" value="${i}" ${isRight(q, i)?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--grn)"><span class="pbtn o${i}" style="min-height:0;padding:0;width:34px;height:34px;justify-content:center;border-radius:8px;flex:none"><b>${LET[i]}</b></span><input data-o="${i}" value="${esc(o)}"></div>`).join('')}`}
-    ${m.type!=='estimate'?`<label class="lbl">Erklärung bei der Auflösung (optional)</label><input data-f="explain" value="${esc(q.explain||'')}">`:''}
+    ${m.type!=='estimate'?`<label class="lbl">Erklärung bei der Auflösung (optional)</label><input data-f="explain" value="${esc(q.explain||'')}">
+      <div class="row2"><div><label class="lbl">Nach der Auflösung auf Klick hervorheben</label><select data-sp="1"><option value="">– nichts –</option>${q.options.map((o,i)=>`<option value="${i}" ${String(q.spot)===String(i)&&q.spot!==''&&q.spot!=null?'selected':''}>${LET[i]} · ${esc(o)}</option>`).join('')}</select></div><div><label class="lbl">Etikett</label><input data-f="spotLabel" value="${esc(q.spotLabel||'Hauptsponsor')}"></div></div>`:''}
     <label class="lbl">Zeit in Sekunden</label><input type="number" data-f="limit" value="${q.limit||10}" min="5" max="120"></div>`).join('');
   box.querySelectorAll('.qed').forEach(el => {
     const q = m.questions[+el.dataset.qi];
     el.querySelectorAll('[data-f]').forEach(x => x.oninput = () => { const k = x.dataset.f; q[k] = (k==='answer'||k==='limit') ? Number(x.value) : x.value; mark(); });
     el.querySelectorAll('[data-o]').forEach(x => x.oninput = () => { q.options[+x.dataset.o] = x.value; mark(); });
+    el.querySelectorAll('[data-sp]').forEach(x => x.onchange = () => { if (x.value === '') delete q.spot; else q.spot = Number(x.value); mark(); });
     el.querySelectorAll('input.cbx').forEach(x => x.onchange = () => { const sel = [...el.querySelectorAll('input.cbx:checked')].map(c => Number(c.value)); if (!sel.length){ x.checked = true; return toast('Mindestens eine Antwort muss richtig sein'); } q.correct = sel.length === 1 ? sel[0] : sel; mark(); });
     const qi = el.querySelector('.qimg'); if (qi) imgField(qi, q.image ? [q.image] : [], 1, l => { q.image = l[0] || ''; mark(); });
   });
