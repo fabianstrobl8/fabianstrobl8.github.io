@@ -181,6 +181,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .cta b{display:block;font-family:"Barlow Condensed";font-weight:800;font-size:44px;line-height:1;text-transform:uppercase;color:var(--red)}
 .cta span{display:block;font-size:24px;margin-top:6px}
 .ctaqr{width:150px;height:150px}.ctaqr img,.ctaqr canvas{width:100%!important;height:100%!important}
+.cta.pkcta{position:static;padding:14px 26px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.cta.pkcta b{font-size:38px}.cta.pkcta span{font-size:21px}
 .pkgrid{display:grid;grid-template-columns:repeat(4,1fr) .9fr;grid-template-rows:repeat(2,330px);gap:20px}
 .pkkeepwrap{grid-column:5;grid-row:1 / span 2;display:flex}
 .pk{perspective:1600px}
@@ -198,14 +200,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .pkhead{display:flex;align-items:center;gap:12px}
 .pki{font-size:40px;line-height:1;flex:none}
 .pkhead b{font-family:"Barlow Condensed";font-weight:800;font-size:27px;line-height:1.02;text-transform:uppercase;overflow-wrap:anywhere;hyphens:auto}
-.pkfront ul{margin:14px 0 0 22px;font-size:19px;line-height:1.3;flex:1}
+.pkfront ul{margin:10px 0 0;padding-left:22px;font-size:18px;line-height:1.22;flex:1;overflow:hidden}
 .pk.keep .pkfront ul{font-size:17px}
 .pkh{font-family:"Barlow Condensed";font-weight:800;font-size:40px;color:var(--red);line-height:1}
 .pkh small{font-family:Barlow;font-weight:400;font-size:17px;color:#666;margin-left:8px}
 .pk.keep .pkh{color:var(--gold)}.pk.keep .pkh small{color:#aaa}
 .pkband{margin:12px -22px 0;background:var(--red);color:#fff;text-align:center;font-family:"Barlow Condensed";font-weight:800;font-size:20px;white-space:nowrap;text-transform:uppercase;letter-spacing:.08em;padding:8px}
 .pkband.ok{background:var(--grn);color:#062}
-.pkband.grey{background:#45454d;color:#ddd;font-size:19px}
+.pkband.grey{background:#45454d;color:#ddd;font-size:19px;white-space:normal}
 .podium3{display:flex;justify-content:center;align-items:flex-end;gap:28px;margin-top:30px;flex:1}
 .pcol{width:420px;display:flex;flex-direction:column;align-items:center}
 .pwho{text-align:center;opacity:0;transform:translateY(30px) scale(.9);transition:all .7s cubic-bezier(.2,.8,.3,1.2);min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:16px}
@@ -618,9 +620,9 @@ function renderPacks(m, force){
         <ul>${(p.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
         <div class="pkh">ca. ${fmt(p.h||0)} h<small>/ Jahr ≈ ${fmt(Math.max(1, Math.round((p.h||0)/12)))} h im Monat</small></div>
         ${isKeep ? '<div class="pkband grey">bleibt bei der Jugendleitung</div>' : (p.owner ? `<div class="pkband ok">✓ übernommen von ${esc(p.owner)}</div>` : '<div class="pkband">Unterstützung gesucht</div>')}</div></div></div>`;
-  el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub||'')}</div><h1 class="big">${esc(m.title)}</h1></div></div>
-    <div class="pkgrid">${packs.map((p,i)=>card(p,i,false)).join('')}${keep ? `<div class="pkkeepwrap">${card(keep, packs.length, true)}</div>` : ''}</div>
-    ${cta ? `<div class="cta" style="left:auto;right:0;width:auto">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Such dir dein Paket aus!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}`;
+  el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub||'')}</div><h1 class="big">${esc(m.title)}</h1></div>
+      ${cta ? `<div class="cta pkcta">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Such dir dein Paket aus!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}</div>
+    <div class="pkgrid">${packs.map((p,i)=>card(p,i,false)).join('')}${keep ? `<div class="pkkeepwrap">${card(keep, packs.length, true)}</div>` : ''}</div>`;
   if (cta && wa && window.QRCode) new QRCode($('#ctaqr'), {text: wa, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
   if (animate){ requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.pk').forEach(x => x.classList.add('go')))); }
   else el.querySelectorAll('.pk').forEach(x => x.classList.add('go'));
