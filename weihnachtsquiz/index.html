@@ -168,7 +168,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .tile small{display:block;font-size:15px;line-height:1.15;color:var(--mut);margin-top:2px}
 .tile.dim{opacity:.35}
 .tile.still{animation:none}
-.tile.fly{animation:flyin .9s cubic-bezier(.2,.8,.3,1.15) both}
+.tile.fly{animation:flyin 1.1s cubic-bezier(.2,.8,.3,1.1) both}
 @keyframes flyin{from{opacity:0;transform:translateY(40px) scale(.9)}}
 .tcol.pending .tgname{opacity:.35}
 #taskbody{justify-content:flex-start;padding-top:20px}
@@ -542,32 +542,37 @@ function renderStandings(m){
     ${m.teams?`<div><div class="kicker">Beste Mannschaft · Ø Tore pro Familie</div><div class="tbars">${ts.map((t,i)=>`<div class="tbar ${i===0&&t.n?'win':''}">${esc(t.name)} <span class="mut" style="font-size:19px">(${t.n} ${t.n===1?'Familie':'Familien'})</span><div class="tr"><i style="width:${Math.max(8,t.avg/max*100)}%">${fmt(Math.round(t.avg))}</i></div></div>`).join('')}</div></div>`:''}</div>`;
 }
 /* --- Aufgaben-Wand --- */
+const TILE_MS = 650, COL_PAUSE = 900;
 function renderTasks(m, force){
   const el = $('#taskbody'); if (!el) return;
-  const groups = m.groups || [], G = groups.length;
-  const rv = Number(S.state.reveal || 0), vg = Math.min(rv, G), cta = rv > G, sig = String(rv);
-  if (!force && el.dataset.sig === sig) return;
-  const key = m.id, prevVg = (B.taskVg && B.taskVg.id === key) ? B.taskVg.vg : vg;
+  const groups = m.groups || [];
+  const rv = Number(S.state.reveal || 0), shown = rv >= 1, cta = rv >= 2, sig = String(rv);
+  const key = m.id, prevRv = (B.taskVg && B.taskVg.id === key) ? B.taskVg.rv : rv;
   if (B.taskVg && B.taskVg.id === key && B.taskVg.rv === rv && el.dataset.sig === sig) return;
-  B.taskVg = {id:key, vg, rv};
-  el.dataset.sig = sig;
-  const sumH = k => groups.slice(0, k).reduce((a, g) => a + (g.items||[]).reduce((b, it) => b + (it.done ? 0 : Number(it.h)||0), 0), 0);
-  const sumN = k => groups.slice(0, k).reduce((a, g) => a + (g.items||[]).filter(it => !it.done).length, 0);
-  const hrs = sumH(vg), n = sumN(vg), hrsFrom = sumH(Math.min(prevVg, vg)), nFrom = sumN(Math.min(prevVg, vg));
-  const anyHelp = groups.some(g => (g.items||[]).some(it => it.help)), anyDone = groups.slice(0, vg).some(g => (g.items||[]).some(it => it.done));
+  B.taskVg = {id:key, rv}; el.dataset.sig = sig;
+  (B.taskTimers || []).forEach(clearTimeout); B.taskTimers = [];
+  const animate = shown && prevRv < 1;
+  const anyHelp = groups.some(g => (g.items||[]).some(it => it.help)), anyDone = groups.some(g => (g.items||[]).some(it => it.done));
   const wa = m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung mithelfen, und zwar bei: ') : '';
+  // Reihenfolge und Zeitplan aller Kacheln
+  let t = 0; const sched = [];
+  const cols = groups.map((g, gi) => { const list = [...(g.items||[]).filter(it => !it.done), ...(g.items||[]).filter(it => it.done)];
+    const html = list.map(it => { const d = t; t += TILE_MS; sched.push({d, it});
+      return `<div class="tile ${animate ? 'fly' : 'still'} ${it.done ? 'done' : ''} ${cta && it.help ? 'help' : ''} ${cta && anyHelp && !it.help && !it.done ? 'dim' : ''}" style="animation-delay:${animate ? d : 0}ms">${it.done?'<i class="th">in guten Händen ✓</i>':(it.h?`<i class="th">ca. ${fmt(it.h)} h</i>`:'')}${esc(it.t)}${it.note?`<small>${esc(it.note)}</small>`:''}</div>`; }).join('');
+    t += COL_PAUSE; return `<div class="tcol"><div class="tgname">${esc(g.name)}</div>${shown ? html : ''}</div>`; });
+  const totH = sched.reduce((a, x) => a + (x.it.done ? 0 : Number(x.it.h)||0), 0), totN = sched.filter(x => !x.it.done).length;
   el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub || '')}</div><h1 class="big">${esc(m.title)}</h1></div>
-    <div style="display:flex;gap:46px"><div class="tcount"><b id="cntH">${hrsFrom}</b><span>Std. pro Jahr</span><em id="cntW">≈ ${fmt(Math.round(hrs/46))} Std. pro Woche · Schätzung</em></div><div class="tcount"><b id="cntN">${nFrom}</b><span>Aufgaben</span>${anyDone?'<em>+ bereits in guten Händen</em>':''}</div></div></div>
-    <div class="tgrid">${groups.map((g, gi) => `<div class="tcol ${gi < vg ? '' : 'pending'}"><div class="tgname">${esc(g.name)}</div>${gi < vg ? [...(g.items||[]).filter(it => !it.done), ...(g.items||[]).filter(it => it.done)].map((it,i) => `<div class="tile ${gi === vg - 1 && vg > prevVg ? 'fly' : 'still'} ${it.done ? 'done' : ''} ${cta && it.help ? 'help' : ''} ${cta && anyHelp && !it.help && !it.done ? 'dim' : ''}" style="animation-delay:${i*420}ms">${it.done?'<i class="th">in guten Händen ✓</i>':(it.h?`<i class="th">ca. ${fmt(it.h)} h</i>`:'')}${esc(it.t)}${it.note?`<small>${esc(it.note)}</small>`:''}</div>`).join('') : ''}</div>`).join('')}</div>
+    <div style="display:flex;gap:46px"><div class="tcount"><b id="cntH">${shown && !animate ? '~' + fmt(Math.round(totH/10)*10) : 0}</b><span>Std. pro Jahr</span><em id="cntW">${shown && !animate ? '≈ ' + fmt(Math.round(totH/46)) + ' Std. pro Woche · Schätzung' : 'Schätzung'}</em></div><div class="tcount"><b id="cntN">${shown && !animate ? totN : 0}</b><span>Aufgaben</span>${anyDone?'<em>+ bereits in guten Händen</em>':''}</div></div></div>
+    <div class="tgrid">${cols.join('')}</div>
     ${cta ? `<div class="cta">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Schon ein Thema hilft!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}`;
   if (cta && wa && window.QRCode) new QRCode($('#ctaqr'), {text: wa, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
-  // Zähler hochlaufen lassen
-  const items = vg > prevVg ? (groups[vg-1].items||[]).length : 0, dur = Math.max(1200, items * 420 + 700), t0 = performance.now();
-  const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 2);
-    const h = $('#cntH'), c = $('#cntN'); if (!h) return;
-    h.textContent = k >= 1 && vg === G ? '~' + fmt(Math.round(hrs / 10) * 10) : fmt(Math.round(hrsFrom + (hrs - hrsFrom) * e)); c.textContent = Math.round(nFrom + (n - nFrom) * e);
-    if (k < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
+  if (animate){
+    let h = 0, n = 0;
+    sched.forEach(({d, it}) => { if (it.done) return; B.taskTimers.push(setTimeout(() => {
+      h += Number(it.h)||0; n++; const a = $('#cntH'), b = $('#cntN'), w = $('#cntW');
+      if (a) a.textContent = fmt(h); if (b) b.textContent = n; if (w) w.textContent = '≈ ' + fmt(Math.round(h/46)) + ' Std. pro Woche · Schätzung'; }, d + 400)); });
+    B.taskTimers.push(setTimeout(() => { const a = $('#cntH'); if (a) a.textContent = '~' + fmt(Math.round(totH/10)*10); }, t + 200));
+  }
 }
 /* --- Siegerehrung --- */
 function ceremonyRanks(m){
@@ -709,7 +714,7 @@ async function playerRender(changed){
     top = `<div class="watch">🕯️</div><p style="text-align:center">${esc(m.title)}</p>`;
   } else if (m && m.type === 'tasks'){
     const wa = m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung mithelfen, und zwar bei: ') : '';
-    top = `<div class="watch">🙋</div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) > (m.groups||[]).length && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich helfe mit – WhatsApp an Fabian</a></div>` : ''}`;
+    top = `<div class="watch">🙋</div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) >= 2 && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich helfe mit – WhatsApp an Fabian</a></div>` : ''}`;
   } else if (m && m.type === 'ceremony'){
     top = `<div class="watch">🏆</div><p style="text-align:center">${esc(m.title || 'Siegerehrung')} – schaut auf die Leinwand!</p>`;
   } else if (m && m.type === 'wheel'){
@@ -784,7 +789,7 @@ function hostAdvance(){
     return hostGo(1);
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
-  if (m.type === 'tasks' && Number(st.reveal || 0) <= (m.groups||[]).length) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
+  if (m.type === 'tasks' && Number(st.reveal || 0) < 2) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'ceremony' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   return hostGo(1);
 }
@@ -847,7 +852,7 @@ function nextLabel(m, st){
     if (ph==='intro') return '▶ Abstimmung starten'; if (ph==='open') return '⏹ Abstimmung stoppen'; if (ph==='closed') return '✅ Auflösen';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return '🎡 Glücksrad drehen';
-  if (m.type === 'tasks'){ const rv = Number(st.reveal || 0), G = (m.groups||[]).length; if (rv < G) return '▶ Bereich: ' + (m.groups[rv].name || (rv+1)); if (rv === G) return '🙋 Mithilfe-Aufruf zeigen'; }
+  if (m.type === 'tasks'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Aufgaben einfliegen lassen'; if (rv === 1) return '🙋 Mithilfe-Aufruf zeigen'; }
   if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['🥉 Platz 3 zeigen','🥈 Platz 2 zeigen','🥇 Platz 1 zeigen'][rv]; }
   return nextPageLabel(m);
 }
@@ -862,7 +867,7 @@ function hostLive(){
       <div class="stat"><span><b>${ans}</b> / ${pls} Antworten</span>${st.phase==='open'?`<span>⏱ <b id="hleft">–</b> s</span>`:''}${st.phase==='closed'?`<span style="color:var(--gold);font-weight:600">⏹ Abfrage gestoppt</span>`:''}</div>`;
   }
   if (m && m.type === 'tasks'){ const rv = Number(st.reveal||0), G = (m.groups||[]).length;
-    live = `<div class="stat" style="flex-direction:column;gap:4px">${(m.groups||[]).map((g,gi)=>`<span>${gi < rv ? '✅' : '⬜'} ${esc(g.name)}</span>`).join('')}<span>${rv > G ? '✅' : '⬜'} Mithilfe-Aufruf</span></div>`; }
+    live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 1 ? '✅' : '⬜'} Aufgaben (alle ${G} Bereiche nacheinander, ca. ${Math.round(((m.groups||[]).reduce((a,g)=>a+(g.items||[]).length,0)*TILE_MS + G*COL_PAUSE)/1000)} s)</span><span>${rv >= 2 ? '✅' : '⬜'} Mithilfe-Aufruf</span></div>`; }
   if (m && m.type === 'ceremony'){ const r = ceremonyRanks(m), rv = Number(st.reveal||0);
     live = `<div class="stat" style="flex-direction:column;gap:4px">${r.map((x,i)=>`<span>${['🥇','🥈','🥉'][i]} ${esc(x.name)} – ${fmt(x.val)} ${rv >= 3 - i ? '✓' : '<span class="mut">(noch verdeckt)</span>'}</span>`).join('')}</div>`; }
   if (m && m.type === 'wheel' && st.wheel && st.wheel.at){ const w = st.wheel.cands[st.wheel.winner]; live = `<div class="stat">Gewinner: <b style="color:var(--gold)">${esc(w?.name)}</b></div>`; }
