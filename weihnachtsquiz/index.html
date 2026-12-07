@@ -408,7 +408,7 @@ function beamerRender(){
   if (m.type === 'title' && m.quiet){
     h = `<div class="memo2"><img class="kerze" src="kerze.jpg" alt=""><div class="mtext"><img class="lw" src="logo-weiss-v2.png" alt=""><h1>${esc(m.title)}</h1><div class="mline"></div>${m.sub?`<div class="msub">${esc(m.sub)}</div>`:''}${m.note?`<div class="msub" style="margin-top:14px">${esc(m.note)}</div>`:''}</div></div>`;
   } else if (m.type === 'title'){
-    h = head() + `<div class="bbody"><div class="titlewrap">${crest('titlecrest')}<div><div class="kicker">${esc(m.sub||'')}</div><h1 class="mega">${esc(m.title)}</h1><div class="redbar"></div><div class="sub">${esc(m.note||'')}</div></div></div></div>`;
+    h = head() + `<div class="bbody"><div class="titlewrap">${crest('titlecrest')}<div><div class="kicker">${esc(m.sub||'')}</div><h1 class="mega">${esc(m.title)}</h1><div class="redbar"></div><div class="sub">${esc(m.note||'')}</div>${m.extra?`<div class="pill" style="margin-top:34px;font-size:30px;padding:10px 26px;letter-spacing:.04em">${esc(m.extra)}</div>`:''}</div></div></div>`;
   } else if (m.type === 'join'){
     h = head('Quiz') + `<div class="bbody"><div class="joinwrap"><div class="qr" id="qr"></div><div><div class="kicker">Mitmachen</div><h1 class="big">${esc(m.title)}</h1><div class="sub">${esc(m.sub||'')}</div><div class="url">${esc(playerUrl().replace(/^https?:\/\//,''))}</div><div class="sub" style="margin-top:38px"><span class="count" id="pcount">0</span> Familien sind dabei</div><div class="chips" id="tchips" style="margin-top:19px"></div><div class="chips" id="pchips"></div></div></div></div>`;
   } else if (m.type === 'team'){
@@ -890,7 +890,7 @@ function editModule(m){
   const back = `<div class="row2" style="margin-bottom:12px"><button class="btn" id="back">◀ Zur Liste</button><button class="btn pri" id="save2">💾 Speichern</button></div>`;
   let f = '';
   const inp = (k, label, v, ph='') => `<label class="lbl">${label}</label><input data-k="${k}" value="${esc(v??'')}" placeholder="${esc(ph)}">`;
-  if (m.type==='title') f = inp('title','Titel',m.title) + inp('sub', m.quiet ? 'Text darunter' : 'Zeile darüber (gold)',m.sub) + inp('note', m.quiet ? 'Zweite Zeile (optional)' : 'Zeile darunter',m.note) +
+  if (m.type==='title') f = inp('title','Titel',m.title) + inp('sub', m.quiet ? 'Text darunter' : 'Zeile darüber (gold)',m.sub) + inp('note', m.quiet ? 'Zweite Zeile (optional)' : 'Zeile darunter',m.note) + (m.quiet ? '' : inp('extra','Hervorgehobener Hinweis (optional, rot)',m.extra)) +
      `<label class="lbl"><input type="checkbox" data-c="quiet" ${m.quiet?'checked':''} style="width:auto;margin-right:8px">Ruhige Darstellung (Gedenken: Kerze, kein Schnee)</label>`;
   if (m.type==='join') f = inp('title','Überschrift',m.title) + inp('sub','Hinweis',m.sub);
   if (m.type==='team') f = inp('name','Mannschaft (z. B. U9)',m.name) + inp('label','Untertitel (optional)',m.label) +
