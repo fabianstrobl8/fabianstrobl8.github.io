@@ -162,6 +162,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:start}
 .tgname{font-family:"Barlow Condensed";font-weight:800;font-size:30px;text-transform:uppercase;letter-spacing:.06em;color:#fff;border-bottom:4px solid var(--red);padding-bottom:6px;margin-bottom:10px}
 .tile{background:var(--ink3);border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:21px;line-height:1.2;animation:pop .4s both;transition:all .6s}
+.tile .th{float:right;font-style:normal;font-family:"Barlow Condensed";font-weight:800;font-size:19px;color:var(--gold);margin-left:10px}
+.tile.help .th{color:#fff}
+.tcount em{display:block;font-style:normal;font-size:18px;color:var(--mut);margin-top:4px}
 .tile small{display:block;font-size:16px;color:var(--mut);margin-top:2px}
 .tile.dim{opacity:.35}
 .tile.help{background:var(--red);color:#fff;box-shadow:0 0 0 3px #fff3,0 8px 30px rgba(200,16,46,.55);transform:scale(1.03)}
@@ -536,10 +539,10 @@ function renderTasks(m, force){
   const el = $('#taskbody'); if (!el) return;
   const rv = Number(S.state.reveal || 0), sig = String(rv);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
-  const groups = m.groups || [], anyHelp = groups.some(g => (g.items||[]).some(it => it.help)), n = groups.reduce((a, g) => a + (g.items||[]).length, 0);
+  const groups = m.groups || [], hrs = groups.reduce((a, g) => a + (g.items||[]).reduce((b, it) => b + (Number(it.h)||0), 0), 0), anyHelp = groups.some(g => (g.items||[]).some(it => it.help)), n = groups.reduce((a, g) => a + (g.items||[]).length, 0);
   const wa = m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung mithelfen, und zwar bei: ') : '';
-  el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub || '')}</div><h1 class="big">${esc(m.title)}</h1></div><div class="tcount"><b>${n}</b><span>Aufgaben</span></div></div>
-    <div class="tgrid">${groups.map(g => `<div class="tcol"><div class="tgname">${esc(g.name)}</div>${(g.items||[]).map((it,i) => `<div class="tile ${rv >= 1 && it.help ? 'help' : ''} ${rv >= 1 && anyHelp && !it.help ? 'dim' : ''}" style="animation-delay:${i*50}ms">${esc(it.t)}${it.note?`<small>${esc(it.note)}</small>`:''}</div>`).join('')}</div>`).join('')}</div>
+  el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub || '')}</div><h1 class="big">${esc(m.title)}</h1></div><div style="display:flex;gap:46px">${hrs?`<div class="tcount"><b>~${fmt(Math.round(hrs/10)*10)}</b><span>Std. pro Jahr</span><em>≈ ${fmt(Math.round(hrs/46))} Std. pro Woche · Schätzung</em></div>`:''}<div class="tcount"><b>${n}</b><span>Aufgaben</span></div></div></div>
+    <div class="tgrid">${groups.map(g => `<div class="tcol"><div class="tgname">${esc(g.name)}</div>${(g.items||[]).map((it,i) => `<div class="tile ${rv >= 1 && it.help ? 'help' : ''} ${rv >= 1 && anyHelp && !it.help ? 'dim' : ''}" style="animation-delay:${i*50}ms">${it.h?`<i class="th">ca. ${fmt(it.h)} h</i>`:''}${esc(it.t)}${it.note?`<small>${esc(it.note)}</small>`:''}</div>`).join('')}</div>`).join('')}</div>
     ${rv >= 1 ? `<div class="cta">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Schon ein Thema hilft!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}`;
   if (rv >= 1 && wa && window.QRCode) new QRCode($('#ctaqr'), {text: wa, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
 }
@@ -934,8 +937,8 @@ function editModule(m){
   if (QTYPES.includes(m.type)) f = inp('title','Titel',m.title) + `<div id="qs"></div><button class="btn" id="addq" style="margin-top:12px;width:100%">＋ Frage hinzufügen</button>`;
   if (m.type==='standings') f = inp('title','Titel',m.title) + `<label class="lbl"><input type="checkbox" data-c="teams" ${m.teams?'checked':''} style="width:auto;margin-right:8px">Mannschafts-Wertung anzeigen</label>`;
   if (m.type==='tasks') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (gold)',m.sub) + inp('cta','Aufruf (nach Klick)',m.cta) + inp('cta2','Zweite Zeile des Aufrufs',m.cta2) + inp('phone','Handynummer für WhatsApp-QR (optional)',m.phone) +
-     `<p class="mut" style="margin-top:12px;font-size:.9rem">Eine Aufgabe pro Zeile. Ein <b>!</b> am Anfang markiert „Hilfe gesucht“ (leuchtet nach dem Klick rot). Zusatz in Klammern am Ende wird klein darunter angezeigt.</p>` +
-     (m.groups||[]).map((g,gi)=>`<label class="lbl">Bereich ${gi+1}</label><input data-gn="${gi}" value="${esc(g.name)}"><textarea data-gi="${gi}" rows="7" style="margin-top:6px">${esc((g.items||[]).map(it=>(it.help?'!':'')+it.t+(it.note?' ('+it.note+')':'')).join('\n'))}</textarea>`).join('');
+     `<p class="mut" style="margin-top:12px;font-size:.9rem">Eine Aufgabe pro Zeile. Ein <b>!</b> am Anfang markiert „Hilfe gesucht“ (leuchtet nach dem Klick rot). Zusatz in Klammern wird klein darunter angezeigt, Stunden pro Jahr in eckigen Klammern am Ende, z. B. <b>[10 h]</b>.</p>` +
+     (m.groups||[]).map((g,gi)=>`<label class="lbl">Bereich ${gi+1}</label><input data-gn="${gi}" value="${esc(g.name)}"><textarea data-gi="${gi}" rows="7" style="margin-top:6px">${esc((g.items||[]).map(it=>(it.help?'!':'')+it.t+(it.note?' ('+it.note+')':'')+(it.h?' ['+it.h+' h]':'')).join('\n'))}</textarea>`).join('');
   if (m.type==='ceremony') f = inp('title','Titel',m.title) + `<label class="lbl">Wer wird geehrt?</label><select data-s="mode"><option value="families" ${m.mode!=='teams'?'selected':''}>Die 3 besten Familien</option><option value="teams" ${m.mode==='teams'?'selected':''}>Die 3 besten Mannschaften (Ø Tore pro Familie)</option></select><p class="mut" style="margin-top:8px;font-size:.9rem">Auf der Leinwand erscheinen auf Klick Platz 3, dann 2, dann 1.</p>`;
   if (m.type==='wheel') f = inp('title','Titel',m.title) + `<label class="lbl">Wie viele der Besten kommen ins Rad?</label><input type="number" data-n="top" min="2" max="8" value="${m.top||5}">`;
   $('#hbody').innerHTML = back + `<div class="card"><span class="badge">${TYPES[m.type].i} ${TYPES[m.type].n}</span>${f}</div>
@@ -944,7 +947,7 @@ function editModule(m){
   $('#hbody').querySelectorAll('[data-k]').forEach(x => x.oninput = () => { m[x.dataset.k] = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-l]').forEach(x => x.oninput = () => { m[x.dataset.l] = x.value.split('\n').map(s=>s.trim()).filter(Boolean); mark(); });
   $('#hbody').querySelectorAll('[data-gn]').forEach(x => x.oninput = () => { m.groups[+x.dataset.gn].name = x.value; mark(); });
-  $('#hbody').querySelectorAll('[data-gi]').forEach(x => x.oninput = () => { m.groups[+x.dataset.gi].items = x.value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const help = l.startsWith('!'); l = l.replace(/^!\s*/, ''); const mm = l.match(/^(.*?)\s*\(([^()]*)\)$/); return mm ? {t:mm[1], note:mm[2], help} : {t:l, help}; }); mark(); });
+  $('#hbody').querySelectorAll('[data-gi]').forEach(x => x.oninput = () => { m.groups[+x.dataset.gi].items = x.value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const help = l.startsWith('!'); l = l.replace(/^!\s*/, ''); let h; const hm = l.match(/\s*\[(\d+(?:[.,]\d+)?)\s*h?\]\s*$/); if (hm){ h = Number(hm[1].replace(',','.')); l = l.slice(0, hm.index); } const mm = l.match(/^(.*?)\s*\(([^()]*)\)$/); const o = mm ? {t:mm[1], note:mm[2], help} : {t:l, help}; if (h) o.h = h; return o; }); mark(); });
   $('#hbody').querySelectorAll('[data-s]').forEach(x => x.onchange = () => { m[x.dataset.s] = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-c]').forEach(x => x.onchange = () => { m[x.dataset.c] = x.checked; mark(); });
   $('#hbody').querySelectorAll('[data-n]').forEach(x => x.oninput = () => { m[x.dataset.n] = Number(x.value)||5; mark(); });
