@@ -194,7 +194,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .pkback,.pkfront{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden}
 .pkback{background:repeating-linear-gradient(135deg,var(--red) 0 26px,var(--red2) 26px 52px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:inset 0 0 0 4px rgba(255,255,255,.25)}
 .pkback .crest{height:120px;width:auto}
-.pkback span{font-family:"Barlow Condensed";font-weight:800;font-size:34px;text-transform:uppercase;letter-spacing:.08em;color:#fff}
+.pkback span{text-align:center;padding:0 14px;line-height:1.05;font-family:"Barlow Condensed";font-weight:800;font-size:34px;text-transform:uppercase;letter-spacing:.08em;color:#fff}
 .pkfront{transform:rotateY(180deg);background:#f5f3ef;color:#151517;padding:20px 22px 0;display:flex;flex-direction:column}
 .pk.keep .pkfront{background:#2a2a30;color:#ddd}
 .pkhead{display:flex;align-items:center;gap:12px}
@@ -616,13 +616,13 @@ const FLIP_MS = 1100;
 function waLink(m){ return m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung ein Paket übernehmen: ') : ''; }
 function renderPacks(m, force){
   const el = $('#packbody'); if (!el) return;
-  const rv = Number(S.state.reveal || 0), shown = true, cta = rv >= 1, sig = String(rv);
+  const rv = Number(S.state.reveal || 0), shown = rv >= 1, cta = rv >= 2, sig = String(rv);
   const key = m.id, prevRv = (B.packRv && B.packRv.id === key) ? B.packRv.rv : rv;
   if (B.packRv && B.packRv.id === key && B.packRv.rv === rv && el.dataset.sig === sig) return;
   B.packRv = {id:key, rv}; el.dataset.sig = sig;
-  const animate = false, packs = m.packs || [], keep = m.keep, wa = waLink(m);
-  const card = (p, i, isKeep) => `<div class="pk ${isKeep?'keep':''} ${shown?'open':''} ${animate?'anim':''}" style="transition-delay:${animate ? i*FLIP_MS : 0}ms">
-      <div class="pkin"><div class="pkback">${crest()}<span>${isKeep ? '' : 'Paket ' + (i+1)}</span></div>
+  const animate = shown && prevRv < 1, packs = m.packs || [], keep = m.keep, wa = waLink(m);
+  const card = (p, i, isKeep) => `<div class="pk ${isKeep?'keep':''} ${shown?'open':''} ${animate?'anim':''}" style="transition-delay:0ms">
+      <div class="pkin"><div class="pkback">${crest()}<span>${esc(p.name)}</span></div>
       <div class="pkfront"><div class="pkhead"><span class="pki">${esc(p.icon||'')}</span><b>${esc(p.name)}</b></div>
         <ul>${(p.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
         <div class="pkh">ca. ${fmt(p.h||0)} h<small>/ Jahr ≈ ${fmt(Math.max(1, Math.round((p.h||0)/12)))} h im Monat</small></div>
@@ -774,7 +774,7 @@ async function playerRender(changed){
     top = `<div class="watch">🕯️</div><p style="text-align:center">${esc(m.title)}</p>`;
   } else if (m && m.type === 'packs'){
     const wa = waLink(m);
-    top = `<div class="watch">📦</div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) >= 1 && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich übernehme ein Paket – WhatsApp an Fabian</a></div>` : ''}`;
+    top = `<div class="watch">📦</div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) >= 2 && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich übernehme ein Paket – WhatsApp an Fabian</a></div>` : ''}`;
   } else if (m && m.type === 'tasks'){
     const wa = m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung mithelfen, und zwar bei: ') : '';
     top = `<div class="watch">🙋</div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) >= 2 && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich helfe mit – WhatsApp an Fabian</a></div>` : ''}`;
@@ -852,7 +852,7 @@ function hostAdvance(){
     return hostGo(1);
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
-  if (m.type === 'packs' && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
+  if (m.type === 'packs' && Number(st.reveal || 0) < 2) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'tasks' && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'ceremony' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   return hostGo(1);
@@ -916,7 +916,7 @@ function nextLabel(m, st){
     if (ph==='intro') return '▶ Abstimmung starten'; if (ph==='open') return '⏹ Abstimmung stoppen'; if (ph==='closed') return '✅ Auflösen';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return '🎡 Glücksrad drehen';
-  if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '🙋 Aufruf zeigen'; }
+  if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete öffnen'; if (rv === 1) return '🙋 Aufruf zeigen'; }
   if (m.type === 'tasks'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Aufgaben einfliegen lassen'; }
   if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['🥉 Platz 3 zeigen','🥈 Platz 2 zeigen','🥇 Platz 1 zeigen'][rv]; }
   return nextPageLabel(m);
@@ -932,7 +932,7 @@ function hostLive(){
       <div class="stat"><span><b>${ans}</b> / ${pls} Antworten</span>${st.phase==='open'?`<span>⏱ <b id="hleft">–</b> s</span>`:''}${st.phase==='closed'?`<span style="color:var(--gold);font-weight:600">⏹ Abfrage gestoppt</span>`:''}</div>`;
   }
   if (m && m.type === 'packs'){ const rv = Number(st.reveal||0);
-    live = `<div class="stat" style="flex-direction:column;gap:4px"><span>✅ ${(m.packs||[]).length} Pakete sichtbar</span><span>${rv >= 1 ? '✅' : '⬜'} Aufruf</span></div>`; }
+    live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 1 ? '✅' : '⬜'} ${(m.packs||[]).length} Pakete geöffnet</span><span>${rv >= 2 ? '✅' : '⬜'} Aufruf</span></div>`; }
   if (m && m.type === 'tasks'){ const rv = Number(st.reveal||0), G = (m.groups||[]).length;
     live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 1 ? '✅' : '⬜'} Aufgaben (alle ${G} Bereiche nacheinander, ca. ${Math.round(((m.groups||[]).reduce((a,g)=>a+(g.items||[]).length,0)*TILE_MS + G*COL_PAUSE)/1000)} s)</span></div>`; }
   if (m && m.type === 'ceremony'){ const r = ceremonyRanks(m), rv = Number(st.reveal||0);
