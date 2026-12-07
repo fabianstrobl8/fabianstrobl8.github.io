@@ -120,6 +120,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .row:nth-child(1){background:linear-gradient(90deg,#6b5216,var(--ink3))}.row:nth-child(1) .rk{color:var(--gold)}
 .row .gl{font-family:"Barlow Condensed";font-weight:800;font-size:34.2px}
 .row small{display:block;font-size:19px;color:var(--mut)}
+.rows.wide{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);column-gap:28px;row-gap:16px;margin-top:20px}
+.rows.wide .row{font-size:36px;padding:20px 26px;grid-template-columns:60px 1fr auto}
+.rows.wide .row .rk,.rows.wide .row .gl{font-size:44px}
+.rows.wide .row small{font-size:20px}
+.row.wheelin{background:linear-gradient(90deg,#7a5c12,#3a2c0a);box-shadow:0 0 0 3px var(--gold)}
+.row.wheelin .rk{color:var(--gold)}
+.wtag{font-style:normal;font-family:Barlow;font-weight:600;font-size:18px;background:var(--gold);color:#111;border-radius:99px;padding:3px 12px;margin-right:16px;vertical-align:middle}
 .tbars{display:grid;gap:19px}
 .tbar{font-size:26.6px}
 .tbar .tr{height:41.8px;border-radius:9.5px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5.7px}
@@ -172,7 +179,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 @keyframes flyin{from{opacity:0;transform:translateY(40px) scale(.9)}}
 .tcol.pending .tgname{opacity:.35}
 #taskbody{justify-content:flex-start;padding-top:20px}
-#datebody{justify-content:flex-start;padding-top:80px}
+#datebody{justify-content:flex-start;padding-top:40px}
 .tile.done{background:transparent;border:2px dashed rgba(255,255,255,.28);color:#d9d6d0}
 .tile.done .th{color:var(--grn)}
 .tile.done small{color:#9a978f}
@@ -213,6 +220,22 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .tlline{position:absolute;left:0;right:0;top:15px;height:4px;background:linear-gradient(90deg,var(--red),var(--gold))}
 .tli{min-width:0;position:relative;padding-top:52px;animation:flyin .9s cubic-bezier(.2,.8,.3,1.1) both}
 .tli.still{animation:none}
+.tlwrap{position:relative;margin-top:130px;height:520px;overflow:hidden;margin-left:-20px;margin-right:-20px;padding-left:20px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40px,#000 calc(100% - 120px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 40px,#000 calc(100% - 120px),transparent 100%)}
+.tl2{position:relative;height:100%;transition:transform 1.4s cubic-bezier(.45,.05,.25,1)}
+.tlline2{position:absolute;left:0;top:15px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width 1.4s ease;z-index:1}
+.tlline2.ghostline{width:100%;background:rgba(255,255,255,.12);z-index:0}
+.tli2{position:absolute;top:0;padding-top:58px;z-index:2}
+.tli2.off .tldot,.tli2.off.gold .tldot{background:#1a1a1e;box-shadow:0 0 0 4px rgba(255,255,255,.3)}
+.tli2.off>*:not(.tldot){visibility:hidden}
+.tli2.in>*:not(.tldot){animation:flyin 1s cubic-bezier(.2,.8,.3,1.1) .7s both}
+.tli2.in .tldot{animation:pop .5s .6s both}
+.tli2 .tldot{width:36px;height:36px;top:0}
+.tli2.gold .tldot{background:var(--gold);box-shadow:0 0 0 6px var(--gold),0 0 34px var(--gold)}
+.tli2 .tlm{font-size:40px}
+.tli2 .tld{font-size:28px}
+.tli2 .tlt{font-family:"Barlow Condensed";font-weight:800;font-size:58px;line-height:1;text-transform:uppercase;margin-top:16px}
+.tli2.gold .tlt{color:var(--gold)}
+.tli2 .tln{font-size:24px;color:var(--mut);margin-top:12px;line-height:1.3}
 .tli.ghost{animation:none;opacity:.35}
 .tli.ghost .tldot{background:transparent;box-shadow:0 0 0 4px rgba(255,255,255,.4)}
 .tldot{position:absolute;top:2px;left:0;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px var(--red)}
@@ -583,9 +606,9 @@ function estimateView(q, ans){
 }
 function renderStandings(m){
   const el = $('#standbody'); if (!el) return;
-  const arr = scoreAll(), top = arr.slice(0, 10), ts = teamScores(arr);
+  const arr = scoreAll(), top = arr.slice(0, m.top || 10), ts = teamScores(arr), mk = Number(m.mark || 0);
   const max = Math.max(1, ...ts.map(t=>t.avg));
-  el.innerHTML = `<div class="stand" style="${m.teams?'':'grid-template-columns:1fr'}"><div><div class="kicker">Top 10 Familien · Tore</div><div class="rows">${top.length?top.map((p,i)=>`<div class="row" style="animation-delay:${i*60}ms"><span class="rk">${p.rank}</span><span>${esc(p.name)}<small>${esc(p.team)}</small></span><span class="gl">${fmt(p.goals)}</span></div>`).join(''):'<div class="sub">Noch keine Tore gefallen.</div>'}</div></div>
+  el.innerHTML = `<div class="stand" style="${m.teams?'':'grid-template-columns:1fr'}"><div>${m.teams?'':`<h1 class="big" style="margin-bottom:12px">${esc(m.title)}</h1>`}<div class="kicker">Top ${m.top || 10} Familien · Tore${mk ? ` · <span style="color:#fff">🎡 die besten ${mk} kommen ins Glücksrad-Finale</span>` : ''}</div><div class="rows ${m.teams?'':'wide'}">${top.length?top.map((p,i)=>`<div class="row ${mk && i < mk && p.goals > 0 ? 'wheelin' : ''}" style="animation-delay:${i*90}ms"><span class="rk">${p.rank}</span><span>${esc(p.name)}<small>${esc(p.team)}</small></span><span class="gl">${mk && i < mk && p.goals > 0 ? '<i class="wtag">🎡 Glücksrad</i>' : ''}${fmt(p.goals)}</span></div>`).join(''):'<div class="sub">Noch keine Tore gefallen.</div>'}</div></div>
     ${m.teams?`<div><div class="kicker">Beste Mannschaft · Ø Tore pro Familie</div><div class="tbars">${ts.map((t,i)=>`<div class="tbar ${i===0&&t.n?'win':''}">${esc(t.name)} <span class="mut" style="font-size:19px">(${t.n} ${t.n===1?'Familie':'Familien'})</span><div class="tr"><i style="width:${Math.max(8,t.avg/max*100)}%">${fmt(Math.round(t.avg))}</i></div></div>`).join('')}</div></div>`:''}</div>`;
 }
 /* --- Aufgaben-Wand --- */
@@ -629,14 +652,23 @@ function renderTasks(m, force){
   }
 }
 /* --- Termine --- */
+const TL_W = 600, TL_PAD = 60, TL_VIEW = 1810;
 function renderDates(m){
   const el = $('#datebody'); if (!el) return;
   const it = m.items || [], rv = Math.min(Number(S.state.reveal || 0), it.length), sig = String(rv);
   const prev = (B.dateRv && B.dateRv.id === m.id) ? B.dateRv.rv : rv;
   if (B.dateRv && B.dateRv.id === m.id && B.dateRv.rv === rv && el.dataset.sig === sig) return;
   B.dateRv = {id:m.id, rv}; el.dataset.sig = sig;
+  const trackW = TL_PAD * 2 + it.length * TL_W;
+  const xFor = k => k <= 0 ? 0 : Math.max(Math.min(0, TL_VIEW - trackW), Math.min(0, TL_VIEW * 0.62 - (TL_PAD + (k - 1) * TL_W + TL_W / 2)));
+  const x0 = xFor(prev), x1 = xFor(rv);
   el.innerHTML = `<div class="kicker">${esc(m.sub||'')}</div><h1 class="big">${esc(m.title)}</h1>
-    <div class="tl" style="--n:${Math.max(1,it.length)}"><div class="tlline"></div>${it.map((x,i)=> i < rv ? `<div class="tli ${x.hl?'gold':''} ${i === rv-1 && rv > prev ? '' : 'still'}"><div class="tldot"></div><div class="tlm">${esc(x.month||'')}</div><div class="tld">${esc(x.when||'')}</div><div class="tlt">${esc(x.what||'')}</div>${x.note?`<div class="tln">${esc(x.note)}</div>`:''}${x.extra?`<div class="pill" style="margin-top:14px;font-size:19px;padding:6px 14px">${esc(x.extra)}</div>`:''}</div>` : `<div class="tli ghost"><div class="tldot"></div></div>`).join('')}</div>`;
+    <div class="tlwrap"><div class="tl2" id="tl2" style="width:${trackW}px;transform:translateX(${x0}px)">
+      <div class="tlline2" style="width:${Math.max(0, TL_PAD + rv * TL_W)}px"></div><div class="tlline2 ghostline"></div>
+      ${it.map((x,i)=>`<div class="tli2 ${x.hl?'gold':''} ${i < rv ? (i === rv-1 && rv > prev ? 'in' : 'on') : 'off'}" style="left:${TL_PAD + i*TL_W}px;width:${TL_W - 40}px">
+        <div class="tldot"></div><div class="tlm">${esc(x.month||'')}</div><div class="tld">${esc(x.when||'')}</div><div class="tlt">${esc(x.what||'')}</div>${x.note?`<div class="tln">${esc(x.note)}</div>`:''}${x.extra?`<div class="pill" style="margin-top:16px;font-size:20px;padding:7px 16px">${esc(x.extra)}</div>`:''}</div>`).join('')}
+    </div></div>`;
+  if (x0 !== x1) requestAnimationFrame(() => requestAnimationFrame(() => { const t = $('#tl2'); if (t) t.style.transform = `translateX(${x1}px)`; }));
 }
 /* --- Pakete --- */
 const FLIP_MS = 1100;
@@ -1071,7 +1103,7 @@ function newModule(t){
   if (t==='quiz') return {id, type:t, title:'Quizrunde', questions:[{text:'', options:['','','',''], correct:0, limit:10}]};
   if (t==='whois') return {id, type:t, title:'Wer ist das?', questions:[{image:'', text:'Wer ist das?', options:['','','',''], correct:0, limit:10}]};
   if (t==='estimate') return {id, type:t, title:'Schätzfrage', questions:[{text:'', answer:0, unit:'', limit:10}]};
-  if (t==='standings') return {id, type:t, title:'Zwischenstand', teams:true};
+  if (t==='standings') return {id, type:t, title:'Zwischenstand', teams:false, top:10, mark:0};
   if (t==='dates') return {id, type:t, title:'Termine 2027', sub:'Save the date', items:[{month:'', when:'', what:'', note:''}]};
   if (t==='packs') return {id, type:t, title:'Pakete zum Mitnehmen', sub:'Jugendleitung 2027', packs:[{icon:'📦', name:'Neues Paket', items:[], h:10, owner:''}], keep:{icon:'🔒', name:'Bleibt bei mir', items:[], h:0}, cta:'Such dir dein Paket aus!', cta2:'', phone:''};
   if (t==='tasks') return {id, type:t, title:'Wer packt mit an?', sub:'Jugendleitung 2027', groups:[{name:'Bereich 1', items:[]}], cta:'Schon ein Thema hilft!', cta2:'', phone:''};
@@ -1092,7 +1124,7 @@ function editModule(m){
       <label class="lbl">Highlights des Jahres (eine pro Zeile, optional)</label><textarea data-l="highlights" rows="4" placeholder="z. B. 2. Platz beim Hallenturnier">${esc((m.highlights||[]).join('\n'))}</textarea>
       <label class="lbl">Fotos (bis zu 4)</label><div id="ph"></div>`;
   if (QTYPES.includes(m.type)) f = inp('title','Titel',m.title) + `<div id="qs"></div><button class="btn" id="addq" style="margin-top:12px;width:100%">＋ Frage hinzufügen</button>`;
-  if (m.type==='standings') f = inp('title','Titel',m.title) + `<label class="lbl"><input type="checkbox" data-c="teams" ${m.teams?'checked':''} style="width:auto;margin-right:8px">Mannschafts-Wertung anzeigen</label>`;
+  if (m.type==='standings') f = inp('title','Titel',m.title) + `<div class="row2"><div><label class="lbl">Wie viele Familien zeigen?</label><input type="number" data-n="top" min="3" max="10" value="${m.top||10}"></div><div><label class="lbl">Davon markieren (Glücksrad)</label><input type="number" data-n0="mark" min="0" max="8" value="${m.mark||0}"></div></div>` + `<label class="lbl"><input type="checkbox" data-c="teams" ${m.teams?'checked':''} style="width:auto;margin-right:8px">Mannschafts-Wertung anzeigen</label>`;
   if (m.type==='dates') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (gold)',m.sub) +
      (m.items||[]).map((x,xi)=>`<div class="qed"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">Termin ${xi+1}</b><button class="ibtn del" data-dx="${xi}">✕</button></div>
        <div class="row2"><div><label class="lbl">Monat</label><input data-df="${xi}:month" value="${esc(x.month||'')}"></div><div><label class="lbl">Datum</label><input data-df="${xi}:when" value="${esc(x.when||'')}"></div></div>
@@ -1130,6 +1162,7 @@ function editModule(m){
   $('#hbody').querySelectorAll('[data-s]').forEach(x => x.onchange = () => { m[x.dataset.s] = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-c]').forEach(x => x.onchange = () => { m[x.dataset.c] = x.checked; mark(); });
   $('#hbody').querySelectorAll('[data-n]').forEach(x => x.oninput = () => { m[x.dataset.n] = Number(x.value)||5; mark(); });
+  $('#hbody').querySelectorAll('[data-n0]').forEach(x => x.oninput = () => { m[x.dataset.n0] = Number(x.value)||0; mark(); });
   if (m.type==='team') imgField($('#ph'), m.photos||[], 4, list => { m.photos = list; mark(); });
   if (QTYPES.includes(m.type)){ renderQs(m); $('#addq').onclick = () => { m.questions.push(newModule(m.type).questions[0]); mark(); renderQs(m); }; }
   $('#back').onclick = () => { H.edit = null; hostEdit(); };
