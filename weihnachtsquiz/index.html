@@ -597,11 +597,18 @@ function renderTasks(m, force){
     ${cta ? `<div class="cta">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Schon ein Thema hilft!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}`;
   if (cta && wa && window.QRCode) new QRCode($('#ctaqr'), {text: wa, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
   if (animate){
-    let h = 0, n = 0;
-    sched.forEach(({d, it}) => { if (it.done) return; B.taskTimers.push(setTimeout(() => {
-      h += Number(it.h)||0; n++; const a = $('#cntH'), b = $('#cntN'), w = $('#cntW');
-      if (a) a.textContent = fmt(h); if (b) b.textContent = n; if (w) w.textContent = '≈ ' + fmt(Math.round(h/46)) + ' Std. pro Woche · Schätzung'; }, d + 400)); });
-    B.taskTimers.push(setTimeout(() => { const a = $('#cntH'); if (a) a.textContent = '~' + fmt(Math.round(totH/10)*10); }, t + 200));
+    // Zielwerte steigen mit jeder Kachel, die Anzeige zählt gleichmäßig hinterher
+    const tg = {h:0, n:0}, dsp = {h:0, n:0}, startAt = performance.now(), endAt = startAt + t + 200; let finished = false;
+    sched.forEach(({d, it}) => { if (it.done) return; B.taskTimers.push(setTimeout(() => { tg.h += Number(it.h)||0; tg.n++; }, d + 300)); });
+    const run = now => {
+      const a = $('#cntH'), b = $('#cntN'), w = $('#cntW'); if (!a || B.taskVg.rv !== rv) return;
+      dsp.h = totH * Math.min(1, (now - startAt) / (t + 300)); dsp.n = tg.n;
+      a.textContent = fmt(Math.floor(dsp.h)); b.textContent = Math.floor(dsp.n);
+      if (w) w.textContent = '≈ ' + fmt(Math.round(dsp.h/46)) + ' Std. pro Woche · Schätzung';
+      if (now > endAt && dsp.h >= totH && dsp.n >= totN){ a.textContent = '~' + fmt(Math.round(totH/10)*10); b.textContent = totN; return; }
+      requestAnimationFrame(run);
+    };
+    requestAnimationFrame(run);
   }
 }
 /* --- Pakete --- */
