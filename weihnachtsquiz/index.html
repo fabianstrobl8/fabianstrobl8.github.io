@@ -448,7 +448,7 @@ function beamerRender(){
     h = head(m.title) + `<div class="bbody" id="wheelbody"></div>`;
   }
   const vis = P.modules.filter(x => !x.hidden);
-  h += `<div class="bfoot"><span>${Math.max(1, vis.indexOf(m) + 1)} / ${vis.length}</span><span>${esc(TYPES[m.type]?.n||'')}</span></div>`;
+  h += `<div class="bfoot"><span>${Math.max(1, vis.indexOf(m) + 1)} / ${vis.length}</span></div>`;
   el.innerHTML = h;
   fitText(); document.fonts && document.fonts.ready.then(fitText);
   if (m.type === 'join'){ const q = $('#qr'); new QRCode(q, {text:playerUrl(), width:512, height:512, correctLevel:QRCode.CorrectLevel.M}); }
