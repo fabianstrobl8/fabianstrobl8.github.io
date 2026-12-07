@@ -12,7 +12,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{--red:#c8102e;--red2:#8e0018;--ink:#0d0d0f;--ink2:#18181c;--ink3:#26262c;--line:#34343c;--txt:#f5f3ef;--mut:#a9a6a0;--gold:#f2c14e;--grn:#2fbf71;
-  --a:#e23b3b;--b:#2f7de1;--c:#e8a917;--d:#24a35a;}
+  --a:#e23b3b;--b:#2f7de1;--c:#e8a917;--d:#24a35a;--e:#8e44ad;--f:#e67e22;}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:Barlow,system-ui,sans-serif;background:var(--ink);color:var(--txt);-webkit-font-smoothing:antialiased}
@@ -69,12 +69,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .photos img{width:100%;height:100%;object-fit:cover;border-radius:13.3px;min-height:0}
 /* question */
 .qtext{font-size:60.8px;line-height:1.05;max-width:1632px}
+.opts.five{grid-template-columns:1fr;gap:12px;margin-top:28px;max-width:1300px}
+.opts.five .opt{padding-top:12px;padding-bottom:12px;font-size:38px}
+.opts.five .opt .sym{width:56px;height:56px;font-size:38px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:19px 30.7px;margin-top:42.8px}
 .opt{display:flex;align-items:center;gap:30.7px;padding:24.7px 38.4px;border-radius:15.2px;font-size:39.9px;font-weight:600;background:var(--ink3);position:relative;overflow:hidden;transition:opacity .4s,transform .4s}
 .opt .sym{width:57px;height:57px;border-radius:9.5px;display:grid;place-items:center;font-family:"Barlow Condensed";font-weight:800;font-size:38px;flex:none;color:#fff}
 .opt .bar{position:absolute;left:0;bottom:0;height:8.6px;background:rgba(255,255,255,.6);transition:width .8s}
 .opt .pc{margin-left:auto;font-family:"Barlow Condensed";font-weight:800;font-size:41.8px}
-.o0 .sym{background:var(--a)}.o1 .sym{background:var(--b)}.o2 .sym{background:var(--c)}.o3 .sym{background:var(--d)}
+.o0 .sym{background:var(--a)}.o1 .sym{background:var(--b)}.o2 .sym{background:var(--c)}.o3 .sym{background:var(--d)}.o4 .sym{background:var(--e)}.o5 .sym{background:var(--f)}
 .opts.rev .opt{opacity:.28;transform:scale(.97)}
 .opts.rev .opt.ok{opacity:1;transform:scale(1.02);background:var(--grn);color:#08140d}
 .opts.rev .opt.ok .sym{background:#0b3d22}
@@ -90,6 +93,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 @keyframes shoot{0%{transform:translate(0,120px) scale(1.8);opacity:0}15%{opacity:1}100%{transform:translate(0,0) scale(1)}}
 .net{animation:netw .4s ease-out 1.25s 2 alternate}
 @keyframes netw{to{transform:scaleY(1.06) translateY(-2px)}}
+.explain{margin-top:22px;font-size:30px;background:rgba(242,193,78,.14);border-left:6px solid var(--gold);padding:12px 20px;border-radius:8px;max-width:1500px}
 .scorers{margin-top:28.5px;display:flex;flex-wrap:wrap;gap:9.5px 15.4px;max-height:190.1px;overflow:hidden}
 .scorers span{background:rgba(47,191,113,.16);border:1px solid rgba(47,191,113,.5);padding:5.7px 19.2px;border-radius:99px;font-size:22.8px;animation:pop .4s both}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
@@ -289,6 +293,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .pbtns{display:grid;gap:12px;margin-top:16px}
 .pbtn{display:flex;align-items:center;gap:14px;padding:18px;border-radius:16px;font-size:1.2rem;font-weight:600;text-align:left;color:#fff;min-height:72px}
 .pbtn .sym{width:40px;height:40px;border-radius:10px;background:rgba(0,0,0,.25);display:grid;place-items:center;font-family:"Barlow Condensed";font-weight:800;font-size:1.5rem;flex:none}
+.pbtn.o4{background:var(--e)}.pbtn.o5{background:var(--f)}
 .pbtn.o0{background:var(--a)}.pbtn.o1{background:var(--b)}.pbtn.o2{background:var(--c);color:#1b1300}.pbtn.o3{background:var(--d)}
 .pbtn.sel{outline:4px solid #fff;outline-offset:2px}
 .pbtns.done .pbtn:not(.sel){opacity:.3}
@@ -356,7 +361,7 @@ const TYPES = {
   standings:{n:'Zwischenstand', i:''}, ceremony:{n:'Siegerehrung (3–2–1)', i:''}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:''}, packs:{n:'Pakete zum Mitnehmen', i:''}, dates:{n:'Terminankündigung', i:''}, wheel:{n:'Glücksrad-Finale', i:''}
 };
 const QTYPES = ['quiz','whois','estimate'];
-const LET = ['A','B','C','D'];
+const LET = ['A','B','C','D','E','F'];
 const uid = () => Math.random().toString(36).slice(2, 9);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const src = x => !x ? '' : (String(x).startsWith('img:') ? API + '/img/' + String(x).slice(4) : x);
@@ -441,7 +446,7 @@ function scoreAll(){
       const key = m.id + ':' + qi; if (!revealed.has(key)) return;
       const list = (byQ[key] || []).filter(a => pl[a.p]);
       if (m.type === 'quiz' || m.type === 'whois'){
-        list.forEach(a => { if (Number(a.a.i) === Number(q.correct)){
+        list.forEach(a => { if (isRight(q, a.a.i)){
           const g = speedPts(a.ms, q.limit);
           pl[a.p].goals += g; pl[a.p].ms += a.ms; pl[a.p].hits++; } });
       } else {
@@ -453,6 +458,9 @@ function scoreAll(){
   arr.forEach((p,i) => p.rank = i + 1);
   return arr;
 }
+const isRight = (q, i) => Array.isArray(q.correct) ? q.correct.map(Number).includes(Number(i)) : Number(q.correct) === Number(i);
+const rightIdx = q => Array.isArray(q.correct) ? q.correct.map(Number) : [Number(q.correct)];
+const rightText = q => rightIdx(q).map(i => q.options[i]).join(', ');
 const MAXP = 100, MINP = 50, LIMIT = 10;
 function speedPts(ms, limSec){ const lim = (limSec || LIMIT) * 1000; return Math.round(MAXP - (MAXP - MINP) * Math.min(1, Math.max(0, ms) / lim)); }
 function estRank(list, q){
@@ -569,13 +577,13 @@ function renderQuestion(m){
       ${rev ? `<div id="estline"></div>` : `<div class="sub">Tippt eine Zahl am Handy ein${q.unit?` (in ${esc(q.unit)})`:''}.</div>`}
       ${phase === 'intro' ? '' : (rev ? '' : live)}`;
   }
-  const opts = `<div class="opts ${rev?'rev':''}">${q.options.map((o,i)=>`<div class="opt o${i} ${rev && i===Number(q.correct)?'ok':''}"><span class="sym">${LET[i]}</span><span>${esc(o)}</span>${rev?`<span class="pc" id="pc${i}"></span><i class="bar" id="bar${i}" style="width:0"></i>`:''}</div>`).join('')}</div>`;
+  const opts = `<div class="opts ${rev?'rev':''} ${q.options.length > 4 ? 'five' : ''}">${q.options.map((o,i)=>`<div class="opt o${i} ${rev && isRight(q, i)?'ok':''}"><span class="sym">${LET[i]}</span><span>${esc(o)}</span>${rev?`<span class="pc" id="pc${i}"></span><i class="bar" id="bar${i}" style="width:0"></i>`:''}</div>`).join('')}</div>`;
   const goal = rev ? `<div class="goalbox">${goalSvg()}</div>` : '';
   if (m.type === 'whois'){
     return `<div class="whois"><div class="whoimg">${q.image?`<img id="whoimg" src="${esc(src(q.image))}" alt="" style="${rev?'':'transform:scale(3.2);filter:blur(22px)'}">`:'<div class="ph">?</div>'}</div>
       <div>${kick}<h1 class="qtext" style="font-size:51.3px">${esc(q.text||'Wer ist das?')}</h1>${phase==='intro'?'':opts}${rev?`<div class="scorers" id="scorers"></div>`:(phase==='intro'?'':live)}</div></div>${goal}`;
   }
-  return `${goal}${kick}<h1 class="qtext">${esc(q.text)}</h1>${phase==='intro'?'':opts}${rev?`<div class="scorers" id="scorers"></div>`:(phase==='intro'?'':live)}`;
+  return `${goal}${kick}<h1 class="qtext">${esc(q.text)}</h1>${phase==='intro'?'':opts}${rev && q.explain?`<div class="explain">${esc(q.explain)}</div>`:''}${rev?`<div class="scorers" id="scorers"></div>`:(phase==='intro'?'':live)}`;
 }
 function goalSvg(){
   return `<svg viewBox="0 0 300 200"><g class="net" style="transform-origin:150px 180px"><rect x="20" y="30" width="260" height="150" fill="none" stroke="#fff" stroke-width="8"/>
@@ -600,7 +608,7 @@ function beamerLive(force){
       q.options.forEach((o,i) => { const c = ans.filter(a => Number(a.a.i) === i).length;
         const p = $('#pc'+i); if (p) p.textContent = c; const b = $('#bar'+i); if (b) b.style.width = (c/tot*100) + '%'; });
       const sc = $('#scorers'); const names = Object.fromEntries(pls.map(p=>[p.id,p.name]));
-      const hit = ans.filter(a => Number(a.a.i) === Number(q.correct)).sort((a,b)=>a.ms-b.ms);
+      const hit = ans.filter(a => isRight(q, a.a.i)).sort((a,b)=>a.ms-b.ms);
       if (sc && (force || sc.dataset.n != hit.length)){ sc.dataset.n = hit.length;
         sc.innerHTML = `<span style="background:var(--grn);color:#08140d;border:0;font-weight:700"> ${hit.length} richtig</span>` + hit.slice(0,30).map((a,i)=>`<span style="animation-delay:${i*40}ms">${esc(names[a.p]||'?')} <b>+${speedPts(a.ms, q.limit)}</b></span>`).join(''); }
     }
@@ -862,9 +870,9 @@ async function playerRender(changed){
         : `<div class="watch"></div><p style="text-align:center">${st.phase==='closed'?'Zeit ist um!':'Gleich geht\'s los …'}</p>`;
     } else if (st.phase === 'reveal'){
       if (m.type === 'estimate') top = `<div class="feedback" style="color:var(--gold)">${fmt(q.answer)} ${esc(q.unit||'')}</div><p class="mut" style="text-align:center">${mine!==undefined?`Euer Tipp: <b>${fmt(mine.v)}</b> · Abstand ${fmt(Math.abs(mine.v-q.answer))}`:'Kein Tipp abgegeben.'}</p>`;
-      else { const ok = mine !== undefined && Number(mine.i) === Number(q.correct);
-        top = mine === undefined ? `<div class="feedback no">Verpasst</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(q.options[q.correct])}</b></p>`
-          : ok ? `<div class="feedback ok">Tooor!</div><p class="mut" style="text-align:center">${esc(q.options[q.correct])}</p>` : `<div class="feedback no">Daneben</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(q.options[q.correct])}</b></p>`; }
+      else { const ok = mine !== undefined && isRight(q, mine.i);
+        top = mine === undefined ? `<div class="feedback no">Verpasst</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(rightText(q))}</b></p>`
+          : ok ? `<div class="feedback ok">Tooor!</div><p class="mut" style="text-align:center">${esc(rightText(q))}</p>${q.explain?`<p style="text-align:center;margin-top:8px">${esc(q.explain)}</p>`:''}` : `<div class="feedback no">Daneben</div><p class="mut" style="text-align:center">Richtig war: <b>${esc(rightText(q))}</b></p>${q.explain?`<p style="text-align:center;margin-top:8px">${esc(q.explain)}</p>`:''}`; }
     } else top = `<div class="watch"></div><p style="text-align:center">Schaut auf die Leinwand – gleich kommt die Frage!</p>`;
   } else if (m && m.type === 'title' && m.quiet){
     top = `<div class="watch"></div><p style="text-align:center">${esc(m.title)}</p>`;
@@ -1028,7 +1036,7 @@ function hostLive(){
   if (m && QTYPES.includes(m.type)){
     const qi = Number(st.q||0), q = m.questions?.[qi];
     const ans = S.board.answers.filter(a => a.m === m.id && a.q === qi).length;
-    live = `<div class="mut" style="margin-top:10px">${esc(q?.text||'')}</div>${m.type!=='estimate'&&q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Richtig: <b style="color:var(--grn)">${LET[q.correct]} · ${esc(q.options[q.correct])}</b></div>`:(q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Lösung: <b style="color:var(--grn)">${fmt(q.answer)} ${esc(q.unit||'')}</b></div>`:'')}
+    live = `<div class="mut" style="margin-top:10px">${esc(q?.text||'')}</div>${m.type!=='estimate'&&q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Richtig: <b style="color:var(--grn)">${rightIdx(q).map(i=>LET[i]).join(', ')} · ${esc(rightText(q))}</b></div>`:(q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Lösung: <b style="color:var(--grn)">${fmt(q.answer)} ${esc(q.unit||'')}</b></div>`:'')}
       <div class="votes ${pls && ans >= pls ? 'all' : ''}"><b>${ans}</b> von <b>${pls}</b> Familien haben abgestimmt${pls && ans >= pls ? ' – alle!' : ''}</div><div class="stat">${st.phase==='open'?`<span>noch <b id="hleft">–</b> Sekunden</span>`:''}${st.phase==='closed'?`<span style="color:var(--gold);font-weight:600">Abfrage gestoppt</span>`:''}</div>`;
   }
   if (m && m.type === 'dates'){ const rv = Number(st.reveal||0);
@@ -1216,13 +1224,14 @@ function renderQs(m){
     ${m.type==='whois'?`<label class="lbl">Foto</label><div class="qimg"></div>`:''}
     <label class="lbl">${m.type==='whois'?'Text (optional)':'Frage'}</label><textarea rows="2" data-f="text">${esc(q.text||'')}</textarea>
     ${m.type==='estimate'?`<div class="row2"><div><label class="lbl">Richtige Zahl</label><input type="number" data-f="answer" value="${esc(q.answer)}"></div><div><label class="lbl">Einheit</label><input data-f="unit" value="${esc(q.unit||'')}"></div></div>`
-      :`<label class="lbl">Antworten · richtige markieren</label>${q.options.map((o,i)=>`<div class="optrow"><input type="radio" name="c${qi}" value="${i}" ${Number(q.correct)===i?'checked':''}><span class="pbtn o${i}" style="min-height:0;padding:0;width:34px;height:34px;justify-content:center;border-radius:8px;flex:none"><b>${LET[i]}</b></span><input data-o="${i}" value="${esc(o)}"></div>`).join('')}`}
+      :`<label class="lbl">Antworten · richtige ankreuzen (auch mehrere möglich)</label>${q.options.map((o,i)=>`<div class="optrow"><input type="checkbox" class="cbx" value="${i}" ${isRight(q, i)?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--grn)"><span class="pbtn o${i}" style="min-height:0;padding:0;width:34px;height:34px;justify-content:center;border-radius:8px;flex:none"><b>${LET[i]}</b></span><input data-o="${i}" value="${esc(o)}"></div>`).join('')}`}
+    ${m.type!=='estimate'?`<label class="lbl">Erklärung bei der Auflösung (optional)</label><input data-f="explain" value="${esc(q.explain||'')}">`:''}
     <label class="lbl">Zeit in Sekunden</label><input type="number" data-f="limit" value="${q.limit||10}" min="5" max="120"></div>`).join('');
   box.querySelectorAll('.qed').forEach(el => {
     const q = m.questions[+el.dataset.qi];
     el.querySelectorAll('[data-f]').forEach(x => x.oninput = () => { const k = x.dataset.f; q[k] = (k==='answer'||k==='limit') ? Number(x.value) : x.value; mark(); });
     el.querySelectorAll('[data-o]').forEach(x => x.oninput = () => { q.options[+x.dataset.o] = x.value; mark(); });
-    el.querySelectorAll('input[type=radio]').forEach(x => x.onchange = () => { q.correct = Number(x.value); mark(); });
+    el.querySelectorAll('input.cbx').forEach(x => x.onchange = () => { const sel = [...el.querySelectorAll('input.cbx:checked')].map(c => Number(c.value)); if (!sel.length){ x.checked = true; return toast('Mindestens eine Antwort muss richtig sein'); } q.correct = sel.length === 1 ? sel[0] : sel; mark(); });
     const qi = el.querySelector('.qimg'); if (qi) imgField(qi, q.image ? [q.image] : [], 1, l => { q.image = l[0] || ''; mark(); });
   });
   box.querySelectorAll('[data-qu]').forEach(b => b.onclick = () => { const k=+b.dataset.qu; [m.questions[k-1],m.questions[k]]=[m.questions[k],m.questions[k-1]]; mark(); renderQs(m); });
