@@ -242,6 +242,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .tli2 .tln{font-size:22px;color:var(--mut);margin-top:10px;line-height:1.3}
 .tlcd{display:inline-block;margin-top:16px;font-family:"Barlow Condensed";font-weight:800;font-size:26px;color:#111;background:#fff;border-radius:99px;padding:4px 16px}
 .tli2.gold .tlcd{background:var(--gold)}
+.tlwrap.ovw{-webkit-mask-image:none;mask-image:none}
+.tlwrap.ovw .tli2.ovin{animation:flyin .7s cubic-bezier(.2,.8,.3,1.1) both}
+.tlwrap.ovw .tlcard{padding:18px 18px 20px}
+.tlwrap.ovw .tlm{font-size:26px}.tlwrap.ovw .tld{font-size:20px}
+.tlwrap.ovw .tlt{font-size:34px;margin-top:10px}.tlwrap.ovw .tln{font-size:17px}
+.tlwrap.ovw .tlcd{font-size:20px;padding:3px 12px}
 .tlwrap{position:relative;margin-top:70px;height:640px;overflow:hidden;margin-left:-20px;margin-right:-20px;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 60px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 60px),transparent 100%)}
 .tl2{position:relative;height:100%;transition:transform 1.4s cubic-bezier(.45,.05,.25,1)}
 .tlline2{position:absolute;left:0;top:47px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width 1s ease;z-index:1}
@@ -666,10 +672,20 @@ function renderTasks(m, force){
 const TL_W = 560, TL_PAD = 20, TL_VIEW = 1810, TL_FIT = 3;
 function renderDates(m){
   const el = $('#datebody'); if (!el) return;
-  const it = m.items || [], rv = Math.min(Number(S.state.reveal || 0), it.length), sig = String(rv);
+  const it = m.items || [], ovw = Number(S.state.reveal || 0) > it.length, rv = Math.min(Number(S.state.reveal || 0), it.length), sig = String(rv) + (ovw ? 'o' : '');
   const prev = (B.dateRv && B.dateRv.id === m.id) ? B.dateRv.rv : rv;
   if (B.dateRv && B.dateRv.id === m.id && B.dateRv.rv === rv && el.dataset.sig === sig) return;
   B.dateRv = {id:m.id, rv}; el.dataset.sig = sig;
+  if (ovw){
+    const W = Math.floor((TL_VIEW - 2 * TL_PAD) / Math.max(1, it.length));
+    const days = d => { if (!d) return ''; const n = Math.ceil((new Date(d + 'T00:00:00') - new Date(serverNow())) / 864e5); return n > 0 ? `noch ${fmt(n)} Tage` : ''; };
+    el.innerHTML = `<div class="kicker">${esc(m.sub||'')}</div><h1 class="big">${esc(m.title)} – alle Termine auf einen Blick</h1>
+      <div class="tlwrap ovw"><div class="tl2" style="width:${TL_VIEW}px">
+        <div class="tlline2 ghostline"></div><div class="tlline2" style="width:${TL_PAD + (it.length - 1) * W + 20}px"></div>
+        ${it.map((x,i)=>`<div class="tli2 ${x.hl?'gold':''} ovin" style="left:${TL_PAD + i*W}px;width:${W - 24}px;animation-delay:${i*120}ms"><div class="tldot"></div><div class="tlstem"></div><div class="tlcard"><div class="tlm">${esc(x.month||'')}</div><div class="tld">${esc(x.when||'')}</div><div class="tlt">${esc(x.what||'')}</div>${x.note?`<div class="tln">${esc(x.note)}</div>`:''}${days(x.date)?`<div class="tlcd">${days(x.date)}</div>`:''}${x.extra?`<div class="pill" style="margin-top:12px;font-size:16px;padding:5px 12px">${esc(x.extra)}</div>`:''}</div></div>`).join('')}
+      </div></div>`;
+    return;
+  }
   const trackW = TL_PAD * 2 + it.length * TL_W, fresh = rv > prev;
   const xFor = k => -Math.max(0, k - TL_FIT) * TL_W, dotX = k => TL_PAD + k * TL_W + 20;
   const lineW = k => k > 0 ? dotX(k - 1) : 0;
@@ -929,7 +945,7 @@ function hostAdvance(){
     return hostGo(1);
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
-  if (m.type === 'dates' && Number(st.reveal || 0) < (m.items||[]).length) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
+  if (m.type === 'dates' && Number(st.reveal || 0) <= (m.items||[]).length) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'packs' && Number(st.reveal || 0) < 2) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'tasks' && Number(st.reveal || 0) < 2) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'ceremony' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
@@ -994,7 +1010,7 @@ function nextLabel(m, st){
     if (ph==='intro') return '▶ Abstimmung starten'; if (ph==='open') return '⏹ Abstimmung stoppen'; if (ph==='closed') return '✓ Auflösen';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return ' Glücksrad drehen';
-  if (m.type === 'dates'){ const rv = Number(st.reveal || 0), it = m.items || []; if (rv < it.length) return '▶ Termin: ' + (it[rv].what || it[rv].month || rv + 1); }
+  if (m.type === 'dates'){ const rv = Number(st.reveal || 0), it = m.items || []; if (rv < it.length) return '▶ Termin: ' + (it[rv].what || it[rv].month || rv + 1); if (rv === it.length) return '▶ Übersicht aller Termine'; }
   if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete öffnen'; if (rv === 1) return ' Aufruf zeigen'; }
   if (m.type === 'tasks'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Aufgaben einfliegen lassen'; if (rv === 1) return ' Alle Aufgaben sofort zeigen'; }
   if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return [' Platz 3 zeigen',' Platz 2 zeigen',' Platz 1 zeigen'][rv]; }
@@ -1011,7 +1027,7 @@ function hostLive(){
       <div class="stat"><span><b>${ans}</b> / ${pls} Antworten</span>${st.phase==='open'?`<span> <b id="hleft">–</b> s</span>`:''}${st.phase==='closed'?`<span style="color:var(--gold);font-weight:600">⏹ Abfrage gestoppt</span>`:''}</div>`;
   }
   if (m && m.type === 'dates'){ const rv = Number(st.reveal||0);
-    live = `<div class="stat" style="flex-direction:column;gap:4px">${(m.items||[]).map((x,i)=>`<span>${i < rv ? '✓' : '○'} ${esc(x.month||'')} – ${esc(x.what||'')}</span>`).join('')}</div>`; }
+    live = `<div class="stat" style="flex-direction:column;gap:4px">${(m.items||[]).map((x,i)=>`<span>${i < rv ? '✓' : '○'} ${esc(x.month||'')} – ${esc(x.what||'')}</span>`).join('')}<span>${rv > (m.items||[]).length ? '✓' : '○'} Übersicht</span></div>`; }
   if (m && m.type === 'packs'){ const rv = Number(st.reveal||0);
     live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 1 ? '✓' : '○'} ${(m.packs||[]).length} Pakete geöffnet</span><span>${rv >= 2 ? '✓' : '○'} Aufruf</span></div>`; }
   if (m && m.type === 'tasks'){ const rv = Number(st.reveal||0), G = (m.groups||[]).length;
