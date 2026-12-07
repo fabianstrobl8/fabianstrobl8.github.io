@@ -709,7 +709,7 @@ const FLIP_MS = 1100;
 function waLink(m){ return m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung ein Paket übernehmen: ') : ''; }
 function renderPacks(m, force){
   const el = $('#packbody'); if (!el) return;
-  const rv = Number(S.state.reveal || 0), shown = rv >= 1, cta = rv >= 2, sig = String(rv);
+  const rv = Number(S.state.reveal || 0), shown = rv >= 1, cta = false, sig = String(rv);
   const key = m.id, prevRv = (B.packRv && B.packRv.id === key) ? B.packRv.rv : rv;
   if (B.packRv && B.packRv.id === key && B.packRv.rv === rv && el.dataset.sig === sig) return;
   B.packRv = {id:key, rv}; el.dataset.sig = sig;
@@ -946,7 +946,7 @@ function hostAdvance(){
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
   if (m.type === 'dates' && Number(st.reveal || 0) <= (m.items||[]).length) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
-  if (m.type === 'packs' && Number(st.reveal || 0) < 2) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
+  if (m.type === 'packs' && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'tasks' && Number(st.reveal || 0) < 2) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'ceremony' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   return hostGo(1);
@@ -1011,7 +1011,7 @@ function nextLabel(m, st){
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return ' Glücksrad drehen';
   if (m.type === 'dates'){ const rv = Number(st.reveal || 0), it = m.items || []; if (rv < it.length) return '▶ Termin: ' + (it[rv].what || it[rv].month || rv + 1); if (rv === it.length) return '▶ Übersicht aller Termine'; }
-  if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete öffnen'; if (rv === 1) return ' Aufruf zeigen'; }
+  if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete öffnen'; }
   if (m.type === 'tasks'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Aufgaben einfliegen lassen'; if (rv === 1) return ' Alle Aufgaben sofort zeigen'; }
   if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return [' Platz 3 zeigen',' Platz 2 zeigen',' Platz 1 zeigen'][rv]; }
   return nextPageLabel(m);
@@ -1029,7 +1029,7 @@ function hostLive(){
   if (m && m.type === 'dates'){ const rv = Number(st.reveal||0);
     live = `<div class="stat" style="flex-direction:column;gap:4px">${(m.items||[]).map((x,i)=>`<span>${i < rv ? '✓' : '○'} ${esc(x.month||'')} – ${esc(x.what||'')}</span>`).join('')}<span>${rv > (m.items||[]).length ? '✓' : '○'} Übersicht</span></div>`; }
   if (m && m.type === 'packs'){ const rv = Number(st.reveal||0);
-    live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 1 ? '✓' : '○'} ${(m.packs||[]).length} Pakete geöffnet</span><span>${rv >= 2 ? '✓' : '○'} Aufruf</span></div>`; }
+    live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 1 ? '✓' : '○'} ${(m.packs||[]).length} Pakete geöffnet</span></div>`; }
   if (m && m.type === 'tasks'){ const rv = Number(st.reveal||0), G = (m.groups||[]).length;
     live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 2 ? '✓' : rv === 1 ? '' : '○'} Aufgaben (alle ${G} Bereiche nacheinander, ca. ${Math.round(((m.groups||[]).reduce((a,g)=>a+(g.items||[]).length,0)*TILE_MS + G*COL_PAUSE)/1000)} s)</span></div>`; }
   if (m && m.type === 'ceremony'){ const r = ceremonyRanks(m), rv = Number(st.reveal||0);
