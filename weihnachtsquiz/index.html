@@ -167,6 +167,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .tcount em{display:block;font-style:normal;font-size:18px;color:var(--mut);margin-top:4px}
 .tile small{display:block;font-size:15px;line-height:1.15;color:var(--mut);margin-top:2px}
 .tile.dim{opacity:.35}
+.tile.still{animation:none}
+.tile.fly{animation:flyin .55s cubic-bezier(.2,.8,.3,1.15) both}
+@keyframes flyin{from{opacity:0;transform:translateY(40px) scale(.9)}}
+.tcol.pending .tgname{opacity:.35}
+#taskbody{justify-content:flex-start;padding-top:20px}
 .tile.done{background:transparent;border:2px dashed rgba(255,255,255,.28);color:#d9d6d0}
 .tile.done .th{color:var(--grn)}
 .tile.done small{color:#9a978f}
@@ -399,17 +404,16 @@ function beamerInit(){
   document.getElementById('app').innerHTML = `<div id="beamer"><div id="bframe">${snow()}<div class="stage" id="bstage"></div></div><div class="navhint" id="navhint"></div></div>`;
   const fit = () => { const sc = Math.min(innerWidth / 1920, innerHeight / 1080); $('#bframe').style.transform = `translate(-50%,-50%) scale(${sc})`; };
   fit(); addEventListener('resize', fit);
+  window._onState = beamerRender;
   const loop = () => pollState(beamerRender);
   loop(); setInterval(loop, 900);
   const bl = () => pollBoard(beamerLive); bl(); setInterval(bl, 1800);
   document.addEventListener('keydown', e => {
-    if (!localStorage.getItem(LS('pin'))) return;
-    if (['ArrowRight',' ','PageDown','Enter'].includes(e.key)){ e.preventDefault(); hostAdvance(); }
-    if (['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); hostGo(-1); }
     if (e.key === 'f') document.documentElement.requestFullscreen?.();
+    hostKeys(e);
   });
   document.addEventListener('dblclick', () => document.documentElement.requestFullscreen?.());
-  if (localStorage.getItem(LS('pin'))) $('#navhint').textContent = '→ / Leertaste: weiter · ← zurück · F: Vollbild';
+  if (localStorage.getItem(LS('pin'))) $('#navhint').textContent = '→ / Leertaste / Presenter: weiter · ← zurück · F: Vollbild';
   else $('#navhint').textContent = 'Doppelklick: Vollbild';
   setTimeout(() => { const n = $('#navhint'); if (n) n.style.display = 'none'; }, 8000);
   requestAnimationFrame(tick);
@@ -540,14 +544,28 @@ function renderStandings(m){
 /* --- Aufgaben-Wand --- */
 function renderTasks(m, force){
   const el = $('#taskbody'); if (!el) return;
-  const rv = Number(S.state.reveal || 0), sig = String(rv);
-  if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
-  const groups = m.groups || [], hrs = groups.reduce((a, g) => a + (g.items||[]).reduce((b, it) => b + (it.done ? 0 : Number(it.h)||0), 0), 0), anyHelp = groups.some(g => (g.items||[]).some(it => it.help)), n = groups.reduce((a, g) => a + (g.items||[]).filter(it => !it.done).length, 0), anyDone = groups.some(g => (g.items||[]).some(it => it.done));
+  const groups = m.groups || [], G = groups.length;
+  const rv = Number(S.state.reveal || 0), vg = Math.min(rv, G), cta = rv > G, sig = String(rv);
+  if (!force && el.dataset.sig === sig) return;
+  const prevVg = el.dataset.vg !== undefined ? Number(el.dataset.vg) : vg;
+  el.dataset.sig = sig; el.dataset.vg = vg;
+  const sumH = k => groups.slice(0, k).reduce((a, g) => a + (g.items||[]).reduce((b, it) => b + (it.done ? 0 : Number(it.h)||0), 0), 0);
+  const sumN = k => groups.slice(0, k).reduce((a, g) => a + (g.items||[]).filter(it => !it.done).length, 0);
+  const hrs = sumH(vg), n = sumN(vg), hrsFrom = sumH(Math.min(prevVg, vg)), nFrom = sumN(Math.min(prevVg, vg));
+  const anyHelp = groups.some(g => (g.items||[]).some(it => it.help)), anyDone = groups.slice(0, vg).some(g => (g.items||[]).some(it => it.done));
   const wa = m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung mithelfen, und zwar bei: ') : '';
-  el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub || '')}</div><h1 class="big">${esc(m.title)}</h1></div><div style="display:flex;gap:46px">${hrs?`<div class="tcount"><b>~${fmt(Math.round(hrs/10)*10)}</b><span>Std. pro Jahr</span><em>≈ ${fmt(Math.round(hrs/46))} Std. pro Woche · Schätzung</em></div>`:''}<div class="tcount"><b>${n}</b><span>Aufgaben</span>${anyDone?'<em>+ bereits in guten Händen</em>':''}</div></div></div>
-    <div class="tgrid">${groups.map(g => `<div class="tcol"><div class="tgname">${esc(g.name)}</div>${[...(g.items||[]).filter(it => !it.done), ...(g.items||[]).filter(it => it.done)].map((it,i) => `<div class="tile ${it.done ? 'done' : ''} ${rv >= 1 && it.help ? 'help' : ''} ${rv >= 1 && anyHelp && !it.help && !it.done ? 'dim' : ''}" style="animation-delay:${i*50}ms">${it.done?'<i class="th">in guten Händen ✓</i>':(it.h?`<i class="th">ca. ${fmt(it.h)} h</i>`:'')}${esc(it.t)}${it.note?`<small>${esc(it.note)}</small>`:''}</div>`).join('')}</div>`).join('')}</div>
-    ${rv >= 1 ? `<div class="cta">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Schon ein Thema hilft!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}`;
-  if (rv >= 1 && wa && window.QRCode) new QRCode($('#ctaqr'), {text: wa, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
+  el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub || '')}</div><h1 class="big">${esc(m.title)}</h1></div>
+    <div style="display:flex;gap:46px"><div class="tcount"><b id="cntH">${hrsFrom}</b><span>Std. pro Jahr</span><em id="cntW">≈ ${fmt(Math.round(hrs/46))} Std. pro Woche · Schätzung</em></div><div class="tcount"><b id="cntN">${nFrom}</b><span>Aufgaben</span>${anyDone?'<em>+ bereits in guten Händen</em>':''}</div></div></div>
+    <div class="tgrid">${groups.map((g, gi) => `<div class="tcol ${gi < vg ? '' : 'pending'}"><div class="tgname">${esc(g.name)}</div>${gi < vg ? [...(g.items||[]).filter(it => !it.done), ...(g.items||[]).filter(it => it.done)].map((it,i) => `<div class="tile ${gi === vg - 1 && vg > prevVg ? 'fly' : 'still'} ${it.done ? 'done' : ''} ${cta && it.help ? 'help' : ''} ${cta && anyHelp && !it.help && !it.done ? 'dim' : ''}" style="animation-delay:${i*180}ms">${it.done?'<i class="th">in guten Händen ✓</i>':(it.h?`<i class="th">ca. ${fmt(it.h)} h</i>`:'')}${esc(it.t)}${it.note?`<small>${esc(it.note)}</small>`:''}</div>`).join('') : ''}</div>`).join('')}</div>
+    ${cta ? `<div class="cta">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Schon ein Thema hilft!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}`;
+  if (cta && wa && window.QRCode) new QRCode($('#ctaqr'), {text: wa, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
+  // Zähler hochlaufen lassen
+  const items = vg > prevVg ? (groups[vg-1].items||[]).length : 0, dur = Math.max(900, items * 180 + 400), t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 2);
+    const h = $('#cntH'), c = $('#cntN'); if (!h) return;
+    h.textContent = k >= 1 && vg === G ? '~' + fmt(Math.round(hrs / 10) * 10) : fmt(Math.round(hrsFrom + (hrs - hrsFrom) * e)); c.textContent = Math.round(nFrom + (n - nFrom) * e);
+    if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 /* --- Siegerehrung --- */
 function ceremonyRanks(m){
@@ -689,7 +707,7 @@ async function playerRender(changed){
     top = `<div class="watch">🕯️</div><p style="text-align:center">${esc(m.title)}</p>`;
   } else if (m && m.type === 'tasks'){
     const wa = m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung mithelfen, und zwar bei: ') : '';
-    top = `<div class="watch">🙋</div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) >= 1 && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich helfe mit – WhatsApp an Fabian</a></div>` : ''}`;
+    top = `<div class="watch">🙋</div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) > (m.groups||[]).length && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich helfe mit – WhatsApp an Fabian</a></div>` : ''}`;
   } else if (m && m.type === 'ceremony'){
     top = `<div class="watch">🏆</div><p style="text-align:center">${esc(m.title || 'Siegerehrung')} – schaut auf die Leinwand!</p>`;
   } else if (m && m.type === 'wheel'){
@@ -717,7 +735,7 @@ async function sendAnswer(m, qi, a){
 const H = { pin: localStorage.getItem(LS('pin')), tab:'live', draft:null, edit:null, dirty:false };
 async function hostSet(state, program){
   const j = await api('/api/host', {e:EVENT, pin:H.pin, state, program});
-  S.rev = -1; await pollState(()=>{}); return j;
+  S.rev = -1; await pollState(() => { if (window._onState) window._onState(); }); return j;
 }
 function hostGo(d, toIdx){
   const P = prog(); const i = P.modules.findIndex(m => m.id === S.state.moduleId);
@@ -727,6 +745,26 @@ function hostGo(d, toIdx){
   const m = P.modules[ni]; if (!m) return;
   const st = {...S.state, moduleId:m.id, q:0, phase:'intro', openedAt:null, wheel:null, reveal:0};
   return hostSet(st).then(rerender);
+}
+function hostBack(){
+  const m = curModule(), st = S.state;
+  if (!m) return;
+  const rv = Number(st.reveal || 0);
+  if ((m.type === 'tasks' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
+  if (QTYPES.includes(m.type)){
+    const qi = Number(st.q || 0), ph = st.phase || 'intro';
+    if (ph !== 'intro') return hostSet({...st, phase:'intro', openedAt:null}).then(rerender);
+    if (qi > 0) return hostSet({...st, q: qi - 1, phase:'intro', openedAt:null}).then(rerender);
+  }
+  return hostGo(-1);
+}
+let keyBusy = false;
+function hostKeys(e){
+  if (!H.pin || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  const fwd = ['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key), back = ['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key);
+  if (!fwd && !back) return;
+  e.preventDefault(); if (keyBusy || e.repeat) return; keyBusy = true;
+  Promise.resolve(fwd ? hostAdvance() : hostBack()).catch(err => toast(err.message)).finally(() => setTimeout(() => keyBusy = false, 250));
 }
 function hostAdvance(){
   const m = curModule(), st = S.state;
@@ -742,7 +780,7 @@ function hostAdvance(){
     return hostGo(1);
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
-  if (m.type === 'tasks' && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: 1}).then(rerender);
+  if (m.type === 'tasks' && Number(st.reveal || 0) <= (m.groups||[]).length) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'ceremony' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   return hostGo(1);
 }
@@ -782,6 +820,7 @@ function hostInit(){
   $('#logout').onclick = e => { e.preventDefault(); localStorage.removeItem(LS('pin')); H.pin=null; hostInit(); };
   app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { if (H.tab==='edit' && H.dirty && !confirm('Ungespeicherte Änderungen verwerfen?')) return; if (b.dataset.t==='edit'){ H.draft=null; H.dirty=false; H.edit=null; } H.tab = b.dataset.t; rerender(); });
   rerender = hostRender;
+  if (!window._hk){ window._hk = 1; document.addEventListener('keydown', e => { if (H.tab === 'live') hostKeys(e); }); }
   const loop = () => pollState(() => { if (!(H.tab==='edit')) hostRender(); }); loop(); setInterval(loop, 1500);
   const bl = () => pollBoard(() => { if (H.tab !== 'edit') hostRender(); }); bl(); setInterval(bl, 2500);
 }
@@ -800,7 +839,7 @@ function nextLabel(m, st){
     if (ph==='intro') return '▶ Abstimmung starten'; if (ph==='open') return '⏹ Abstimmung stoppen'; if (ph==='closed') return '✅ Auflösen';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : '▶ Nächstes Modul'; }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return '🎡 Glücksrad drehen';
-  if (m.type === 'tasks' && Number(st.reveal || 0) < 1) return '🙋 Mithilfe-Aufruf zeigen';
+  if (m.type === 'tasks'){ const rv = Number(st.reveal || 0), G = (m.groups||[]).length; if (rv < G) return '▶ Bereich: ' + (m.groups[rv].name || (rv+1)); if (rv === G) return '🙋 Mithilfe-Aufruf zeigen'; }
   if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['🥉 Platz 3 zeigen','🥈 Platz 2 zeigen','🥇 Platz 1 zeigen'][rv]; }
   return '▶ Nächstes Modul';
 }
