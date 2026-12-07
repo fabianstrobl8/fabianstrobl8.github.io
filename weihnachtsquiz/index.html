@@ -172,6 +172,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 @keyframes flyin{from{opacity:0;transform:translateY(40px) scale(.9)}}
 .tcol.pending .tgname{opacity:.35}
 #taskbody{justify-content:flex-start;padding-top:20px}
+#datebody{justify-content:flex-start;padding-top:80px}
 .tile.done{background:transparent;border:2px dashed rgba(255,255,255,.28);color:#d9d6d0}
 .tile.done .th{color:var(--grn)}
 .tile.done small{color:#9a978f}
@@ -208,6 +209,19 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .pkband{margin:12px -22px 0;background:var(--red);color:#fff;text-align:center;font-family:"Barlow Condensed";font-weight:800;font-size:20px;white-space:nowrap;text-transform:uppercase;letter-spacing:.08em;padding:8px}
 .pkband.ok{background:var(--grn);color:#062}
 .pkband.grey{background:#45454d;color:#ddd;font-size:19px;white-space:normal}
+.tl{position:relative;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:26px;margin-top:70px}
+.tlline{position:absolute;left:0;right:0;top:15px;height:4px;background:linear-gradient(90deg,var(--red),var(--gold))}
+.tli{min-width:0;position:relative;padding-top:52px;animation:flyin .9s cubic-bezier(.2,.8,.3,1.1) both}
+.tli.still{animation:none}
+.tli.ghost{animation:none;opacity:.35}
+.tli.ghost .tldot{background:transparent;box-shadow:0 0 0 4px rgba(255,255,255,.4)}
+.tldot{position:absolute;top:2px;left:0;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px var(--red)}
+.tli.gold .tldot{background:var(--gold);box-shadow:0 0 0 6px var(--gold),0 0 30px var(--gold)}
+.tlm{font-family:"Barlow Condensed";font-weight:800;font-size:30px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold)}
+.tld{font-size:24px;color:#e8e4dc;margin-top:4px}
+.tlt{font-family:"Barlow Condensed";font-weight:800;font-size:40px;line-height:1.02;text-transform:uppercase;margin-top:14px;overflow-wrap:anywhere;hyphens:auto}
+.tli.gold .tlt{color:var(--gold)}
+.tln{font-size:21px;color:var(--mut);margin-top:10px;line-height:1.3}
 .podium3{display:flex;justify-content:center;align-items:flex-end;gap:28px;margin-top:30px;flex:1}
 .pcol{width:420px;display:flex;flex-direction:column;align-items:center}
 .pwho{text-align:center;opacity:0;transform:translateY(30px) scale(.9);transition:all .7s cubic-bezier(.2,.8,.3,1.2);min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:16px}
@@ -296,7 +310,7 @@ const LS = k => 'fcuq_' + EVENT + '_' + k;
 const TYPES = {
   title:{n:'Titel / Text', i:'🎄'}, join:{n:'Anmeldung (QR-Code)', i:'📱'}, team:{n:'Mannschaft', i:'⚽'},
   quiz:{n:'Quizrunde', i:'❓'}, whois:{n:'Wer ist das?', i:'🕵️'}, estimate:{n:'Schätzfragen', i:'🔢'},
-  standings:{n:'Zwischenstand', i:'📊'}, ceremony:{n:'Siegerehrung (3–2–1)', i:'🏆'}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:'🧩'}, packs:{n:'Pakete zum Mitnehmen', i:'📦'}, wheel:{n:'Glücksrad-Finale', i:'🎡'}
+  standings:{n:'Zwischenstand', i:'📊'}, ceremony:{n:'Siegerehrung (3–2–1)', i:'🏆'}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:'🧩'}, packs:{n:'Pakete zum Mitnehmen', i:'📦'}, dates:{n:'Terminankündigung', i:'📅'}, wheel:{n:'Glücksrad-Finale', i:'🎡'}
 };
 const QTYPES = ['quiz','whois','estimate'];
 const LET = ['A','B','C','D'];
@@ -471,6 +485,8 @@ function beamerRender(){
     h = head(m.title) + `<div class="bbody">${renderQuestion(m)}</div>`;
   } else if (m.type === 'standings'){
     h = head(m.title) + `<div class="bbody" id="standbody"></div>`;
+  } else if (m.type === 'dates'){
+    h = head('Save the date') + `<div class="bbody" id="datebody"></div>`;
   } else if (m.type === 'packs'){
     h = head('Mithelfen') + `<div class="bbody" id="packbody"></div>`;
   } else if (m.type === 'tasks'){
@@ -550,6 +566,7 @@ function beamerLive(force){
   if (m.type === 'ceremony') renderCeremony(m, force);
   if (m.type === 'tasks') renderTasks(m, force);
   if (m.type === 'packs') renderPacks(m, force);
+  if (m.type === 'dates') renderDates(m);
   if (m.type === 'wheel') renderWheel(m, false);
 }
 function estimateView(q, ans){
@@ -610,6 +627,16 @@ function renderTasks(m, force){
     };
     requestAnimationFrame(run);
   }
+}
+/* --- Termine --- */
+function renderDates(m){
+  const el = $('#datebody'); if (!el) return;
+  const it = m.items || [], rv = Math.min(Number(S.state.reveal || 0), it.length), sig = String(rv);
+  const prev = (B.dateRv && B.dateRv.id === m.id) ? B.dateRv.rv : rv;
+  if (B.dateRv && B.dateRv.id === m.id && B.dateRv.rv === rv && el.dataset.sig === sig) return;
+  B.dateRv = {id:m.id, rv}; el.dataset.sig = sig;
+  el.innerHTML = `<div class="kicker">${esc(m.sub||'')}</div><h1 class="big">${esc(m.title)}</h1>
+    <div class="tl" style="--n:${Math.max(1,it.length)}"><div class="tlline"></div>${it.map((x,i)=> i < rv ? `<div class="tli ${x.hl?'gold':''} ${i === rv-1 && rv > prev ? '' : 'still'}"><div class="tldot"></div><div class="tlm">${esc(x.month||'')}</div><div class="tld">${esc(x.when||'')}</div><div class="tlt">${esc(x.what||'')}</div>${x.note?`<div class="tln">${esc(x.note)}</div>`:''}${x.extra?`<div class="pill" style="margin-top:14px;font-size:19px;padding:6px 14px">${esc(x.extra)}</div>`:''}</div>` : `<div class="tli ghost"><div class="tldot"></div></div>`).join('')}</div>`;
 }
 /* --- Pakete --- */
 const FLIP_MS = 1100;
@@ -822,7 +849,7 @@ function hostBack(){
   const m = curModule(), st = S.state;
   if (!m) return;
   const rv = Number(st.reveal || 0);
-  if ((m.type === 'tasks' || m.type === 'packs' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
+  if ((m.type === 'tasks' || m.type === 'packs' || m.type === 'dates' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
   if (QTYPES.includes(m.type)){
     const qi = Number(st.q || 0), ph = st.phase || 'intro';
     if (ph !== 'intro') return hostSet({...st, phase:'intro', openedAt:null}).then(rerender);
@@ -852,6 +879,7 @@ function hostAdvance(){
     return hostGo(1);
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
+  if (m.type === 'dates' && Number(st.reveal || 0) < (m.items||[]).length) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'packs' && Number(st.reveal || 0) < 2) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'tasks' && Number(st.reveal || 0) < 2) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'ceremony' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
@@ -916,6 +944,7 @@ function nextLabel(m, st){
     if (ph==='intro') return '▶ Abstimmung starten'; if (ph==='open') return '⏹ Abstimmung stoppen'; if (ph==='closed') return '✅ Auflösen';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return '🎡 Glücksrad drehen';
+  if (m.type === 'dates'){ const rv = Number(st.reveal || 0), it = m.items || []; if (rv < it.length) return '▶ Termin: ' + (it[rv].what || it[rv].month || rv + 1); }
   if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete öffnen'; if (rv === 1) return '🙋 Aufruf zeigen'; }
   if (m.type === 'tasks'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Aufgaben einfliegen lassen'; if (rv === 1) return '⏩ Alle Aufgaben sofort zeigen'; }
   if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['🥉 Platz 3 zeigen','🥈 Platz 2 zeigen','🥇 Platz 1 zeigen'][rv]; }
@@ -931,6 +960,8 @@ function hostLive(){
     live = `<div class="mut" style="margin-top:10px">${esc(q?.text||'')}</div>${m.type!=='estimate'&&q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Richtig: <b style="color:var(--grn)">${LET[q.correct]} · ${esc(q.options[q.correct])}</b></div>`:(q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Lösung: <b style="color:var(--grn)">${fmt(q.answer)} ${esc(q.unit||'')}</b></div>`:'')}
       <div class="stat"><span><b>${ans}</b> / ${pls} Antworten</span>${st.phase==='open'?`<span>⏱ <b id="hleft">–</b> s</span>`:''}${st.phase==='closed'?`<span style="color:var(--gold);font-weight:600">⏹ Abfrage gestoppt</span>`:''}</div>`;
   }
+  if (m && m.type === 'dates'){ const rv = Number(st.reveal||0);
+    live = `<div class="stat" style="flex-direction:column;gap:4px">${(m.items||[]).map((x,i)=>`<span>${i < rv ? '✅' : '⬜'} ${esc(x.month||'')} – ${esc(x.what||'')}</span>`).join('')}</div>`; }
   if (m && m.type === 'packs'){ const rv = Number(st.reveal||0);
     live = `<div class="stat" style="flex-direction:column;gap:4px"><span>${rv >= 1 ? '✅' : '⬜'} ${(m.packs||[]).length} Pakete geöffnet</span><span>${rv >= 2 ? '✅' : '⬜'} Aufruf</span></div>`; }
   if (m && m.type === 'tasks'){ const rv = Number(st.reveal||0), G = (m.groups||[]).length;
@@ -1041,6 +1072,7 @@ function newModule(t){
   if (t==='whois') return {id, type:t, title:'Wer ist das?', questions:[{image:'', text:'Wer ist das?', options:['','','',''], correct:0, limit:10}]};
   if (t==='estimate') return {id, type:t, title:'Schätzfrage', questions:[{text:'', answer:0, unit:'', limit:10}]};
   if (t==='standings') return {id, type:t, title:'Zwischenstand', teams:true};
+  if (t==='dates') return {id, type:t, title:'Termine 2027', sub:'Save the date', items:[{month:'', when:'', what:'', note:''}]};
   if (t==='packs') return {id, type:t, title:'Pakete zum Mitnehmen', sub:'Jugendleitung 2027', packs:[{icon:'📦', name:'Neues Paket', items:[], h:10, owner:''}], keep:{icon:'🔒', name:'Bleibt bei mir', items:[], h:0}, cta:'Such dir dein Paket aus!', cta2:'', phone:''};
   if (t==='tasks') return {id, type:t, title:'Wer packt mit an?', sub:'Jugendleitung 2027', groups:[{name:'Bereich 1', items:[]}], cta:'Schon ein Thema hilft!', cta2:'', phone:''};
   if (t==='ceremony') return {id, type:t, title:'Siegerehrung', mode:'families'};
@@ -1061,6 +1093,11 @@ function editModule(m){
       <label class="lbl">Fotos (bis zu 4)</label><div id="ph"></div>`;
   if (QTYPES.includes(m.type)) f = inp('title','Titel',m.title) + `<div id="qs"></div><button class="btn" id="addq" style="margin-top:12px;width:100%">＋ Frage hinzufügen</button>`;
   if (m.type==='standings') f = inp('title','Titel',m.title) + `<label class="lbl"><input type="checkbox" data-c="teams" ${m.teams?'checked':''} style="width:auto;margin-right:8px">Mannschafts-Wertung anzeigen</label>`;
+  if (m.type==='dates') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (gold)',m.sub) +
+     (m.items||[]).map((x,xi)=>`<div class="qed"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">Termin ${xi+1}</b><button class="ibtn del" data-dx="${xi}">✕</button></div>
+       <div class="row2"><div><label class="lbl">Monat</label><input data-df="${xi}:month" value="${esc(x.month||'')}"></div><div><label class="lbl">Datum</label><input data-df="${xi}:when" value="${esc(x.when||'')}"></div></div>
+       <label class="lbl">Was</label><input data-df="${xi}:what" value="${esc(x.what||'')}"><label class="lbl">Zusatz</label><input data-df="${xi}:note" value="${esc(x.note||'')}"><label class="lbl">Roter Hinweis (optional)</label><input data-df="${xi}:extra" value="${esc(x.extra||'')}">
+       <label class="lbl"><input type="checkbox" data-dh="${xi}" ${x.hl?'checked':''} style="width:auto;margin-right:8px">Hervorheben (gold)</label></div>`).join('') + `<button class="btn" id="addd" style="margin-top:12px;width:100%">＋ Termin hinzufügen</button>`;
   if (m.type==='packs') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (gold)',m.sub) + inp('cta','Aufruf (2. Klick)',m.cta) + inp('cta2','Zweite Zeile des Aufrufs',m.cta2) + inp('phone','Handynummer für WhatsApp-QR (optional)',m.phone) +
      (m.packs||[]).map((p,pi)=>`<div class="qed"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">Paket ${pi+1}</b><button class="ibtn del" data-px="${pi}">✕</button></div>
        <div class="row2"><div style="flex:0 0 70px"><label class="lbl">Symbol</label><input data-pf="${pi}:icon" value="${esc(p.icon||'')}"></div><div><label class="lbl">Name</label><input data-pf="${pi}:name" value="${esc(p.name)}"></div></div>
@@ -1078,6 +1115,10 @@ function editModule(m){
   const mark = () => { H.dirty = true; };
   $('#hbody').querySelectorAll('[data-k]').forEach(x => x.oninput = () => { m[x.dataset.k] = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-l]').forEach(x => x.oninput = () => { m[x.dataset.l] = x.value.split('\n').map(s=>s.trim()).filter(Boolean); mark(); });
+  $('#hbody').querySelectorAll('[data-df]').forEach(x => x.oninput = () => { const [xi, k] = x.dataset.df.split(':'); m.items[+xi][k] = x.value; mark(); });
+  $('#hbody').querySelectorAll('[data-dh]').forEach(x => x.onchange = () => { m.items[+x.dataset.dh].hl = x.checked; mark(); });
+  $('#hbody').querySelectorAll('[data-dx]').forEach(b => b.onclick = () => { if (!confirm('Termin löschen?')) return; m.items.splice(+b.dataset.dx, 1); mark(); editModule(m); });
+  if ($('#addd')) $('#addd').onclick = () => { m.items.push({month:'', when:'', what:'', note:''}); mark(); editModule(m); };
   $('#hbody').querySelectorAll('[data-pf]').forEach(x => x.oninput = () => { const [pi, k] = x.dataset.pf.split(':'); m.packs[+pi][k] = k === 'h' ? Number(x.value) || 0 : x.value; mark(); });
   $('#hbody').querySelectorAll('[data-pl]').forEach(x => x.oninput = () => { m.packs[+x.dataset.pl].items = x.value.split('\n').map(l => l.trim()).filter(Boolean); mark(); });
   $('#hbody').querySelectorAll('[data-kf]').forEach(x => x.oninput = () => { m.keep = m.keep || {icon:'🔒', items:[]}; m.keep[x.dataset.kf] = x.dataset.kf === 'h' ? Number(x.value) || 0 : x.value; mark(); });
