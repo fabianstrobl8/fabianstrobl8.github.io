@@ -157,6 +157,19 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 @keyframes flick{0%,100%{transform:translateX(-50%) scale(1) rotate(-1deg)}50%{transform:translateX(-50%) scale(1.05,.95) rotate(1.5deg)}}
 .memo h1{font-size:85.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 .memo .sub{color:#bdb8ae;max-width:1344px}
+.taskhead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.tcount{text-align:right}.tcount b{display:block;font-family:"Barlow Condensed";font-weight:800;font-size:110px;line-height:.9;color:var(--gold)}.tcount span{font-size:24px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:start}
+.tgname{font-family:"Barlow Condensed";font-weight:800;font-size:30px;text-transform:uppercase;letter-spacing:.06em;color:#fff;border-bottom:4px solid var(--red);padding-bottom:6px;margin-bottom:10px}
+.tile{background:var(--ink3);border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:21px;line-height:1.2;animation:pop .4s both;transition:all .6s}
+.tile small{display:block;font-size:16px;color:var(--mut);margin-top:2px}
+.tile.dim{opacity:.35}
+.tile.help{background:var(--red);color:#fff;box-shadow:0 0 0 3px #fff3,0 8px 30px rgba(200,16,46,.55);transform:scale(1.03)}
+.tile.help small{color:#ffd9de}
+.cta{position:absolute;left:calc(25% + 6px);width:calc(50% - 16px);bottom:-8px;display:flex;align-items:center;gap:22px;background:#fff;color:#111;border-radius:18px;padding:16px 26px 16px 16px;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:pop .6s both}
+.cta b{display:block;font-family:"Barlow Condensed";font-weight:800;font-size:44px;line-height:1;text-transform:uppercase;color:var(--red)}
+.cta span{display:block;font-size:24px;margin-top:6px}
+.ctaqr{width:150px;height:150px}.ctaqr img,.ctaqr canvas{width:100%!important;height:100%!important}
 .podium3{display:flex;justify-content:center;align-items:flex-end;gap:28px;margin-top:30px;flex:1}
 .pcol{width:420px;display:flex;flex-direction:column;align-items:center}
 .pwho{text-align:center;opacity:0;transform:translateY(30px) scale(.9);transition:all .7s cubic-bezier(.2,.8,.3,1.2);min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:16px}
@@ -245,7 +258,7 @@ const LS = k => 'fcuq_' + EVENT + '_' + k;
 const TYPES = {
   title:{n:'Titel / Text', i:'🎄'}, join:{n:'Anmeldung (QR-Code)', i:'📱'}, team:{n:'Mannschaft', i:'⚽'},
   quiz:{n:'Quizrunde', i:'❓'}, whois:{n:'Wer ist das?', i:'🕵️'}, estimate:{n:'Schätzfragen', i:'🔢'},
-  standings:{n:'Zwischenstand', i:'📊'}, ceremony:{n:'Siegerehrung (3–2–1)', i:'🏆'}, wheel:{n:'Glücksrad-Finale', i:'🎡'}
+  standings:{n:'Zwischenstand', i:'📊'}, ceremony:{n:'Siegerehrung (3–2–1)', i:'🏆'}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:'🧩'}, wheel:{n:'Glücksrad-Finale', i:'🎡'}
 };
 const QTYPES = ['quiz','whois','estimate'];
 const LET = ['A','B','C','D'];
@@ -421,6 +434,8 @@ function beamerRender(){
     h = head(m.title) + `<div class="bbody">${renderQuestion(m)}</div>`;
   } else if (m.type === 'standings'){
     h = head(m.title) + `<div class="bbody" id="standbody"></div>`;
+  } else if (m.type === 'tasks'){
+    h = head('Mithelfen') + `<div class="bbody" id="taskbody"></div>`;
   } else if (m.type === 'ceremony'){
     h = head(m.mode === 'teams' ? 'Beste Mannschaft' : 'Siegerehrung') + `<div class="bbody" id="cerbody"></div>`;
   } else if (m.type === 'wheel'){
@@ -494,6 +509,7 @@ function beamerLive(force){
   }
   if (m.type === 'standings') renderStandings(m);
   if (m.type === 'ceremony') renderCeremony(m, force);
+  if (m.type === 'tasks') renderTasks(m, force);
   if (m.type === 'wheel') renderWheel(m, false);
 }
 function estimateView(q, ans){
@@ -514,6 +530,18 @@ function renderStandings(m){
   const max = Math.max(1, ...ts.map(t=>t.avg));
   el.innerHTML = `<div class="stand" style="${m.teams?'':'grid-template-columns:1fr'}"><div><div class="kicker">Top 10 Familien · Tore</div><div class="rows">${top.length?top.map((p,i)=>`<div class="row" style="animation-delay:${i*60}ms"><span class="rk">${p.rank}</span><span>${esc(p.name)}<small>${esc(p.team)}</small></span><span class="gl">${fmt(p.goals)}</span></div>`).join(''):'<div class="sub">Noch keine Tore gefallen.</div>'}</div></div>
     ${m.teams?`<div><div class="kicker">Beste Mannschaft · Ø Tore pro Familie</div><div class="tbars">${ts.map((t,i)=>`<div class="tbar ${i===0&&t.n?'win':''}">${esc(t.name)} <span class="mut" style="font-size:19px">(${t.n} ${t.n===1?'Familie':'Familien'})</span><div class="tr"><i style="width:${Math.max(8,t.avg/max*100)}%">${fmt(Math.round(t.avg))}</i></div></div>`).join('')}</div></div>`:''}</div>`;
+}
+/* --- Aufgaben-Wand --- */
+function renderTasks(m, force){
+  const el = $('#taskbody'); if (!el) return;
+  const rv = Number(S.state.reveal || 0), sig = String(rv);
+  if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
+  const groups = m.groups || [], anyHelp = groups.some(g => (g.items||[]).some(it => it.help)), n = groups.reduce((a, g) => a + (g.items||[]).length, 0);
+  const wa = m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung mithelfen, und zwar bei: ') : '';
+  el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub || '')}</div><h1 class="big">${esc(m.title)}</h1></div><div class="tcount"><b>${n}</b><span>Aufgaben</span></div></div>
+    <div class="tgrid">${groups.map(g => `<div class="tcol"><div class="tgname">${esc(g.name)}</div>${(g.items||[]).map((it,i) => `<div class="tile ${rv >= 1 && it.help ? 'help' : ''} ${rv >= 1 && anyHelp && !it.help ? 'dim' : ''}" style="animation-delay:${i*50}ms">${esc(it.t)}${it.note?`<small>${esc(it.note)}</small>`:''}</div>`).join('')}</div>`).join('')}</div>
+    ${rv >= 1 ? `<div class="cta">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Schon ein Thema hilft!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}`;
+  if (rv >= 1 && wa && window.QRCode) new QRCode($('#ctaqr'), {text: wa, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
 }
 /* --- Siegerehrung --- */
 function ceremonyRanks(m){
@@ -653,6 +681,9 @@ async function playerRender(changed){
     } else top = `<div class="watch">👀</div><p style="text-align:center">Schaut auf die Leinwand – gleich kommt die Frage!</p>`;
   } else if (m && m.type === 'title' && m.quiet){
     top = `<div class="watch">🕯️</div><p style="text-align:center">${esc(m.title)}</p>`;
+  } else if (m && m.type === 'tasks'){
+    const wa = m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung mithelfen, und zwar bei: ') : '';
+    top = `<div class="watch">🙋</div><p style="text-align:center">${esc(m.title)}</p>${Number(st.reveal||0) >= 1 && wa ? `<div style="margin-top:14px"><a class="btn pri big" href="${esc(wa)}" target="_blank">Ich helfe mit – WhatsApp an Fabian</a></div>` : ''}`;
   } else if (m && m.type === 'ceremony'){
     top = `<div class="watch">🏆</div><p style="text-align:center">${esc(m.title || 'Siegerehrung')} – schaut auf die Leinwand!</p>`;
   } else if (m && m.type === 'wheel'){
@@ -705,6 +736,7 @@ function hostAdvance(){
     return hostGo(1);
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
+  if (m.type === 'tasks' && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: 1}).then(rerender);
   if (m.type === 'ceremony' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   return hostGo(1);
 }
@@ -762,6 +794,7 @@ function nextLabel(m, st){
     if (ph==='intro') return '▶ Abstimmung starten'; if (ph==='open') return '⏹ Abstimmung stoppen'; if (ph==='closed') return '✅ Auflösen';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : '▶ Nächstes Modul'; }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return '🎡 Glücksrad drehen';
+  if (m.type === 'tasks' && Number(st.reveal || 0) < 1) return '🙋 Mithilfe-Aufruf zeigen';
   if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['🥉 Platz 3 zeigen','🥈 Platz 2 zeigen','🥇 Platz 1 zeigen'][rv]; }
   return '▶ Nächstes Modul';
 }
@@ -881,6 +914,7 @@ function newModule(t){
   if (t==='whois') return {id, type:t, title:'Wer ist das?', questions:[{image:'', text:'Wer ist das?', options:['','','',''], correct:0, limit:10}]};
   if (t==='estimate') return {id, type:t, title:'Schätzfrage', questions:[{text:'', answer:0, unit:'', limit:10}]};
   if (t==='standings') return {id, type:t, title:'Zwischenstand', teams:true};
+  if (t==='tasks') return {id, type:t, title:'Wer packt mit an?', sub:'Jugendleitung 2027', groups:[{name:'Bereich 1', items:[]}], cta:'Schon ein Thema hilft!', cta2:'', phone:''};
   if (t==='ceremony') return {id, type:t, title:'Siegerehrung', mode:'families'};
   if (t==='wheel') return {id, type:t, title:'Glücksrad-Finale', top:5};
 }
@@ -899,6 +933,9 @@ function editModule(m){
       <label class="lbl">Fotos (bis zu 4)</label><div id="ph"></div>`;
   if (QTYPES.includes(m.type)) f = inp('title','Titel',m.title) + `<div id="qs"></div><button class="btn" id="addq" style="margin-top:12px;width:100%">＋ Frage hinzufügen</button>`;
   if (m.type==='standings') f = inp('title','Titel',m.title) + `<label class="lbl"><input type="checkbox" data-c="teams" ${m.teams?'checked':''} style="width:auto;margin-right:8px">Mannschafts-Wertung anzeigen</label>`;
+  if (m.type==='tasks') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (gold)',m.sub) + inp('cta','Aufruf (nach Klick)',m.cta) + inp('cta2','Zweite Zeile des Aufrufs',m.cta2) + inp('phone','Handynummer für WhatsApp-QR (optional)',m.phone) +
+     `<p class="mut" style="margin-top:12px;font-size:.9rem">Eine Aufgabe pro Zeile. Ein <b>!</b> am Anfang markiert „Hilfe gesucht“ (leuchtet nach dem Klick rot). Zusatz in Klammern am Ende wird klein darunter angezeigt.</p>` +
+     (m.groups||[]).map((g,gi)=>`<label class="lbl">Bereich ${gi+1}</label><input data-gn="${gi}" value="${esc(g.name)}"><textarea data-gi="${gi}" rows="7" style="margin-top:6px">${esc((g.items||[]).map(it=>(it.help?'!':'')+it.t+(it.note?' ('+it.note+')':'')).join('\n'))}</textarea>`).join('');
   if (m.type==='ceremony') f = inp('title','Titel',m.title) + `<label class="lbl">Wer wird geehrt?</label><select data-s="mode"><option value="families" ${m.mode!=='teams'?'selected':''}>Die 3 besten Familien</option><option value="teams" ${m.mode==='teams'?'selected':''}>Die 3 besten Mannschaften (Ø Tore pro Familie)</option></select><p class="mut" style="margin-top:8px;font-size:.9rem">Auf der Leinwand erscheinen auf Klick Platz 3, dann 2, dann 1.</p>`;
   if (m.type==='wheel') f = inp('title','Titel',m.title) + `<label class="lbl">Wie viele der Besten kommen ins Rad?</label><input type="number" data-n="top" min="2" max="8" value="${m.top||5}">`;
   $('#hbody').innerHTML = back + `<div class="card"><span class="badge">${TYPES[m.type].i} ${TYPES[m.type].n}</span>${f}</div>
@@ -906,6 +943,8 @@ function editModule(m){
   const mark = () => { H.dirty = true; };
   $('#hbody').querySelectorAll('[data-k]').forEach(x => x.oninput = () => { m[x.dataset.k] = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-l]').forEach(x => x.oninput = () => { m[x.dataset.l] = x.value.split('\n').map(s=>s.trim()).filter(Boolean); mark(); });
+  $('#hbody').querySelectorAll('[data-gn]').forEach(x => x.oninput = () => { m.groups[+x.dataset.gn].name = x.value; mark(); });
+  $('#hbody').querySelectorAll('[data-gi]').forEach(x => x.oninput = () => { m.groups[+x.dataset.gi].items = x.value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const help = l.startsWith('!'); l = l.replace(/^!\s*/, ''); const mm = l.match(/^(.*?)\s*\(([^()]*)\)$/); return mm ? {t:mm[1], note:mm[2], help} : {t:l, help}; }); mark(); });
   $('#hbody').querySelectorAll('[data-s]').forEach(x => x.onchange = () => { m[x.dataset.s] = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-c]').forEach(x => x.onchange = () => { m[x.dataset.c] = x.checked; mark(); });
   $('#hbody').querySelectorAll('[data-n]').forEach(x => x.oninput = () => { m[x.dataset.n] = Number(x.value)||5; mark(); });
