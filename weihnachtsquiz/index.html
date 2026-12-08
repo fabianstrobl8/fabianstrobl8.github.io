@@ -249,6 +249,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .phw{font-size:22px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em}
 .phl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .phl span{background:var(--ink3);border-radius:99px;padding:6px 18px;font-size:26px}
+.stm.none{display:none}
+.stcmp{display:flex;align-items:center;gap:30px;margin-top:34px}
+.stcmp.hid{visibility:hidden}
+.stcmp.in .cmpbox:first-child{animation:flyin .7s both}.stcmp.in .cmparrow{animation:pop .5s .5s both}.stcmp.in .cmpbox.up{animation:pop .8s cubic-bezier(.2,1.6,.4,1) .9s both}.stcmp.in .stnote{animation:flyin .7s 1.4s both}
+.cmpbox{display:flex;align-items:baseline;gap:16px;background:var(--ink3);border-radius:16px;padding:14px 26px}
+.cmpbox span{font-size:26px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.cmpbox b{font-family:"Barlow Condensed";font-weight:800;font-size:76px;line-height:1}
+.cmpbox i{font-style:normal;font-size:26px;color:var(--mut)}
+.cmpbox.up{background:linear-gradient(90deg,#1d5c36,#2fbf71)}.cmpbox.up span,.cmpbox.up i{color:#d9ffe7}
+.cmparrow{width:0;height:0;border-top:26px solid transparent;border-bottom:26px solid transparent;border-left:36px solid var(--grn)}
 .stwel{margin-top:34px;font-family:"Barlow Condensed";font-weight:800;font-size:44px;text-transform:uppercase;letter-spacing:.03em;color:var(--gold)}
 .stwel.hid{visibility:hidden}
 .stwel.in{animation:flyin .8s cubic-bezier(.2,.8,.3,1.1) .9s both}
@@ -718,11 +728,12 @@ function renderStats(m){
   const prev = (B.statRv && B.statRv.id === m.id) ? B.statRv.rv : rv;
   if (B.statRv && B.statRv.id === m.id && B.statRv.rv === rv && el.dataset.sig === sig) return;
   B.statRv = {id:m.id, rv}; el.dataset.sig = sig;
-  const cs = m.counters || [], md = m.medals || [], ph = m.phases || [];
+  const cs = m.counters || [], md = (m.cmp && m.cmp.a) ? [] : (m.medals || []), ph = m.phases || [];
   const MC = {1:['#f2c14e','#8a6a12'], 2:['#d9dde3','#7d838c'], 3:['#d9895b','#7a4422']};
   el.innerHTML = `<div class="kicker">${esc(m.sub||'')}</div><h1 class="big">${esc(m.title)}</h1>
     <div class="stc ${rv >= 1 ? '' : 'hid'}">${cs.map((c,i)=>`<div class="stcnt ${rv === 1 && prev < 1 ? 'in' : ''}" style="animation-delay:${i*250}ms"><b data-to="${Number(c.n)||0}">${rv >= 1 && !(rv === 1 && prev < 1) ? fmt(c.n) : 0}</b><span>${esc(c.l||'')}</span></div>`).join('')}</div>
-    <div class="stm ${rv >= 2 ? '' : 'hid'}">${md.map((x,i)=>`<div class="medal ${rv === 2 && prev < 2 ? 'in' : ''}" style="animation-delay:${i*350}ms"><i style="background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),${(MC[x.place]||MC[3])[0]};box-shadow:0 0 0 5px ${(MC[x.place]||MC[3])[1]}">${x.place}.</i><b>${x.n}×</b><span>${x.place}. Platz</span></div>`).join('')}${m.medalNote?`<div class="stnote">${esc(m.medalNote)}</div>`:''}</div>
+    ${m.cmp && m.cmp.a ? `<div class="stcmp ${rv >= 2 ? (rv === 2 && prev < 2 ? 'in' : '') : 'hid'}"><div class="cmpbox"><span>${esc(m.cmp.a)}</span><b>${esc(m.cmp.av)}</b><i>${esc(m.cmp.unit||'')}</i></div><div class="cmparrow"></div><div class="cmpbox up"><span>${esc(m.cmp.b)}</span><b>${esc(m.cmp.bv)}</b><i>${esc(m.cmp.unit||'')}</i></div>${m.cmp.note?`<div class="stnote">${esc(m.cmp.note)}</div>`:''}</div>` : ''}
+    <div class="stm ${md.length ? '' : 'none'} ${rv >= 2 ? '' : 'hid'}">${md.map((x,i)=>`<div class="medal ${rv === 2 && prev < 2 ? 'in' : ''}" style="animation-delay:${i*350}ms"><i style="background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),${(MC[x.place]||MC[3])[0]};box-shadow:0 0 0 5px ${(MC[x.place]||MC[3])[1]}">${x.place}.</i><b>${x.n}×</b><span>${x.place}. Platz</span></div>`).join('')}${m.medalNote?`<div class="stnote">${esc(m.medalNote)}</div>`:''}</div>
     <div class="stp ${rv >= 3 ? '' : 'hid'}">${ph.map((p,i)=>`<div class="phase ${rv === 3 && prev < 3 ? 'in' : ''}" style="animation-delay:${i*400}ms"><div class="phn">${esc(p.name||'')}</div><div class="phw">${esc(p.when||'')}</div><div class="phl">${(p.lines||[]).map(l=>`<span>${esc(l)}</span>`).join('')}</div></div>`).join(ph.length === 2 ? '<div class="pharrow"></div>' : '')}</div>
     ${m.welcome ? `<div class="stwel ${rv >= 3 ? (rv === 3 && prev < 3 ? 'in' : '') : 'hid'}">${esc(m.welcome)}</div>` : ''}`;
   if (rv === 1 && prev < 1){
@@ -1081,7 +1092,7 @@ function nextLabel(m, st){
     if (ph==='reveal' && m.questions[qi] && m.questions[qi].spot != null && m.questions[qi].spot !== '' && !st.spotShown) return '★ ' + (m.questions[qi].options[m.questions[qi].spot] || '') + ' als ' + (m.questions[qi].spotLabel || 'Hauptsponsor') + ' hervorheben';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return ' Glücksrad drehen';
-  if (m.type === 'stats'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['▶ Zahlen zeigen','▶ Platzierungen zeigen','▶ Saisonverlauf zeigen'][rv]; }
+  if (m.type === 'stats'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['▶ Zahlen zeigen', m.cmp && m.cmp.a ? '▶ Vergleich zeigen' : '▶ Platzierungen zeigen','▶ Saisonverlauf zeigen'][rv]; }
   if (m.type === 'dates'){ const rv = Number(st.reveal || 0), it = m.items || []; if (rv < it.length) return '▶ Termin: ' + (it[rv].what || it[rv].month || rv + 1); if (rv === it.length) return '▶ Übersicht aller Termine'; }
   if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete öffnen'; }
   if (m.type === 'tasks'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Aufgaben einfliegen lassen'; if (rv === 1) return ' Alle Aufgaben sofort zeigen'; }
@@ -1237,6 +1248,7 @@ function editModule(m){
   if (m.type==='stats') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (z. B. U9)',m.sub) +
      `<label class="lbl">Zahlen (eine pro Zeile: Zahl | Text)</label><textarea data-sc="counters" rows="3">${esc((m.counters||[]).map(c=>c.n+' | '+c.l).join('\n'))}</textarea>
       <label class="lbl">Platzierungen (eine pro Zeile: Platz | Anzahl)</label><textarea data-sc="medals" rows="3">${esc((m.medals||[]).map(c=>c.place+' | '+c.n).join('\n'))}</textarea>` + inp('medalNote','Hinweis neben den Platzierungen',m.medalNote) + inp('welcome','Willkommens-Zeile (erscheint mit dem Saisonverlauf, optional)',m.welcome) +
+     `<label class="lbl">Vergleich statt Platzierungen (optional): vorher | Wert | nachher | Wert | Einheit | Hinweis</label><input data-cmp="1" value="${esc(m.cmp ? [m.cmp.a,m.cmp.av,m.cmp.b,m.cmp.bv,m.cmp.unit||'',m.cmp.note||''].join(' | ') : '')}">` +
      `<label class="lbl">Saisonverlauf (eine Phase pro Zeile: Name | Zeitraum | Punkt; Punkt; Punkt)</label><textarea data-sc="phases" rows="3">${esc((m.phases||[]).map(p=>[p.name,p.when,(p.lines||[]).join('; ')].join(' | ')).join('\n'))}</textarea>`;
   if (m.type==='dates') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (gold)',m.sub) +
      (m.items||[]).map((x,xi)=>`<div class="qed"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">Termin ${xi+1}</b><button class="ibtn del" data-dx="${xi}">✕</button></div>
@@ -1260,6 +1272,7 @@ function editModule(m){
   const mark = () => { H.dirty = true; };
   $('#hbody').querySelectorAll('[data-k]').forEach(x => x.oninput = () => { m[x.dataset.k] = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-l]').forEach(x => x.oninput = () => { m[x.dataset.l] = x.value.split('\n').map(s=>s.trim()).filter(Boolean); mark(); });
+  $('#hbody').querySelectorAll('[data-cmp]').forEach(x => x.oninput = () => { const r = x.value.split('|').map(t => t.trim()); if (!r[0]) delete m.cmp; else m.cmp = {a:r[0], av:r[1]||'', b:r[2]||'', bv:r[3]||'', unit:r[4]||'', note:r[5]||''}; mark(); });
   $('#hbody').querySelectorAll('[data-sc]').forEach(x => x.oninput = () => { const rows = x.value.split('\n').map(l => l.split('|').map(t => t.trim())).filter(r => r[0]);
     if (x.dataset.sc === 'counters') m.counters = rows.map(r => ({n:Number(r[0])||0, l:r[1]||''}));
     if (x.dataset.sc === 'medals') m.medals = rows.map(r => ({place:Number(r[0])||1, n:Number(r[1])||0}));
