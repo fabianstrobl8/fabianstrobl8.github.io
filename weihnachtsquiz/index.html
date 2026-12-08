@@ -227,6 +227,29 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .tlline{position:absolute;left:0;right:0;top:15px;height:4px;background:linear-gradient(90deg,var(--red),var(--gold))}
 .tli{min-width:0;position:relative;padding-top:52px;animation:flyin .9s cubic-bezier(.2,.8,.3,1.1) both}
 .tli.still{animation:none}
+#statbody{justify-content:flex-start;padding-top:30px}
+.stc,.stm,.stp{transition:opacity .4s}
+.stc.hid,.stm.hid,.stp.hid{visibility:hidden}
+.stc{display:flex;gap:40px;margin-top:40px}
+.stcnt{flex:1;background:linear-gradient(180deg,#25252b,#1b1b20);border-radius:20px;border-top:6px solid var(--red);padding:22px 30px;text-align:center}
+.stcnt b{display:block;font-family:"Barlow Condensed";font-weight:800;font-size:130px;line-height:1;color:#fff}
+.stcnt span{font-size:30px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em}
+.stcnt.in{animation:flyin .8s cubic-bezier(.2,.8,.3,1.1) both}
+.stm{display:flex;align-items:center;gap:56px;margin-top:40px}
+.medal{display:flex;align-items:center;gap:18px}
+.medal i{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:"Barlow Condensed";font-weight:800;font-size:34px;color:#222}
+.medal b{font-family:"Barlow Condensed";font-weight:800;font-size:70px;line-height:1}
+.medal span{font-size:24px;color:var(--mut);align-self:flex-end;margin-bottom:10px}
+.medal.in{animation:pop .7s cubic-bezier(.2,1.5,.4,1) both}
+.stnote{margin-left:auto;font-size:26px;color:var(--gold);font-family:"Barlow Condensed";font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.stp{display:flex;align-items:stretch;gap:24px;margin-top:40px}
+.phase{flex:1;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.12);border-radius:18px;padding:20px 26px}
+.phase.in{animation:flyin .8s cubic-bezier(.2,.8,.3,1.1) both}
+.phn{font-family:"Barlow Condensed";font-weight:800;font-size:40px;text-transform:uppercase;color:#fff}
+.phw{font-size:22px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em}
+.phl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.phl span{background:var(--ink3);border-radius:99px;padding:6px 18px;font-size:26px}
+.pharrow{align-self:center;width:0;height:0;border-top:22px solid transparent;border-bottom:22px solid transparent;border-left:30px solid var(--red)}
 .tli2{position:absolute;top:0;height:100%;z-index:2}
 .tli2 .tldot{position:absolute;top:30px;left:0;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px var(--red);z-index:3}
 .tli2.gold .tldot{background:var(--gold);box-shadow:0 0 0 7px var(--gold),0 0 40px var(--gold)}
@@ -361,7 +384,7 @@ const LS = k => 'fcuq_' + EVENT + '_' + k;
 const TYPES = {
   title:{n:'Titel / Text', i:''}, join:{n:'Anmeldung (QR-Code)', i:''}, team:{n:'Mannschaft', i:''},
   quiz:{n:'Quizrunde', i:''}, whois:{n:'Wer ist das?', i:''}, estimate:{n:'Schätzfragen', i:''},
-  standings:{n:'Zwischenstand', i:''}, ceremony:{n:'Siegerehrung (3–2–1)', i:''}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:''}, packs:{n:'Pakete zum Mitnehmen', i:''}, dates:{n:'Terminankündigung', i:''}, wheel:{n:'Glücksrad-Finale', i:''}
+  standings:{n:'Zwischenstand', i:''}, ceremony:{n:'Siegerehrung (3–2–1)', i:''}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:''}, packs:{n:'Pakete zum Mitnehmen', i:''}, dates:{n:'Terminankündigung', i:''}, stats:{n:'Statistik (Jahr in Zahlen)', i:''}, wheel:{n:'Glücksrad-Finale', i:''}
 };
 const QTYPES = ['quiz','whois','estimate'];
 const LET = ['A','B','C','D','E','F'];
@@ -539,6 +562,8 @@ function beamerRender(){
     h = head(m.title) + `<div class="bbody">${renderQuestion(m)}</div>`;
   } else if (m.type === 'standings'){
     h = head(m.title) + `<div class="bbody" id="standbody"></div>`;
+  } else if (m.type === 'stats'){
+    h = head(m.sub || 'Statistik') + `<div class="bbody" id="statbody"></div>`;
   } else if (m.type === 'dates'){
     h = head('Save the date') + `<div class="bbody" id="datebody"></div>`;
   } else if (m.type === 'packs'){
@@ -621,6 +646,7 @@ function beamerLive(force){
   if (m.type === 'tasks') renderTasks(m, force);
   if (m.type === 'packs') renderPacks(m, force);
   if (m.type === 'dates') renderDates(m);
+  if (m.type === 'stats') renderStats(m);
   if (m.type === 'wheel') renderWheel(m, false);
 }
 function estimateView(q, ans){
@@ -680,6 +706,27 @@ function renderTasks(m, force){
       requestAnimationFrame(run);
     };
     requestAnimationFrame(run);
+  }
+}
+/* --- Statistik --- */
+function renderStats(m){
+  const el = $('#statbody'); if (!el) return;
+  const rv = Number(S.state.reveal || 0), sig = String(rv);
+  const prev = (B.statRv && B.statRv.id === m.id) ? B.statRv.rv : rv;
+  if (B.statRv && B.statRv.id === m.id && B.statRv.rv === rv && el.dataset.sig === sig) return;
+  B.statRv = {id:m.id, rv}; el.dataset.sig = sig;
+  const cs = m.counters || [], md = m.medals || [], ph = m.phases || [];
+  const MC = {1:['#f2c14e','#8a6a12'], 2:['#d9dde3','#7d838c'], 3:['#d9895b','#7a4422']};
+  el.innerHTML = `<div class="kicker">${esc(m.sub||'')}</div><h1 class="big">${esc(m.title)}</h1>
+    <div class="stc ${rv >= 1 ? '' : 'hid'}">${cs.map((c,i)=>`<div class="stcnt ${rv === 1 && prev < 1 ? 'in' : ''}" style="animation-delay:${i*250}ms"><b data-to="${Number(c.n)||0}">${rv >= 1 && !(rv === 1 && prev < 1) ? fmt(c.n) : 0}</b><span>${esc(c.l||'')}</span></div>`).join('')}</div>
+    <div class="stm ${rv >= 2 ? '' : 'hid'}">${md.map((x,i)=>`<div class="medal ${rv === 2 && prev < 2 ? 'in' : ''}" style="animation-delay:${i*350}ms"><i style="background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),${(MC[x.place]||MC[3])[0]};box-shadow:0 0 0 5px ${(MC[x.place]||MC[3])[1]}">${x.place}.</i><b>${x.n}×</b><span>${x.place}. Platz</span></div>`).join('')}${m.medalNote?`<div class="stnote">${esc(m.medalNote)}</div>`:''}</div>
+    <div class="stp ${rv >= 3 ? '' : 'hid'}">${ph.map((p,i)=>`<div class="phase ${rv === 3 && prev < 3 ? 'in' : ''}" style="animation-delay:${i*400}ms"><div class="phn">${esc(p.name||'')}</div><div class="phw">${esc(p.when||'')}</div><div class="phl">${(p.lines||[]).map(l=>`<span>${esc(l)}</span>`).join('')}</div></div>`).join(ph.length === 2 ? '<div class="pharrow"></div>' : '')}</div>`;
+  if (rv === 1 && prev < 1){
+    const t0 = performance.now(), D = 1800;
+    const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3);
+      el.querySelectorAll('.stcnt b').forEach(b => b.textContent = fmt(Math.round(Number(b.dataset.to) * e)));
+      if (k < 1 && B.statRv.rv === 1) requestAnimationFrame(step); };
+    setTimeout(() => requestAnimationFrame(step), 300);
   }
 }
 /* --- Termine --- */
@@ -929,7 +976,7 @@ function hostBack(){
   const m = curModule(), st = S.state;
   if (!m) return;
   const rv = Number(st.reveal || 0);
-  if ((m.type === 'tasks' || m.type === 'packs' || m.type === 'dates' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
+  if ((m.type === 'tasks' || m.type === 'packs' || m.type === 'dates' || m.type === 'stats' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
   if (QTYPES.includes(m.type)){
     const qi = Number(st.q || 0), ph = st.phase || 'intro';
     if (ph === 'reveal' && st.spotShown) return hostSet({...st, spotShown:false}).then(rerender);
@@ -961,6 +1008,7 @@ function hostAdvance(){
     return hostGo(1);
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
+  if (m.type === 'stats' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'dates' && Number(st.reveal || 0) <= (m.items||[]).length) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'packs' && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'tasks' && Number(st.reveal || 0) < 2) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
@@ -1029,6 +1077,7 @@ function nextLabel(m, st){
     if (ph==='reveal' && m.questions[qi] && m.questions[qi].spot != null && m.questions[qi].spot !== '' && !st.spotShown) return '★ ' + (m.questions[qi].options[m.questions[qi].spot] || '') + ' als ' + (m.questions[qi].spotLabel || 'Hauptsponsor') + ' hervorheben';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return ' Glücksrad drehen';
+  if (m.type === 'stats'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['▶ Zahlen zeigen','▶ Platzierungen zeigen','▶ Saisonverlauf zeigen'][rv]; }
   if (m.type === 'dates'){ const rv = Number(st.reveal || 0), it = m.items || []; if (rv < it.length) return '▶ Termin: ' + (it[rv].what || it[rv].month || rv + 1); if (rv === it.length) return '▶ Übersicht aller Termine'; }
   if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete öffnen'; }
   if (m.type === 'tasks'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Aufgaben einfliegen lassen'; if (rv === 1) return ' Alle Aufgaben sofort zeigen'; }
@@ -1045,6 +1094,8 @@ function hostLive(){
     live = `<div class="mut" style="margin-top:10px">${esc(q?.text||'')}</div>${m.type!=='estimate'&&q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Richtig: <b style="color:var(--grn)">${rightIdx(q).map(i=>LET[i]).join(', ')} · ${esc(rightText(q))}</b></div>`:(q?`<div class="mut" style="font-size:.85rem;margin-top:4px">Lösung: <b style="color:var(--grn)">${fmt(q.answer)} ${esc(q.unit||'')}</b></div>`:'')}
       <div class="votes ${pls && ans >= pls ? 'all' : ''}"><b>${ans}</b> von <b>${pls}</b> Familien haben abgestimmt${pls && ans >= pls ? ' – alle!' : ''}</div><div class="stat">${st.phase==='open'?`<span>noch <b id="hleft">–</b> Sekunden</span>`:''}${st.phase==='closed'?`<span style="color:var(--gold);font-weight:600">Abfrage gestoppt</span>`:''}</div>`;
   }
+  if (m && m.type === 'stats'){ const rv = Number(st.reveal||0);
+    live = `<div class="stat" style="flex-direction:column;gap:4px">${['Zahlen','Platzierungen','Saisonverlauf'].map((x,i)=>`<span>${rv > i ? '✓' : '○'} ${x}</span>`).join('')}</div>`; }
   if (m && m.type === 'dates'){ const rv = Number(st.reveal||0);
     live = `<div class="stat" style="flex-direction:column;gap:4px">${(m.items||[]).map((x,i)=>`<span>${i < rv ? '✓' : '○'} ${esc(x.month||'')} – ${esc(x.what||'')}</span>`).join('')}<span>${rv > (m.items||[]).length ? '✓' : '○'} Übersicht</span></div>`; }
   if (m && m.type === 'packs'){ const rv = Number(st.reveal||0);
@@ -1157,6 +1208,7 @@ function newModule(t){
   if (t==='whois') return {id, type:t, title:'Wer ist das?', questions:[{image:'', text:'Wer ist das?', options:['','','',''], correct:0, limit:10}]};
   if (t==='estimate') return {id, type:t, title:'Schätzfrage', questions:[{text:'', answer:0, unit:'', limit:10}]};
   if (t==='standings') return {id, type:t, title:'Zwischenstand', teams:false, top:10, mark:0};
+  if (t==='stats') return {id, type:t, title:'Unser Jahr in Zahlen', sub:'', counters:[{n:0,l:'Turniere'},{n:0,l:'Spiele'},{n:0,l:'Tore'}], medals:[{place:1,n:0},{place:2,n:0},{place:3,n:0}], medalNote:'', phases:[]};
   if (t==='dates') return {id, type:t, title:'Termine 2027', sub:'Save the date', items:[{month:'', when:'', what:'', note:''}]};
   if (t==='packs') return {id, type:t, title:'Pakete zum Mitnehmen', sub:'Jugendleitung 2027', packs:[{icon:'', name:'Neues Paket', items:[], h:10, owner:''}], keep:{icon:'', name:'Bleibt bei mir', items:[], h:0}, cta:'Such dir dein Paket aus!', cta2:'', phone:''};
   if (t==='tasks') return {id, type:t, title:'Wer packt mit an?', sub:'Jugendleitung 2027', groups:[{name:'Bereich 1', items:[]}], cta:'Schon ein Thema hilft!', cta2:'', phone:''};
@@ -1178,6 +1230,10 @@ function editModule(m){
       <label class="lbl">Fotos (bis zu 4)</label><div id="ph"></div>`;
   if (QTYPES.includes(m.type)) f = inp('title','Titel',m.title) + `<div id="qs"></div><button class="btn" id="addq" style="margin-top:12px;width:100%">＋ Frage hinzufügen</button>`;
   if (m.type==='standings') f = inp('title','Titel',m.title) + `<div class="row2"><div><label class="lbl">Wie viele Familien zeigen?</label><input type="number" data-n="top" min="3" max="10" value="${m.top||10}"></div><div><label class="lbl">Davon markieren (Glücksrad)</label><input type="number" data-n0="mark" min="0" max="8" value="${m.mark||0}"></div></div>` + `<label class="lbl"><input type="checkbox" data-c="teams" ${m.teams?'checked':''} style="width:auto;margin-right:8px">Mannschafts-Wertung anzeigen</label>`;
+  if (m.type==='stats') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (z. B. U9)',m.sub) +
+     `<label class="lbl">Zahlen (eine pro Zeile: Zahl | Text)</label><textarea data-sc="counters" rows="3">${esc((m.counters||[]).map(c=>c.n+' | '+c.l).join('\n'))}</textarea>
+      <label class="lbl">Platzierungen (eine pro Zeile: Platz | Anzahl)</label><textarea data-sc="medals" rows="3">${esc((m.medals||[]).map(c=>c.place+' | '+c.n).join('\n'))}</textarea>` + inp('medalNote','Hinweis neben den Platzierungen',m.medalNote) +
+     `<label class="lbl">Saisonverlauf (eine Phase pro Zeile: Name | Zeitraum | Punkt; Punkt; Punkt)</label><textarea data-sc="phases" rows="3">${esc((m.phases||[]).map(p=>[p.name,p.when,(p.lines||[]).join('; ')].join(' | ')).join('\n'))}</textarea>`;
   if (m.type==='dates') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (gold)',m.sub) +
      (m.items||[]).map((x,xi)=>`<div class="qed"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">Termin ${xi+1}</b><button class="ibtn del" data-dx="${xi}">✕</button></div>
        <div class="row2"><div><label class="lbl">Monat</label><input data-df="${xi}:month" value="${esc(x.month||'')}"></div><div><label class="lbl">Datum</label><input data-df="${xi}:when" value="${esc(x.when||'')}"></div></div>
@@ -1200,6 +1256,11 @@ function editModule(m){
   const mark = () => { H.dirty = true; };
   $('#hbody').querySelectorAll('[data-k]').forEach(x => x.oninput = () => { m[x.dataset.k] = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-l]').forEach(x => x.oninput = () => { m[x.dataset.l] = x.value.split('\n').map(s=>s.trim()).filter(Boolean); mark(); });
+  $('#hbody').querySelectorAll('[data-sc]').forEach(x => x.oninput = () => { const rows = x.value.split('\n').map(l => l.split('|').map(t => t.trim())).filter(r => r[0]);
+    if (x.dataset.sc === 'counters') m.counters = rows.map(r => ({n:Number(r[0])||0, l:r[1]||''}));
+    if (x.dataset.sc === 'medals') m.medals = rows.map(r => ({place:Number(r[0])||1, n:Number(r[1])||0}));
+    if (x.dataset.sc === 'phases') m.phases = rows.map(r => ({name:r[0], when:r[1]||'', lines:(r[2]||'').split(';').map(t => t.trim()).filter(Boolean)}));
+    mark(); });
   $('#hbody').querySelectorAll('[data-df]').forEach(x => x.oninput = () => { const [xi, k] = x.dataset.df.split(':'); m.items[+xi][k] = x.value; mark(); });
   $('#hbody').querySelectorAll('[data-dh]').forEach(x => x.onchange = () => { m.items[+x.dataset.dh].hl = x.checked; mark(); });
   $('#hbody').querySelectorAll('[data-dx]').forEach(b => b.onclick = () => { if (!confirm('Termin löschen?')) return; m.items.splice(+b.dataset.dx, 1); mark(); editModule(m); });
