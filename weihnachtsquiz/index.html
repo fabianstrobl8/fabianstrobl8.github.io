@@ -581,7 +581,7 @@ function beamerRender(){
   if (!m){ $('#beamer').classList.remove('quiet'); el.innerHTML = head() + `<div class="bbody"><div class="titlewrap">${crest('titlecrest')}<div><div class="kicker">${esc(P.settings?.club)}</div><h1 class="mega">${esc(P.settings?.event)}</h1><div class="redbar"></div><div class="sub">Gleich geht's los …</div></div></div></div>`; return; }
   const idx = P.modules.indexOf(m);
   let h = '';
-  $('#beamer').classList.toggle('quiet', !!((m.type === 'title' && m.quiet) || (m.type === 'video' && Number(S.state.reveal||0) >= 1)));
+  $('#beamer').classList.toggle('quiet', !!((m.type === 'title' && m.quiet) || m.type === 'video'));
   if (m.type === 'title' && m.quiet){
     h = `<div class="memo2"><img class="kerze" src="kerze.jpg" alt=""><div class="mtext"><img class="lw" src="logo-weiss-v2.png" alt=""><h1>${esc(m.title)}</h1><div class="mline"></div>${m.sub?`<div class="msub">${esc(m.sub)}</div>`:''}${m.note?`<div class="msub" style="margin-top:14px">${esc(m.note)}</div>`:''}</div></div>`;
   } else if (m.type === 'title'){
@@ -752,9 +752,9 @@ function renderTasks(m, force){
 /* --- Video --- */
 function renderVideo(m){
   const el = $('#vidbody'); if (!el) return;
-  const rv = Number(S.state.reveal || 0), sig = String(rv);
+  const sig = S.state.moduleId + ':' + (m.src||'');
   if (el.dataset.sig === sig) return; el.dataset.sig = sig;
-  if (rv < 1){
+  if (false){
     el.innerHTML = `<div class="vidcover">${crest('titlecrest')}<div><div class="kicker">${esc(m.sub||'')}</div><h1 class="mega" style="font-size:120px">${esc(m.title||'Video')}</h1><div class="vidplay"><i></i></div></div></div>`;
     fitText(); return;
   }
@@ -1033,7 +1033,7 @@ function hostBack(){
   const m = curModule(), st = S.state;
   if (!m) return;
   const rv = Number(st.reveal || 0);
-  if ((m.type === 'tasks' || m.type === 'packs' || m.type === 'dates' || m.type === 'stats' || m.type === 'video' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
+  if ((m.type === 'tasks' || m.type === 'packs' || m.type === 'dates' || m.type === 'stats' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
   if (QTYPES.includes(m.type)){
     const qi = Number(st.q || 0), ph = st.phase || 'intro';
     if (ph === 'reveal' && st.spotShown) return hostSet({...st, spotShown:false}).then(rerender);
@@ -1065,7 +1065,6 @@ function hostAdvance(){
     return hostGo(1);
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
-  if (m.type === 'video' && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: 1}).then(rerender);
   if (m.type === 'stats' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'dates' && Number(st.reveal || 0) <= (m.items||[]).length) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'packs' && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
@@ -1136,7 +1135,6 @@ function nextLabel(m, st){
     if (ph==='reveal' && m.questions[qi] && m.questions[qi].spot != null && m.questions[qi].spot !== '' && !st.spotShown) return '★ ' + (m.questions[qi].options[m.questions[qi].spot] || '') + ' als ' + (m.questions[qi].spotLabel || 'Hauptsponsor') + ' hervorheben';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return ' Glücksrad drehen';
-  if (m.type === 'video' && Number(st.reveal || 0) < 1) return '▶ Video abspielen';
   if (m.type === 'stats'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['▶ Zahlen zeigen', m.cmp && m.cmp.a ? '▶ Vergleich zeigen' : '▶ Platzierungen zeigen','▶ Saisonverlauf zeigen'][rv]; }
   if (m.type === 'dates'){ const rv = Number(st.reveal || 0), it = m.items || []; if (rv < it.length) return '▶ Termin: ' + (it[rv].what || it[rv].month || rv + 1); if (rv === it.length) return '▶ Übersicht aller Termine'; }
   if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete öffnen'; }
@@ -1291,7 +1289,7 @@ function editModule(m){
       <label class="lbl">Fotos (bis zu 4)</label><div id="ph"></div>`;
   if (QTYPES.includes(m.type)) f = inp('title','Titel',m.title) + `<div id="qs"></div><button class="btn" id="addq" style="margin-top:12px;width:100%">＋ Frage hinzufügen</button>`;
   if (m.type==='standings') f = inp('title','Titel',m.title) + `<div class="row2"><div><label class="lbl">Wie viele Familien zeigen?</label><input type="number" data-n="top" min="3" max="10" value="${m.top||10}"></div><div><label class="lbl">Davon markieren (Glücksrad)</label><input type="number" data-n0="mark" min="0" max="8" value="${m.mark||0}"></div></div>` + `<label class="lbl"><input type="checkbox" data-c="teams" ${m.teams?'checked':''} style="width:auto;margin-right:8px">Mannschafts-Wertung anzeigen</label>`;
-  if (m.type==='video') f = inp('title','Titel (Deckblatt vor dem Start)',m.title) + inp('sub','Zeile darüber (gold)',m.sub) + inp('src','Video-Datei bzw. Link (z. B. u11.mp4)',m.src);
+  if (m.type==='video') f = inp('title','Titel (nur für die Regie)',m.title) + inp('sub','Zeile darüber (gold)',m.sub) + inp('src','Video-Datei bzw. Link (z. B. u11.mp4)',m.src);
   if (m.type==='stats') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (z. B. U9)',m.sub) +
      `<label class="lbl">Zahlen (eine pro Zeile: Zahl | Text)</label><textarea data-sc="counters" rows="3">${esc((m.counters||[]).map(c=>c.n+' | '+c.l).join('\n'))}</textarea>
       <label class="lbl">Platzierungen (eine pro Zeile: Platz | Anzahl)</label><textarea data-sc="medals" rows="3">${esc((m.medals||[]).map(c=>c.place+' | '+c.n).join('\n'))}</textarea>` + inp('medalNote','Hinweis neben den Platzierungen',m.medalNote) + inp('welcome','Willkommens-Zeile (erscheint mit dem Saisonverlauf, optional)',m.welcome) +
