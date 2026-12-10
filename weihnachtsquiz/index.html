@@ -245,6 +245,46 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .tli{min-width:0;position:relative;padding-top:52px;animation:flyin .9s cubic-bezier(.2,.8,.3,1.1) both}
 .tli.still{animation:none}
 .quiet-video .snow{display:none}
+#blackout{position:fixed;inset:0;z-index:50;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s}
+#blackout.on{opacity:1}
+#blackout .titlecrest{height:38vh;width:auto;opacity:.9}
+#fb{max-width:560px;margin:0 auto;padding:0 14px 190px}
+#fb .fhead{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 2px;background:var(--ink);border-bottom:1px solid var(--line);margin-bottom:12px}
+#fb .fhead .crest{height:38px;width:auto}
+#fb .fh{flex:1;min-width:0}#fb .fh b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.05rem}#fb .fh small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}
+#fb .fpill{min-width:38px;height:38px;border-radius:19px;background:var(--ink3);display:grid;place-items:center;font-weight:700}
+#fb .fdock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--ink2);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+#fb .fmini{display:grid;grid-template-columns:1fr 3fr;gap:8px;max-width:540px;margin:0 auto 8px}
+#fb .fmini .btn{min-height:56px}#fb .fmini .go{background:var(--red);color:#fff}
+#fb .ftabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:540px;margin:0 auto}
+#fb .ftabs button{padding:10px 2px;border-radius:10px;font-weight:600;font-size:.88rem;color:var(--mut);background:none}
+#fb .ftabs button.on{background:var(--ink3);color:var(--txt);box-shadow:inset 0 -3px 0 var(--red)}
+#fb .fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#fb .fgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#fb .fgrid2 .btn,#fb .fgrid3 .btn{min-height:56px}
+#fb .fwide{width:100%;min-height:64px}
+#fb .fvol .btn{width:56px;min-height:56px;font-size:1.4rem}
+#fb .fvolrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+#fb .ftop{display:flex;align-items:center;gap:10px;padding:4px 2px 12px}
+#fb .ftop b{font-size:1.05rem}#fb .ftop small{display:block;color:var(--mut)}
+#fb .ftop .sp{flex:1}
+#fb .fcard{background:var(--ink2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+#fb .fnow{font-family:"Barlow Condensed";font-weight:800;font-size:1.7rem;line-height:1.05;margin-top:6px}
+#fb .fnav{display:grid;grid-template-columns:1fr 2.2fr;gap:10px;margin-top:14px}
+#fb .fnav .btn{min-height:84px;font-size:1.05rem;border-radius:16px}
+#fb .fnav .go{background:var(--red);color:#fff;font-size:1.1rem}
+#fb .fnav .btn:active{transform:scale(.97)}
+#fb .frow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#fb .frow .btn{flex:1;min-width:0;padding:10px 8px;font-size:.95rem}
+#fb .btn.on{background:var(--gold);color:#111}
+#fb input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+#fb .fvol{display:flex;align-items:center;gap:10px}
+#fb .fvolrow b{font-family:"Barlow Condensed";font-size:1.8rem}
+#fb .flbl{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700}
+#fb .fq{display:flex;align-items:center;gap:10px;margin:6px 0 0 32px;padding:8px 10px;border-radius:10px;background:var(--ink3);font-size:.92rem}
+#fb .fq.cur{box-shadow:0 0 0 2px var(--red) inset}
+#fb .fq span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fb .mitem{margin-top:8px}
 #vidbody video{position:absolute;inset:-54px -96px -54px -96px;width:1920px;height:1080px;background:#000;object-fit:contain;z-index:5}
 .vidcover{display:grid;grid-template-columns:auto 1fr;gap:80px;align-items:center}
 .vidplay{margin-top:40px;width:130px;height:130px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(200,16,46,.3)}
@@ -555,7 +595,7 @@ function playerUrl(){ return location.origin + location.pathname + (EVENT !== 'j
 const B = { lastKey:'', raf:0, wheelAt:0 };
 function beamerInit(){
   document.title = 'Leinwand · ' + document.title;
-  document.getElementById('app').innerHTML = `<div id="beamer"><div id="bframe">${snow()}<div class="stage" id="bstage"></div></div><div class="navhint" id="navhint"></div></div>`;
+  document.getElementById('app').innerHTML = `<div id="beamer"><div id="bframe">${snow()}<div class="stage" id="bstage"></div></div><div id="blackout">${crest('titlecrest')}</div><div class="navhint" id="navhint"></div></div>`;
   const fit = () => { const sc = Math.min(innerWidth / 1920, innerHeight / 1080); $('#bframe').style.transform = `translate(-50%,-50%) scale(${sc})`; };
   fit(); addEventListener('resize', fit);
   window._onState = beamerRender;
@@ -573,10 +613,26 @@ function beamerInit(){
   requestAnimationFrame(tick);
 }
 function head(tag){ const P = prog(); return `<div class="bhead">${crest()}<div class="ev">${esc(P.settings?.club||'')} · ${esc(P.settings?.event||'')}</div>${tag?`<div class="tag">${esc(tag)}</div>`:''}</div>`; }
+const AVKEYS = ['vol','muted','black','vcmd'];
+function viewKey(){ const st = {...S.state}; AVKEYS.forEach(k => delete st[k]); return JSON.stringify([st, S.program]); }
+function applyAV(){
+  const st = S.state, bo = $('#blackout'); if (bo) bo.classList.toggle('on', !!st.black);
+  const v = $('#vid'); if (!v) return;
+  v.volume = Math.max(0, Math.min(1, (st.vol == null ? 100 : Number(st.vol)) / 100));
+  if (st.muted) v.muted = true; else if (!v._auto) v.muted = false;
+  const c = st.vcmd;
+  if (!B.vcInit){ B.vcInit = true; B.vcN = c ? c.n : 0; return; }
+  if (c && c.n !== B.vcN){ B.vcN = c.n;
+    if (c.act === 'pause') v.pause();
+    else if (c.act === 'play') v.play().catch(()=>{});
+    else if (c.act === 'seek') v.currentTime = Math.max(0, v.currentTime + Number(c.t || 0));
+    else if (c.act === 'restart'){ v.currentTime = 0; v.play().catch(()=>{}); } }
+}
 function beamerRender(){
   const m = curModule(), st = S.state, P = prog();
-  const key = JSON.stringify([S.rev]);
-  B.lastKey = key;
+  const vk = viewKey();
+  if (B.viewKey === vk && $('#bstage').innerHTML){ applyAV(); return; }
+  B.viewKey = vk;
   const el = $('#bstage');
   if (!m){ $('#beamer').classList.remove('quiet'); el.innerHTML = head() + `<div class="bbody"><div class="titlewrap">${crest('titlecrest')}<div><div class="kicker">${esc(P.settings?.club)}</div><h1 class="mega">${esc(P.settings?.event)}</h1><div class="redbar"></div><div class="sub">Gleich geht's los …</div></div></div></div>`; return; }
   const idx = P.modules.indexOf(m);
@@ -620,6 +676,7 @@ function beamerRender(){
   if (m.type === 'join'){ const q = $('#qr'); new QRCode(q, {text:playerUrl(), width:512, height:512, correctLevel:QRCode.CorrectLevel.M}); }
   if (m.type === 'wheel') renderWheel(m, true);
   beamerLive(true);
+  applyAV();
 }
 function fitText(){
   document.querySelectorAll('#bstage .memo2 h1, #bstage .mega, #bstage .tname, #bstage .big, #bstage .qtext').forEach(el => {
@@ -760,8 +817,9 @@ function renderVideo(m){
   }
   el.innerHTML = `<video id="vid" src="${esc(src(m.src||''))}" playsinline preload="auto"></video><div class="vidhint hide" id="vidhint">Für Ton einmal auf die Leinwand klicken</div>`;
   const v = $('#vid'), hint = $('#vidhint');
-  v.play().catch(() => { v.muted = true; v.play().catch(()=>{}); hint.classList.remove('hide'); });
-  document.addEventListener('click', () => { if (v.muted){ v.muted = false; hint.classList.add('hide'); } }, {once:true});
+  B.vcInit = false; applyAV();
+  v.play().catch(() => { v._auto = true; v.muted = true; v.play().catch(()=>{}); hint.classList.remove('hide'); });
+  document.addEventListener('click', () => { if (v._auto){ v._auto = false; v.muted = !!S.state.muted; hint.classList.add('hide'); } }, {once:true});
 }
 /* --- Statistik --- */
 function renderStats(m){
@@ -1173,7 +1231,7 @@ function hostLive(){
       ${m && m.type==='wheel' && st.wheel?.at ? `<div class="grid2"><button class="btn sm" id="respin"> Nochmal drehen</button></div>`:''}
       ${nxt?`<p class="mut" style="margin-top:12px;font-size:.9rem">Danach: ${esc(TYPES[nxt.type].i)} ${esc(nxt.title||nxt.name)}</p>`:''}</div>
     <div class="card"><b>${pls}</b> Familien angemeldet
-      <div class="grid2"><a class="btn sm" href="#leinwand" target="_blank"> Leinwand öffnen</a><a class="btn sm" href="${esc(playerUrl())}" target="_blank"> Handy-Ansicht</a></div></div>
+      <div class="grid2"><a class="btn sm" href="#leinwand" target="_blank"> Leinwand öffnen</a><a class="btn sm" href="#fernbedienung" target="_blank">Fernbedienung</a><a class="btn sm" href="${esc(playerUrl())}" target="_blank"> Handy-Ansicht</a></div></div>
     <div class="mlist">${P.modules.map((x,k)=>`<div class="mitem ${x===m?'cur':''} ${x.hidden?'off':''}"><span class="num">${k+1}</span><span>${TYPES[x.type].i}</span><div class="t"><b>${esc(x.title||x.name)}</b><span class="mut" style="font-size:.8rem">${x.hidden?'ausgeblendet · ':''}${esc(TYPES[x.type].n)}</span></div><button class="btn sm" data-go="${k}">Zeigen</button></div>`).join('')}</div>`;
   $('#adv').onclick = () => busy($('#adv'), hostAdvance());
   $('#prev').onclick = () => hostGo(-1); $('#skip').onclick = () => hostGo(1);
@@ -1396,11 +1454,118 @@ function shrink(file){
   });
 }
 
+/* ====== Fernbedienung (Handy) ====== */
+const F = { open:{}, listKey:'' };
+function vib(){ try{ navigator.vibrate && navigator.vibrate(15); }catch(e){} }
+function fbAct(p){ vib(); return Promise.resolve(p).catch(e => toast(e.message)); }
+function fbGoQ(k, qi){ const m = prog().modules[k]; if (!m) return;
+  return hostSet({...S.state, moduleId:m.id, q:qi, phase:'intro', openedAt:null, wheel:null, reveal:0, spotShown:false}).then(rerender); }
+function fbVcmd(act, t){ const n = ((S.state.vcmd && S.state.vcmd.n) || 0) + 1; return hostSet({...S.state, vcmd:{n, act, t:t||0}}); }
+let fbVolT = null;
+function fbSetVol(v){ v = Math.max(0, Math.min(100, Math.round(v))); $('#fvolv').textContent = v + ' %'; $('#fvol').value = v;
+  clearTimeout(fbVolT); fbVolT = setTimeout(() => hostSet({...S.state, vol:v}).catch(e => toast(e.message)), 250); }
+async function fbWake(){ try{ if (navigator.wakeLock && document.visibilityState === 'visible') F.wl = await navigator.wakeLock.request('screen'); }catch(e){} }
+function fbInit(){
+  document.title = 'Fernbedienung · ' + document.title;
+  const app = document.getElementById('app');
+  if (!H.pin){ hostInit(); const b = $('#pinbtn'); if (b){ const o = b.onclick; b.onclick = async () => { await o(); if (H.pin) location.reload(); }; } return; }
+  F.tab = F.tab || 'ctl';
+  app.innerHTML = `<div id="fb">
+    <div class="fhead">${crest()}<div class="fh"><b id="fhT">–</b><small id="fhS">–</small></div><span class="fpill" id="ffam">0</span></div>
+    <div class="fpane" data-p="ctl"><div class="fcard" id="fnow"></div></div>
+    <div class="fpane" data-p="prog"><div class="fcard"><div class="flbl">Direkt springen</div><div class="mut" style="font-size:.85rem;margin-top:4px">Tippe „Zeigen“ bei einer Seite oder bei einer einzelnen Frage.</div><div id="flist"></div></div></div>
+    <div class="fpane" data-p="av">
+      <div class="fcard"><div class="flbl">Lautstärke</div>
+        <div class="fvol" style="margin-top:8px"><button class="btn" id="fvm">−</button><input type="range" id="fvol" min="0" max="100" step="5"><button class="btn" id="fvp">+</button></div>
+        <div class="fvolrow"><b id="fvolv">100 %</b><button class="btn" id="fmute">Ton aus</button></div></div>
+      <div class="fcard"><div class="flbl">Video</div>
+        <div class="fgrid3" style="margin-top:8px"><button class="btn" data-v="seek" data-t="-10">−10 s</button><button class="btn" data-v="pause">Pause</button><button class="btn" data-v="seek" data-t="10">+10 s</button></div>
+        <div class="fgrid2"><button class="btn" data-v="play">Abspielen</button><button class="btn" data-v="restart">Von vorne</button></div>
+        <div class="mut" style="font-size:.85rem;margin-top:10px">Wirkt, solange auf der Leinwand ein Video läuft.</div></div>
+    </div>
+    <div class="fpane" data-p="more">
+      <div class="fcard"><div class="flbl">Leinwand</div>
+        <button class="btn fwide" id="fblack" style="margin-top:8px">Pausenbild einblenden</button>
+        <div class="mut" style="font-size:.85rem;margin-top:8px">Zeigt nur das Vereinslogo, z. B. während einer Rede oder Pause. Die Präsentation bleibt, wo sie ist.</div></div>
+      <div class="fcard"><div class="flbl">Familien</div><div id="ffam2" style="margin-top:6px"></div></div>
+      <div class="fcard"><div class="flbl">Links</div>
+        <div class="fgrid2" style="margin-top:8px"><a class="btn" href="#leinwand" target="_blank">Leinwand</a><a class="btn" href="#regie" target="_blank">Regie</a></div>
+        <div class="fgrid2"><a class="btn" href="#" id="flogout">Abmelden</a></div></div>
+    </div>
+    <div class="fdock"><div class="fmini" id="fmini"><button class="btn" id="fmprev">◀</button><button class="btn go" id="fmadv">Weiter ▶</button></div>
+      <nav class="ftabs"><button data-ft="ctl">Steuern</button><button data-ft="prog">Programm</button><button data-ft="av">Ton & Video</button><button data-ft="more">Mehr</button></nav></div>
+  </div>`;
+  $('#flogout').onclick = e => { e.preventDefault(); localStorage.removeItem(LS('pin')); H.pin = null; location.reload(); };
+  $('#fblack').onclick = () => fbAct(hostSet({...S.state, black: !S.state.black}).then(rerender));
+  $('#fmute').onclick = () => fbAct(hostSet({...S.state, muted: !S.state.muted}).then(rerender));
+  $('#fvol').oninput = e => fbSetVol(Number(e.target.value));
+  $('#fvm').onclick = () => { vib(); fbSetVol(Number($('#fvol').value) - 10); };
+  $('#fvp').onclick = () => { vib(); fbSetVol(Number($('#fvol').value) + 10); };
+  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => fbAct(fbVcmd(b.dataset.v, Number(b.dataset.t || 0))));
+  document.querySelectorAll('[data-ft]').forEach(b => b.onclick = () => { vib(); F.tab = b.dataset.ft; fbTabs(); window.scrollTo(0, 0); });
+  $('#fmadv').onclick = () => { vib(); busy($('#fmadv'), hostAdvance()); };
+  $('#fmprev').onclick = () => { vib(); busy($('#fmprev'), hostBack()); };
+  fbTabs();
+  rerender = fbRender; window._onState = fbRender;
+  fbWake(); document.addEventListener('visibilitychange', fbWake);
+  const loop = () => pollState(fbRender); loop(); setInterval(loop, 1000);
+  const bl = () => pollBoard(fbRender); bl(); setInterval(bl, 1500);
+}
+function fbTabs(){
+  document.querySelectorAll('.fpane').forEach(p => p.style.display = p.dataset.p === F.tab ? '' : 'none');
+  document.querySelectorAll('[data-ft]').forEach(b => b.classList.toggle('on', b.dataset.ft === F.tab));
+  $('#fmini').style.display = F.tab === 'ctl' ? 'none' : '';
+}
+function fbRender(){
+  if (!$('#fnow')) return;
+  const P = prog(), m = curModule(), st = S.state, i = P.modules.indexOf(m), pls = S.board.players.length;
+  $('#ffam').textContent = pls; $('#ffam').title = pls + ' Familien';
+  $('#fhT').textContent = m ? (m.title || m.name) : 'Noch nicht gestartet';
+  $('#fhS').textContent = m ? ((i+1) + ' / ' + P.modules.length + (QTYPES.includes(m.type) ? ' · ' + phaseLabel(m, st) : ' · ' + (TYPES[m.type]?.n || ''))) : 'Tippe auf Weiter';
+  const tc = teamCounts(S.board.players);
+  $('#ffam2').innerHTML = `<b style="font-size:1.6rem;font-family:'Barlow Condensed'">${pls}</b> Familien angemeldet` + (pls ? `<div class="mut" style="font-size:.88rem;margin-top:4px">${tc.filter(x => x.n).map(x => esc(x.label || x.name) + ': ' + x.n).join(' · ')}</div>` : '');
+  const nl = nextLabel(m, st); $('#fmadv').textContent = nl.length > 26 ? 'Weiter ▶' : nl;
+  let live = '';
+  if (m && QTYPES.includes(m.type)){
+    const qi = Number(st.q||0), q = m.questions?.[qi];
+    const ans = S.board.answers.filter(a => a.m === m.id && a.q === qi).length;
+    live = `<div class="mut" style="margin-top:8px">${esc(q?.text||'')}</div>
+      ${q ? `<div class="mut" style="font-size:.85rem;margin-top:4px">Lösung: <b style="color:var(--grn)">${m.type === 'estimate' ? fmt(q.answer) + ' ' + esc(q.unit||'') : rightIdx(q).map(k=>LET[k]).join(', ') + ' · ' + esc(rightText(q))}</b></div>` : ''}
+      <div class="mut" style="margin-top:6px"><b style="color:var(--txt)">${ans}</b> von <b style="color:var(--txt)">${pls}</b> abgestimmt${st.phase === 'open' ? ` · noch <b id="hleft" style="color:var(--gold)">–</b> s` : ''}</div>`;
+  }
+  if (m && m.type === 'wheel' && st.wheel && st.wheel.at){ const w = st.wheel.cands[st.wheel.winner]; live = `<div class="mut" style="margin-top:8px">Gewinner: <b style="color:var(--gold)">${esc(w?.name)}</b></div>`; }
+  const nxt = P.modules.slice(i + 1).find(x => !x.hidden);
+  $('#fnow').innerHTML = `<span class="badge">${m ? (i+1) + ' / ' + P.modules.length + ' · ' + esc(TYPES[m.type]?.n) : 'Noch nicht gestartet'}</span>
+    <div class="fnow">${m ? esc(m.title || m.name) : esc(P.settings?.event || '')}</div>
+    ${m ? `<div class="mut" style="margin-top:4px">${esc(phaseLabel(m, st))}</div>` : ''}${live}
+    <div class="fnav"><button class="btn" id="fprev">◀ Zurück</button><button class="btn go" id="fadv">${nextLabel(m, st)}</button></div>
+    ${nxt ? `<div class="mut" style="margin-top:10px;font-size:.88rem">Danach: ${esc(nxt.title || nxt.name)}</div>` : ''}
+    ${st.black ? `<div style="margin-top:10px;color:var(--gold);font-weight:700">Pausenbild ist an – die Leinwand zeigt nur das Logo.</div>` : ''}`;
+  $('#fadv').onclick = () => { const b = $('#fadv'); vib(); busy(b, hostAdvance()); };
+  $('#fprev').onclick = () => { const b = $('#fprev'); vib(); busy(b, hostBack()); };
+  $('#fblack').classList.toggle('on', !!st.black); $('#fblack').textContent = st.black ? 'Pausenbild ausblenden' : 'Pausenbild einblenden';
+  $('#fmute').classList.toggle('on', !!st.muted); $('#fmute').textContent = st.muted ? 'Ton ist aus – einschalten' : 'Ton aus';
+  if (document.activeElement !== $('#fvol') && !fbVolT){ const v = st.vol == null ? 100 : Number(st.vol); $('#fvol').value = v; $('#fvolv').textContent = v + ' %'; }
+  if (fbVolT && st.vol != null && Number($('#fvol').value) === Number(st.vol)) fbVolT = null;
+  if (m && QTYPES.includes(m.type) && F.open[m.id] === undefined) F.open[m.id] = true;
+  const lk = JSON.stringify([st.moduleId, st.q, S.program && S.rev, F.open, P.modules.length]);
+  if (lk === F.listKey) return; F.listKey = lk;
+  $('#flist').innerHTML = P.modules.map((x, k) => {
+    const isQ = QTYPES.includes(x.type), open = !!F.open[x.id];
+    return `<div class="mitem ${x === m ? 'cur' : ''} ${x.hidden ? 'off' : ''}"><span class="num">${k+1}</span><div class="t"><b>${esc(x.title || x.name)}</b><span class="mut" style="font-size:.8rem">${x.hidden ? 'ausgeblendet · ' : ''}${esc(TYPES[x.type]?.n || '')}${isQ ? ' · ' + (x.questions||[]).length + ' Fragen' : ''}</span></div>
+      ${isQ ? `<button class="btn sm" data-tog="${esc(x.id)}">${open ? 'Fragen ▴' : 'Fragen ▾'}</button>` : ''}<button class="btn sm" data-fgo="${k}">Zeigen</button></div>
+      ${isQ && open ? (x.questions||[]).map((q, qi) => `<div class="fq ${x === m && Number(st.q||0) === qi ? 'cur' : ''}"><b>${qi+1}</b><span>${esc(q.text || 'Frage ' + (qi+1))}</span><button class="btn sm" data-fq="${k}:${qi}">Zeigen</button></div>`).join('') : ''}`; }).join('');
+  document.querySelectorAll('[data-fgo]').forEach(b => b.onclick = () => fbAct(fbGoQ(Number(b.dataset.fgo), 0)));
+  document.querySelectorAll('[data-fq]').forEach(b => b.onclick = () => { const [k, qi] = b.dataset.fq.split(':').map(Number); fbAct(fbGoQ(k, qi)); });
+  document.querySelectorAll('[data-tog]').forEach(b => b.onclick = () => { F.open[b.dataset.tog] = !F.open[b.dataset.tog]; fbRender(); });
+}
+
 /* ====== Start ====== */
 function route(){
   const h = location.hash.replace('#','').toLowerCase();
   if (h === 'leinwand' || h === 'beamer') beamerInit();
   else if (h === 'regie' || h === 'host') hostInit();
+  else if (h === 'fb' || h === 'fernbedienung' || h === 'remote') fbInit();
   else playerInit();
 }
 window.addEventListener('hashchange', () => location.reload());
