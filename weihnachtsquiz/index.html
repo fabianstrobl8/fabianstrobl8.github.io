@@ -83,6 +83,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .opts.rev .opt.ok .sym{background:#0b3d22}
 .livebar{display:flex;align-items:center;gap:38.4px;margin-top:38px;font-size:28.5px}
 .timer{flex:1;height:13.3px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.rdmsg{display:none;font-family:"Barlow Condensed";font-weight:800;font-size:44px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+body.reading .rdmsg{display:block}body.reading .livebar .timer{display:none}
+.prd{display:none;margin-top:14px;text-align:center;font-weight:700;color:var(--gold);font-size:1.15rem}
+body.reading .prd{display:block}body.reading .pbtns,body.reading #ebtn{opacity:.45;pointer-events:none}body.reading .ptimer{visibility:hidden}
 .timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--red));transform-origin:left}
 .count{font-family:"Barlow Condensed";font-weight:800;font-size:38px;white-space:nowrap}
 .pill{display:inline-block;background:var(--red);padding:4.8px 23px;border-radius:99px;font-family:"Barlow Condensed";font-weight:800;font-size:24.7px;letter-spacing:.08em;text-transform:uppercase}
@@ -555,7 +559,7 @@ function scoreAll(){
       const list = (byQ[key] || []).filter(a => pl[a.p]);
       if (m.type === 'quiz' || m.type === 'whois'){
         list.forEach(a => { if (isRight(q, a.a.i)){
-          const g = speedPts(a.ms, q.limit);
+          const g = speedPts(Math.max(0, a.ms - READ_MS), q.limit);
           pl[a.p].goals += g; pl[a.p].ms += a.ms; pl[a.p].hits++; } });
       } else {
         estRank(list, q).forEach(r => { pl[r.p].goals += r.g; pl[r.p].ms += r.ms; if (r.g) pl[r.p].hits++; });
@@ -569,7 +573,8 @@ function scoreAll(){
 const isRight = (q, i) => Array.isArray(q.correct) ? q.correct.map(Number).includes(Number(i)) : Number(q.correct) === Number(i);
 const rightIdx = q => Array.isArray(q.correct) ? q.correct.map(Number) : [Number(q.correct)];
 const rightText = q => rightIdx(q).map(i => q.options[i]).join(', ');
-const MAXP = 100, MINP = 50, LIMIT = 10;
+const MAXP = 100, MINP = 50, LIMIT = 20, READ_MS = 5000;
+function readLeft(st){ st = st || S.state; if (st.phase !== 'open' || !st.openedAt) return 0; return Math.max(0, READ_MS - (serverNow() - st.openedAt)); }
 function speedPts(ms, limSec){ const lim = (limSec || LIMIT) * 1000; return Math.round(MAXP - (MAXP - MINP) * Math.min(1, Math.max(0, ms) / lim)); }
 function estRank(list, q){
   const target = Number(q.answer);
@@ -701,7 +706,7 @@ function renderQuestion(m){
   const kick = `<div class="kicker">Frage ${qi+1} von ${n}${m.type==='estimate'?' · je näher dran, desto mehr Tore':' · je schneller, desto mehr Tore'}</div>`;
   const live = phase === 'closed'
     ? `<div class="livebar"><span class="pill">Abfrage gestoppt</span><div style="flex:1"></div><div class="count"><span id="acount">0</span> von <span id="pcount2">0</span> Familien haben abgestimmt</div></div>`
-    : `<div class="livebar"><div class="timer" id="tmr"><i></i></div><div class="count"><span id="acount">0</span> von <span id="pcount2">0</span> Familien haben abgestimmt</div></div>`;
+    : `<div class="livebar"><div class="rdmsg">Frage lesen – Abstimmung startet in <b class="rdcount">5</b></div><div class="timer" id="tmr"><i></i></div><div class="count"><span id="acount">0</span> von <span id="pcount2">0</span> Familien haben abgestimmt</div></div>`;
   if (m.type === 'estimate'){
     return `${kick}<h1 class="qtext">${esc(q.text)}</h1>
       ${rev ? `<div class="bigans ${st.spotShown ? 'small' : ''}"><span>Richtige Antwort</span><b>${fmt(q.answer)}</b><i>${esc(q.unit||'')}</i></div>${st.spotShown ? `<div id="estline"></div>` : ''}` : `<div class="sub">Tippt eine Zahl am Handy ein${q.unit?` (in ${esc(q.unit)})`:''}.</div>`}
@@ -710,7 +715,7 @@ function renderQuestion(m){
   const opts = `<div class="opts ${rev?'rev':''} ${q.options.length > 4 ? 'five' : ''}">${q.options.map((o,i)=>`<div class="opt o${i} ${rev && isRight(q, i)?'ok':''} ${rev && st.spotShown && Number(q.spot) === i && q.spot !== '' && q.spot != null ? 'spot' : ''}"><span class="sym">${LET[i]}</span><span>${esc(o)}</span>${rev && st.spotShown && Number(q.spot) === i && q.spot !== '' && q.spot != null ? `<span class="spottag">${esc(q.spotLabel || 'Hauptsponsor')}</span>` : ''}${rev?`<span class="pc" id="pc${i}"></span><i class="bar" id="bar${i}" style="width:0"></i>`:''}</div>`).join('')}</div>`;
   const goal = rev ? `<div class="goalbox">${goalSvg()}</div>` : '';
   if (m.type === 'whois'){
-    return `<div class="whois"><div class="whoimg">${q.image?`<img id="whoimg" src="${esc(src(q.image))}" alt="" style="object-position:${esc(q.focus||'50% 12%')};transform-origin:${esc(q.focus||'50% 12%')};${(phase==='intro'||phase==='open')?'transform:scale(2.2);filter:blur(18px)':''}">`:'<div class="ph">?</div>'}</div>
+    return `<div class="whois"><div class="whoimg">${q.image?`<img id="whoimg" src="${esc(src(q.image))}" alt="" style="object-position:${esc(q.focus||'50% 12%')};transform-origin:${esc(q.focus||'50% 12%')};${(phase==='intro'||phase==='open')?'transform:scale(1.8);filter:blur(16px)':''}">`:'<div class="ph">?</div>'}</div>
       <div>${kick}<h1 class="qtext" style="font-size:51.3px">${esc(q.text||'Wer ist das?')}</h1>${phase==='intro'?'':opts}${rev?`<div class="scorers" id="scorers"></div>`:(phase==='intro'?'':live)}</div></div>${goal}`;
   }
   return `${goal}${kick}<h1 class="qtext">${esc(q.text)}</h1>${phase==='intro'?'':opts}${rev && q.explain && (q.spot == null || q.spot === '' || st.spotShown)?`<div class="explain">${esc(q.explain)}</div>`:''}${rev?`<div class="scorers" id="scorers"></div>`:(phase==='intro'?'':live)}`;
@@ -740,7 +745,7 @@ function beamerLive(force){
       const sc = $('#scorers'); const names = Object.fromEntries(pls.map(p=>[p.id,p.name]));
       const hit = ans.filter(a => isRight(q, a.a.i)).sort((a,b)=>a.ms-b.ms);
       if (sc && (force || sc.dataset.n != hit.length)){ sc.dataset.n = hit.length;
-        sc.innerHTML = `<span style="background:var(--grn);color:#08140d;border:0;font-weight:700"> ${hit.length} richtig</span>` + hit.slice(0,30).map((a,i)=>`<span style="animation-delay:${i*40}ms">${esc(names[a.p]||'?')} <b>+${speedPts(a.ms, q.limit)}</b></span>`).join(''); }
+        sc.innerHTML = `<span style="background:var(--grn);color:#08140d;border:0;font-weight:700"> ${hit.length} richtig</span>` + hit.slice(0,30).map((a,i)=>`<span style="animation-delay:${i*40}ms">${esc(names[a.p]||'?')} <b>+${speedPts(Math.max(0, a.ms - READ_MS), q.limit)}</b></span>`).join(''); }
     }
   }
   if (m.type === 'standings') renderStandings(m);
@@ -971,13 +976,18 @@ function tick(){
   const m = curModule(), st = S.state;
   if (m && QTYPES.includes(m.type) && st.phase === 'open'){
     const q = m.questions?.[Number(st.q||0)];
-    const lim = (q?.limit || 10) * 1000, el = (serverNow() - (st.openedAt || serverNow()));
+    const lim = (q?.limit || LIMIT) * 1000, el0 = (serverNow() - (st.openedAt || serverNow())), el = Math.max(0, el0 - READ_MS);
+    const reading = !!st.openedAt && el0 < READ_MS; document.body.classList.toggle('reading', reading);
+    if (reading){ const c = String(Math.ceil((READ_MS - el0) / 1000)); document.querySelectorAll('.rdcount').forEach(x => { if (x.textContent !== c) x.textContent = c; }); }
     const f = Math.max(0, 1 - el / lim);
     const t = $('#tmr i'); if (t) t.style.transform = `scaleX(${f})`;
     const pt = $('#ptmr i'); if (pt) pt.style.transform = `scaleX(${f})`;
     const img = $('#whoimg');
-    if (img && m.type === 'whois'){ const k = Math.min(1, el / (lim * 0.6)); img.style.transform = `scale(${(2.2 - 1.2*k).toFixed(3)})`; img.style.filter = `blur(${Math.max(0, 18 - 20*k).toFixed(1)}px)`; img.style.transition = 'none'; }
+    if (img && m.type === 'whois'){ const t = el / 1000, a1 = Math.min(1, t / 5), a2 = Math.max(0, Math.min(1, (t - 5) / 7));
+      const sc = t < 5 ? 1.8 - 0.6 * a1 : 1.2 - 0.2 * a2, bl = t < 5 ? 16 - 11 * a1 : 5 - 5 * a2;
+      img.style.transform = `scale(${sc.toFixed(3)})`; img.style.filter = `blur(${bl.toFixed(1)}px)`; img.style.transition = 'none'; }
   }
+  else if (document.body.classList.contains('reading')) document.body.classList.remove('reading');
   requestAnimationFrame(tick);
 }
 
@@ -1025,12 +1035,12 @@ async function playerRender(changed){
     if (m.type === 'estimate'){
       body.innerHTML = `<div class="card"><span class="badge">${esc(m.title)} · Frage ${qi+1}</span><h2 style="margin-top:10px">${esc(q.text)}</h2>
         <label class="lbl">Euer Tipp${q.unit?` (${esc(q.unit)})`:''}</label><input id="etip" type="number" inputmode="decimal" placeholder="Zahl eingeben">
-        <div style="margin-top:14px"><button class="btn pri big" id="ebtn">Tipp abgeben</button></div><div class="ptimer" id="ptmr"><i></i></div></div>`;
-      $('#ebtn').onclick = () => { const v = parseFloat(String($('#etip').value).replace(',','.')); if (!isFinite(v)) return toast('Bitte eine Zahl eingeben'); sendAnswer(m, qi, {v}); };
+        <div style="margin-top:14px"><button class="btn pri big" id="ebtn">Tipp abgeben</button></div><div class="prd">Frage lesen – gleich geht's los: <b class="rdcount">5</b></div><div class="ptimer" id="ptmr"><i></i></div></div>`;
+      $('#ebtn').onclick = () => { if (readLeft()) return toast('Noch kurz lesen …'); const v = parseFloat(String($('#etip').value).replace(',','.')); if (!isFinite(v)) return toast('Bitte eine Zahl eingeben'); sendAnswer(m, qi, {v}); };
     } else {
       body.innerHTML = `<div class="card"><span class="badge">${esc(m.title)} · Frage ${qi+1}</span><h2 style="margin-top:10px;font-size:1.5rem">${esc(q.text || 'Wer ist das?')}</h2>
-        <div class="pbtns">${q.options.map((o,i)=>`<button class="pbtn o${i}" data-i="${i}"><span class="sym">${LET[i]}</span>${esc(o)}</button>`).join('')}</div><div class="ptimer" id="ptmr"><i></i></div></div>`;
-      body.querySelectorAll('.pbtn').forEach(b => b.onclick = () => { body.querySelectorAll('.pbtn').forEach(x=>x.disabled=true); b.classList.add('sel'); b.parentElement.classList.add('done'); sendAnswer(m, qi, {i:Number(b.dataset.i)}); });
+        <div class="pbtns">${q.options.map((o,i)=>`<button class="pbtn o${i}" data-i="${i}"><span class="sym">${LET[i]}</span>${esc(o)}</button>`).join('')}</div><div class="prd">Frage lesen – gleich geht's los: <b class="rdcount">5</b></div><div class="ptimer" id="ptmr"><i></i></div></div>`;
+      body.querySelectorAll('.pbtn').forEach(b => b.onclick = () => { if (readLeft()) return toast('Noch kurz lesen …'); body.querySelectorAll('.pbtn').forEach(x=>x.disabled=true); b.classList.add('sel'); b.parentElement.classList.add('done'); sendAnswer(m, qi, {i:Number(b.dataset.i)}); });
     }
     return;
   }
@@ -1126,7 +1136,7 @@ function hostAdvance(){
     const qi = Number(st.q||0), q = m.questions?.[qi];
     if (!q) return hostGo(1);
     const ph = st.phase || 'intro';
-    if (ph === 'intro') return hostSet({...st, phase:'open', openedAt:null, limit:q.limit||10}).then(rerender);
+    if (ph === 'intro') return hostSet({...st, phase:'open', openedAt:null, limit:(q.limit||LIMIT) + READ_MS/1000}).then(rerender);
     if (ph === 'open') return hostSet({...st, phase:'closed'}).then(rerender);
     if (ph === 'closed') return hostSet({...st, phase:'reveal', spotShown:false, revealed:[...new Set([...(st.revealed||[]), m.id+':'+qi])]}).then(rerender);
     if (ph === 'reveal' && ((q.spot != null && q.spot !== '') || m.type === 'estimate') && !st.spotShown) return hostSet({...st, spotShown:true}).then(rerender);
@@ -1155,11 +1165,11 @@ function autoStop(){
   if (!H.pin) return;
   const m = curModule(), st = S.state;
   if (!m || !QTYPES.includes(m.type) || st.phase !== 'open' || !st.openedAt) return;
-  const q = m.questions?.[Number(st.q||0)]; const lim = (q?.limit || 10) * 1000;
-  const left = Math.max(0, Math.ceil((lim - (serverNow() - st.openedAt)) / 1000));
+  const q = m.questions?.[Number(st.q||0)]; const lim = (q?.limit || LIMIT) * 1000 + READ_MS;
+  const left = Math.min(q?.limit || LIMIT, Math.max(0, Math.ceil((lim - (serverNow() - st.openedAt)) / 1000)));
   const hl = $('#hleft'); if (hl) hl.textContent = left;
   const ans = S.board.answers.filter(a => a.m === m.id && a.q === Number(st.q||0)).length, pls = S.board.players.length;
-  const allIn = pls > 0 && ans >= pls && serverNow() - st.openedAt > 1500;
+  const allIn = pls > 0 && ans >= pls && serverNow() - st.openedAt > READ_MS + 1500;
   if ((left <= 0 || allIn) && !autoBusy){ autoBusy = true;
     hostSet({...st, phase:'closed'}).then(() => rerender()).catch(()=>{}).finally(() => { autoBusy = false; }); }
 }
@@ -1331,9 +1341,9 @@ function newModule(t){
   if (t==='title') return {id, type:t, title:'Neuer Titel', sub:'', note:''};
   if (t==='join') return {id, type:t, title:'Spielt mit beim Weihnachtsquiz!', sub:'Ein Handy pro Familie · QR-Code scannen'};
   if (t==='team') return {id, type:t, name:'Neue Mannschaft', label:'', trainers:[''], highlights:[], photos:[]};
-  if (t==='quiz') return {id, type:t, title:'Quizrunde', questions:[{text:'', options:['','','',''], correct:0, limit:10}]};
-  if (t==='whois') return {id, type:t, title:'Wer ist das?', questions:[{image:'', text:'Wer ist das?', options:['','','',''], correct:0, limit:10}]};
-  if (t==='estimate') return {id, type:t, title:'Schätzfrage', questions:[{text:'', answer:0, unit:'', limit:10}]};
+  if (t==='quiz') return {id, type:t, title:'Quizrunde', questions:[{text:'', options:['','','',''], correct:0, limit:20}]};
+  if (t==='whois') return {id, type:t, title:'Wer ist das?', questions:[{image:'', text:'Wer ist das?', options:['','','',''], correct:0, limit:20}]};
+  if (t==='estimate') return {id, type:t, title:'Schätzfrage', questions:[{text:'', answer:0, unit:'', limit:20}]};
   if (t==='standings') return {id, type:t, title:'Zwischenstand', teams:false, top:10, mark:0};
   if (t==='video') return {id, type:t, title:'Video', sub:'', src:''};
   if (t==='stats') return {id, type:t, title:'Unser Jahr in Zahlen', sub:'', counters:[{n:0,l:'Turniere'},{n:0,l:'Spiele'},{n:0,l:'Tore'}], medals:[{place:1,n:0},{place:2,n:0},{place:3,n:0}], medalNote:'', phases:[]};
@@ -1426,7 +1436,7 @@ function renderQs(m){
       :`<label class="lbl">Antworten · richtige ankreuzen (auch mehrere möglich)</label>${q.options.map((o,i)=>`<div class="optrow"><input type="checkbox" class="cbx" value="${i}" ${isRight(q, i)?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--grn)"><span class="pbtn o${i}" style="min-height:0;padding:0;width:34px;height:34px;justify-content:center;border-radius:8px;flex:none"><b>${LET[i]}</b></span><input data-o="${i}" value="${esc(o)}"></div>`).join('')}`}
     ${m.type!=='estimate'?`<label class="lbl">Erklärung bei der Auflösung (optional)</label><input data-f="explain" value="${esc(q.explain||'')}">
       <div class="row2"><div><label class="lbl">Nach der Auflösung auf Klick hervorheben</label><select data-sp="1"><option value="">– nichts –</option>${q.options.map((o,i)=>`<option value="${i}" ${String(q.spot)===String(i)&&q.spot!==''&&q.spot!=null?'selected':''}>${LET[i]} · ${esc(o)}</option>`).join('')}</select></div><div><label class="lbl">Etikett</label><input data-f="spotLabel" value="${esc(q.spotLabel||'Hauptsponsor')}"></div></div>`:''}
-    <label class="lbl">Zeit in Sekunden</label><input type="number" data-f="limit" value="${q.limit||10}" min="5" max="120"></div>`).join('');
+    <label class="lbl">Zeit in Sekunden</label><input type="number" data-f="limit" value="${q.limit||20}" min="5" max="120"></div>`).join('');
   box.querySelectorAll('.qed').forEach(el => {
     const q = m.questions[+el.dataset.qi];
     el.querySelectorAll('[data-f]').forEach(x => x.oninput = () => { const k = x.dataset.f; q[k] = (k==='answer'||k==='limit') ? Number(x.value) : x.value; mark(); });
