@@ -920,6 +920,7 @@ function renderAudio(m){
   const upd = () => { bars && bars.classList.toggle('on', !v.paused && !v.ended); if (pr && v.duration) pr.style.width = (100 * v.currentTime / v.duration).toFixed(1) + '%'; };
   ['play','pause','ended','timeupdate'].forEach(ev => v.addEventListener(ev, upd));
   B.vcInit = false; applyAV();
+  if (Number(S.state.reveal || 0) < 1) return;
   v.play().catch(() => { v._auto = true; v.muted = true; v.play().catch(()=>{}); hint.classList.remove('hide'); });
   document.addEventListener('click', () => { if (v._auto){ v._auto = false; v.muted = !!S.state.muted; hint.classList.add('hide'); } }, {once:true});
 }
@@ -1207,7 +1208,7 @@ function hostBack(){
   const m = curModule(), st = S.state;
   if (!m) return;
   const rv = Number(st.reveal || 0);
-  if ((m.type === 'tasks' || m.type === 'packs' || m.type === 'dates' || m.type === 'stats' || m.type === 'app' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
+  if ((m.type === 'tasks' || m.type === 'packs' || m.type === 'dates' || m.type === 'stats' || m.type === 'app' || m.type === 'audio' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
   if (QTYPES.includes(m.type)){
     const qi = Number(st.q || 0), ph = st.phase || 'intro';
     if (ph === 'reveal' && st.spotShown) return hostSet({...st, spotShown:false}).then(rerender);
@@ -1239,6 +1240,7 @@ function hostAdvance(){
     return hostGo(1);
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
+  if (m.type === 'audio' && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: 1}).then(rerender);
   if (m.type === 'app' && m.thanks && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: 1}).then(rerender);
   if (m.type === 'stats' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'dates' && Number(st.reveal || 0) <= (m.items||[]).length) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
@@ -1311,6 +1313,7 @@ function nextLabel(m, st){
     if (ph==='reveal' && m.questions[qi] && m.questions[qi].spot != null && m.questions[qi].spot !== '' && !st.spotShown) return '★ ' + (m.questions[qi].options[m.questions[qi].spot] || '') + ' als ' + (m.questions[qi].spotLabel || 'Hauptsponsor') + ' hervorheben';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return ' Glücksrad drehen';
+  if (m.type === 'audio' && Number(st.reveal || 0) < 1) return '▶ Sprachnachricht abspielen';
   if (m.type === 'app' && m.thanks && Number(st.reveal || 0) < 1) return '▶ Danke an ' + (m.thanks.split(/\s[–-]\s/)[0] || 'Sponsor') + ' einblenden';
   if (m.type === 'stats'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['▶ Zahlen zeigen', m.cmp && m.cmp.a ? '▶ Vergleich zeigen' : '▶ Platzierungen zeigen','▶ Saisonverlauf zeigen'][rv]; }
   if (m.type === 'dates'){ const rv = Number(st.reveal || 0), it = m.items || []; if (rv < it.length) return '▶ Termin: ' + (it[rv].what || it[rv].month || rv + 1); if (rv === it.length) return '▶ Übersicht aller Termine'; }
