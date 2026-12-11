@@ -203,12 +203,12 @@ body.reading .prd{display:block}body.reading .pbtns,body.reading #ebtn{opacity:.
 .taskhead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
 .tcount{text-align:right}.tcount b{display:block;font-family:"Barlow Condensed";font-weight:800;font-size:110px;line-height:.9;color:var(--gold)}.tcount span{font-size:24px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em}
 .tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:start}
-.tgname{font-family:"Barlow Condensed";font-weight:800;font-size:30px;text-transform:uppercase;letter-spacing:.06em;color:#fff;border-bottom:4px solid var(--red);padding-bottom:6px;margin-bottom:10px}
-.tile{background:var(--ink3);border-radius:10px;padding:7px 13px;margin-bottom:6px;font-size:20px;line-height:1.2;animation:pop .4s both;transition:all .6s}
-.tile .th{float:right;font-style:normal;font-family:"Barlow Condensed";font-weight:800;font-size:19px;color:var(--gold);margin-left:10px}
+.tgname{font-family:"Barlow Condensed";font-weight:800;font-size:calc(30px * var(--tf,1));text-transform:uppercase;letter-spacing:.06em;color:#fff;border-bottom:4px solid var(--red);padding-bottom:6px;margin-bottom:10px}
+.tile{background:var(--ink3);border-radius:10px;padding:calc(7px * var(--tf,1)) calc(13px * var(--tf,1));margin-bottom:calc(6px * var(--tf,1));font-size:calc(20px * var(--tf,1));line-height:1.18;animation:pop .4s both;transition:all .6s}
+.tile .th{float:right;font-style:normal;font-family:"Barlow Condensed";font-weight:800;font-size:calc(19px * var(--tf,1));color:var(--gold);margin-left:10px}
 .tile.help .th{color:#fff}
 .tcount em{display:block;font-style:normal;font-size:18px;color:var(--mut);margin-top:4px}
-.tile small{display:block;font-size:15px;line-height:1.15;color:var(--mut);margin-top:2px}
+.tile small{display:block;font-size:calc(15px * var(--tf,1));line-height:1.15;color:var(--mut);margin-top:2px}
 .tile.dim{opacity:.35}
 .tile.still{animation:none}
 .tile.fly{animation:flyin 1.8s cubic-bezier(.2,.8,.3,1.1) both}
@@ -216,6 +216,18 @@ body.reading .prd{display:block}body.reading .pbtns,body.reading #ebtn{opacity:.
 .tcol.pending .tgname{opacity:.35}
 #taskbody{justify-content:flex-start;padding-top:20px}
 #datebody{justify-content:flex-start;padding-top:40px}
+.tdone{display:flex;flex-wrap:wrap;gap:calc(8px * var(--tf,1)) calc(10px * var(--tf,1));align-items:center;margin-top:calc(10px * var(--tf,1));font-size:calc(16px * var(--tf,1))}
+.fitting, .fitting *{transition:none!important}
+.appwrap{display:grid;grid-template-columns:auto 1fr;gap:90px;align-items:center;height:100%}
+.appphone{width:400px;aspect-ratio:1179/2304;border-radius:46px;overflow:hidden;border:10px solid #1c1c20;box-shadow:0 0 0 2px #3a3a40,0 30px 80px rgba(0,0,0,.6);background:#f4f2ef}
+.appphone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.applist{margin:34px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:20px;font-size:40px;line-height:1.2}
+.applist li{position:relative;padding-left:46px}.applist li::before{content:"";position:absolute;left:0;top:.38em;width:22px;height:22px;border-radius:6px;background:var(--red)}
+.appthanks{margin-top:44px;display:flex;align-items:center;gap:26px;background:linear-gradient(90deg,#3a2f12,#1f1b10);border:2px solid var(--gold);border-radius:20px;padding:24px 30px;font-size:34px;line-height:1.25}
+.appthanks span{font-family:"Barlow Condensed";font-weight:800;font-size:58px;color:var(--gold);text-transform:uppercase}
+.tdone.fly{animation:flyin 1.8s cubic-bezier(.2,.8,.3,1.1) both}
+.tdone .tdl{font-family:"Barlow Condensed";font-weight:800;color:var(--grn);text-transform:uppercase;letter-spacing:.06em;font-size:calc(20px * var(--tf,1))}
+.tdone .tdc{border:2px dashed rgba(255,255,255,.28);border-radius:10px;padding:calc(4px * var(--tf,1)) calc(10px * var(--tf,1));color:#c9c6bf}.tdone .tdc b{color:#e8e5df;font-weight:600}
 .tile.done{background:transparent;border:2px dashed rgba(255,255,255,.28);color:#d9d6d0}
 .tile.done .th{color:var(--grn)}
 .tile.done small{color:#9a978f}
@@ -477,7 +489,7 @@ const LS = k => 'fcuq_' + EVENT + '_' + k;
 const TYPES = {
   title:{n:'Titel / Text', i:''}, join:{n:'Anmeldung (QR-Code)', i:''}, team:{n:'Mannschaft', i:''},
   quiz:{n:'Quizrunde', i:''}, whois:{n:'Wer ist das?', i:''}, estimate:{n:'Schätzfragen', i:''},
-  standings:{n:'Zwischenstand', i:''}, ceremony:{n:'Siegerehrung (3–2–1)', i:''}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:''}, packs:{n:'Pakete zum Mitnehmen', i:''}, dates:{n:'Terminankündigung', i:''}, stats:{n:'Statistik (Jahr in Zahlen)', i:''}, video:{n:'Video', i:''}, wheel:{n:'Glücksrad-Finale', i:''}
+  standings:{n:'Zwischenstand', i:''}, ceremony:{n:'Siegerehrung (3–2–1)', i:''}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:''}, packs:{n:'Pakete zum Mitnehmen', i:''}, dates:{n:'Terminankündigung', i:''}, stats:{n:'Statistik (Jahr in Zahlen)', i:''}, video:{n:'Video', i:''}, app:{n:'Info mit Bild (z. B. Vereins-App)', i:''}, wheel:{n:'Glücksrad-Finale', i:''}
 };
 const QTYPES = ['quiz','whois','estimate'];
 const LET = ['A','B','C','D','E','F'];
@@ -660,7 +672,7 @@ function beamerRender(){
   const idx = P.modules.indexOf(m);
   let h = '';
   $('#beamer').classList.toggle('quiet', !!((m.type === 'title' && m.quiet) || m.type === 'video'));
-  $('#beamer').style.setProperty('--bz', ({title:1.15, join:1.15, team:1.15, standings:1.12, ceremony:1.15, wheel:1.12, quiz:1.12, whois:1.12, estimate:1.12})[m.type] || 1);
+  $('#beamer').style.setProperty('--bz', ({app:1.1, title:1.15, join:1.15, team:1.15, standings:1.12, ceremony:1.15, wheel:1.12, quiz:1.12, whois:1.12, estimate:1.12})[m.type] || 1);
   if (m.type === 'title' && m.quiet){
     h = `<div class="memo2"><img class="kerze" src="kerze.jpg" alt=""><div class="mtext"><img class="lw" src="logo-weiss-v2.png" alt=""><h1>${esc(m.title)}</h1><div class="mline"></div>${m.sub?`<div class="msub">${esc(m.sub)}</div>`:''}${m.note?`<div class="msub" style="margin-top:14px">${esc(m.note)}</div>`:''}</div></div>`;
   } else if (m.type === 'title'){
@@ -679,6 +691,11 @@ function beamerRender(){
     h = head(m.title) + `<div class="bbody" id="standbody"></div>`;
   } else if (m.type === 'video'){
     h = `<div class="bbody" id="vidbody" style="padding:0"></div>`;
+  } else if (m.type === 'app'){
+    h = head(m.tag || 'Info') + `<div class="bbody"><div class="appwrap">${m.image ? `<div class="appphone"><img src="${esc(src(m.image))}" alt=""></div>` : ''}<div class="apptext">
+      <div class="kicker">${esc(m.sub || '')}</div><h1 class="big">${esc(m.title || '')}</h1>
+      <ul class="applist">${(m.points || []).filter(Boolean).map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+      ${m.thanks ? `<div class="appthanks"><span>Danke!</span><div>${esc(m.thanks)}</div></div>` : ''}</div></div></div>`;
   } else if (m.type === 'stats'){
     h = head(m.sub || 'Statistik') + `<div class="bbody" id="statbody"></div>`;
   } else if (m.type === 'dates'){
@@ -804,7 +821,7 @@ function renderTasks(m, force){
   const wa = m.phone ? 'https://wa.me/' + String(m.phone).replace(/\D/g,'').replace(/^0/,'43') + '?text=' + encodeURIComponent('Hallo Fabian, ich kann bei der Jugendleitung mithelfen, und zwar bei: ') : '';
   // Reihenfolge und Zeitplan aller Kacheln
   let t = 0; const sched = [];
-  const cols = groups.map((g, gi) => { const list = [...(g.items||[]).filter(it => !it.done), ...(g.items||[]).filter(it => it.done)];
+  const cols = groups.map((g, gi) => { const list = (g.items||[]).filter(it => !it.done);
     const html = list.map(it => { const d = t; t += TILE_MS; sched.push({d, it});
       return `<div class="tile ${animate ? 'fly' : 'still'} ${it.done ? 'done' : ''} ${cta && it.help ? 'help' : ''} ${cta && anyHelp && !it.help && !it.done ? 'dim' : ''}" style="animation-delay:${animate ? d : 0}ms">${it.done?'<i class="th">in guten Händen ✓</i>':(it.h?`<i class="th">ca. ${fmt(it.h)} h</i>`:'')}${esc(it.t)}${it.note?`<small>${esc(it.note)}</small>`:''}</div>`; }).join('');
     t += COL_PAUSE; return `<div class="tcol"><div class="tgname">${esc(g.name)}</div>${shown ? html : ''}</div>`; });
@@ -812,7 +829,9 @@ function renderTasks(m, force){
   el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub || '')}</div><h1 class="big">${esc(m.title)}</h1></div>
     <div style="display:flex;gap:46px"><div class="tcount"><b id="cntH">${shown && !animate ? '~' + fmt(Math.round(totH/10)*10) : 0}</b><span>Std. pro Jahr</span><em id="cntW">${shown && !animate ? '≈ ' + fmt(Math.round(totH/46)) + ' Std. pro Woche · Schätzung' : 'Schätzung'}</em></div><div class="tcount"><b id="cntN">${shown && !animate ? totN : 0}</b><span>Aufgaben</span>${anyDone?`<em>+ ${groups.reduce((x, g) => x + (g.items||[]).filter(it => it.done).length, 0)}× bereits in guten Händen</em>`:''}</div></div></div>
     <div class="tgrid">${cols.join('')}</div>
+    ${shown && anyDone ? `<div class="tdone ${animate ? 'fly' : ''}" style="animation-delay:${animate ? t : 0}ms"><span class="tdl">In guten Händen ✓</span>${groups.flatMap(g => (g.items||[]).filter(it => it.done)).map(it => `<span class="tdc"><b>${esc(it.t)}</b>${it.note ? ` – ${esc(it.note)}` : ''}</span>`).join('')}</div>` : ''}
     ${cta ? `<div class="cta">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Schon ein Thema hilft!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}`;
+  if (shown){ fitTasks(el, m); if (document.fonts && !B.tfFontsDone){ document.fonts.ready.then(() => { B.tfFontsDone = true; B.tfKey = null; const e2 = $('#taskbody'); if (e2) fitTasks(e2, m); }); } }
   if (cta && wa && window.QRCode) new QRCode($('#ctaqr'), {text: wa, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
   if (animate){
     // Zielwerte steigen mit jeder Kachel, die Anzeige zählt gleichmäßig hinterher
@@ -828,6 +847,17 @@ function renderTasks(m, force){
     };
     requestAnimationFrame(run);
   }
+}
+function fitTasks(el, m){
+  const key = m.id + ':' + JSON.stringify(m.groups || []).length;
+  if (B.tfKey === key){ el.style.setProperty('--tf', B.tf); return; }
+  const fr = $('#bframe').getBoundingClientRect(), sc = fr.height / 1080, limit = fr.bottom - 52 * sc;
+  const g = el.querySelector('.tgrid'); if (!g) return; const dn = el.querySelector('.tdone');
+  const fits = f => { el.style.setProperty('--tf', f); return Math.max(g.getBoundingClientRect().bottom, dn ? dn.getBoundingClientRect().bottom : 0) <= limit && g.scrollWidth <= g.clientWidth + 2; };
+  el.classList.add('fitting');
+  let lo = 0.7, hi = 2.4;
+  for (let i = 0; i < 14; i++){ const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+  B.tfKey = key; B.tf = lo.toFixed(3); el.style.setProperty('--tf', B.tf); void el.offsetHeight; el.classList.remove('fitting');
 }
 /* --- Video --- */
 function renderVideo(m){
@@ -913,7 +943,7 @@ function renderPacks(m, force){
   if (B.packRv && B.packRv.id === key && B.packRv.rv === rv && el.dataset.sig === sig) return;
   B.packRv = {id:key, rv}; el.dataset.sig = sig;
   const animate = shown && prevRv < 1, packs = m.packs || [], keep = m.keep, wa = waLink(m);
-  const card = (p, i, isKeep) => `<div class="pk ${isKeep?'keep':''} ${shown?'open':''} ${animate?'anim':''}" style="transition-delay:0ms">
+  const card = (p, i, isKeep) => `<div class="pk ${isKeep?'keep':''} ${shown?'open':''} ${animate?'anim':''}" style="transition-delay:${animate ? i * 3000 : 0}ms">
       <div class="pkin"><div class="pkback">${crest()}<span>${esc(p.name)}</span></div>
       <div class="pkfront"><div class="pkhead"><span class="pki">${esc(p.icon||'')}</span><b>${esc(p.name)}</b></div>
         <ul>${(p.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
@@ -1232,7 +1262,7 @@ function nextLabel(m, st){
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return ' Glücksrad drehen';
   if (m.type === 'stats'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['▶ Zahlen zeigen', m.cmp && m.cmp.a ? '▶ Vergleich zeigen' : '▶ Platzierungen zeigen','▶ Saisonverlauf zeigen'][rv]; }
   if (m.type === 'dates'){ const rv = Number(st.reveal || 0), it = m.items || []; if (rv < it.length) return '▶ Termin: ' + (it[rv].what || it[rv].month || rv + 1); if (rv === it.length) return '▶ Übersicht aller Termine'; }
-  if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete öffnen'; }
+  if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete nacheinander öffnen (alle 3 s)'; }
   if (m.type === 'tasks'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Aufgaben einfliegen lassen'; if (rv === 1) return ' Alle Aufgaben sofort zeigen'; }
   if (m.type === 'ceremony'){ const rv = Number(st.reveal || 0); if (rv < 3) return [' Platz 3 zeigen',' Platz 2 zeigen',' Platz 1 zeigen'][rv]; }
   return nextPageLabel(m);
@@ -1361,6 +1391,7 @@ function newModule(t){
   if (t==='whois') return {id, type:t, title:'Wer ist das?', questions:[{image:'', text:'Wer ist das?', options:['','','',''], correct:0, limit:20}]};
   if (t==='estimate') return {id, type:t, title:'Schätzfrage', questions:[{text:'', answer:0, unit:'', limit:20}]};
   if (t==='standings') return {id, type:t, title:'Zwischenstand', teams:false, top:10, mark:0};
+  if (t==='app') return {id, type:t, tag:'Info', title:'Titel', sub:'', points:[], thanks:'', image:''};
   if (t==='video') return {id, type:t, title:'Video', sub:'', src:''};
   if (t==='stats') return {id, type:t, title:'Unser Jahr in Zahlen', sub:'', counters:[{n:0,l:'Turniere'},{n:0,l:'Spiele'},{n:0,l:'Tore'}], medals:[{place:1,n:0},{place:2,n:0},{place:3,n:0}], medalNote:'', phases:[]};
   if (t==='dates') return {id, type:t, title:'Termine 2027', sub:'Save the date', items:[{month:'', when:'', what:'', note:''}]};
@@ -1384,6 +1415,7 @@ function editModule(m){
       <label class="lbl">Fotos (bis zu 4)</label><div id="ph"></div>`;
   if (QTYPES.includes(m.type)) f = inp('title','Titel',m.title) + `<div id="qs"></div><button class="btn" id="addq" style="margin-top:12px;width:100%">＋ Frage hinzufügen</button>`;
   if (m.type==='standings') f = inp('title','Titel',m.title) + `<div class="row2"><div><label class="lbl">Wie viele Familien zeigen?</label><input type="number" data-n="top" min="3" max="10" value="${m.top||10}"></div><div><label class="lbl">Davon markieren (Glücksrad)</label><input type="number" data-n0="mark" min="0" max="8" value="${m.mark||0}"></div></div>` + `<label class="lbl"><input type="checkbox" data-c="teams" ${m.teams?'checked':''} style="width:auto;margin-right:8px">Mannschafts-Wertung anzeigen</label>`;
+  if (m.type==='app') f = inp('tag','Etikett oben rechts',m.tag) + inp('sub','Zeile darüber (gold)',m.sub) + inp('title','Titel',m.title) + `<label class="lbl">Punkte (einer pro Zeile)</label><textarea data-l="points" rows="4">${esc((m.points||[]).join('\n'))}</textarea>` + inp('thanks','Dank (gelber Kasten)',m.thanks) + inp('image','Bild-Datei',m.image);
   if (m.type==='video') f = inp('title','Titel (nur für die Regie)',m.title) + inp('sub','Zeile darüber (gold)',m.sub) + inp('src','Video-Datei bzw. Link (z. B. u11.mp4)',m.src);
   if (m.type==='stats') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (z. B. U9)',m.sub) +
      `<label class="lbl">Zahlen (eine pro Zeile: Zahl | Text)</label><textarea data-sc="counters" rows="3">${esc((m.counters||[]).map(c=>c.n+' | '+c.l).join('\n'))}</textarea>
