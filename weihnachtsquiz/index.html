@@ -542,7 +542,7 @@ async function pollBoard(onChange){
 }
 
 /* ====== Wertung ====== */
-// Quiz & Wer ist das?: richtig = 100 bis 50 Tore je nach Tempo · Schätzen: die 10 nächsten Tipps = 100/90/…/10 Tore
+// Quiz & Wer ist das?: richtig = 100 bis 50 Tore je nach Tempo · Schätzen: alle Tipps bekommen Tore, der nächste 100, der weiteste 10, dazwischen gleichmäßig nach Platz
 function scoreAll(){
   const P = prog(), revealed = new Set(S.state.revealed || []);
   const pl = {}; S.board.players.forEach(p => pl[p.id] = {id:p.id, name:p.name, team:p.team||'', goals:0, ms:0, hits:0});
@@ -576,7 +576,8 @@ function estRank(list, q){
   const s = list.map(a => ({p:a.p, v:Number(a.a.v), ms:a.ms, d:Math.abs(Number(a.a.v) - target)})).filter(x => isFinite(x.v))
     .sort((a,b) => a.d - b.d || a.ms - b.ms);
   let place = 0, last = null;
-  s.forEach((x,i) => { if (x.d !== last){ place = i + 1; last = x.d; } x.place = place; x.g = place <= 10 ? 110 - 10 * place : 0; });
+  s.forEach((x,i) => { if (x.d !== last){ place = i + 1; last = x.d; } x.place = place; });
+  const N = s.length; s.forEach(x => { x.g = N <= 1 ? 100 : Math.round(100 - 90 * (x.place - 1) / (N - 1)); });
   return s;
 }
 function teamScores(arr){
@@ -697,7 +698,7 @@ function renderQuestion(m){
   if (!q) return `<h1 class="big">${esc(m.title)}</h1>`;
   const phase = st.phase || 'intro', rev = phase === 'reveal';
   const n = m.questions.length;
-  const kick = `<div class="kicker">Frage ${qi+1} von ${n}${m.type==='estimate'?' · die 10 besten Tipps treffen':' · je schneller, desto mehr Tore'}</div>`;
+  const kick = `<div class="kicker">Frage ${qi+1} von ${n}${m.type==='estimate'?' · je näher dran, desto mehr Tore':' · je schneller, desto mehr Tore'}</div>`;
   const live = phase === 'closed'
     ? `<div class="livebar"><span class="pill">Abfrage gestoppt</span><div style="flex:1"></div><div class="count"><span id="acount">0</span> von <span id="pcount2">0</span> Familien haben abgestimmt</div></div>`
     : `<div class="livebar"><div class="timer" id="tmr"><i></i></div><div class="count"><span id="acount">0</span> von <span id="pcount2">0</span> Familien haben abgestimmt</div></div>`;
@@ -758,12 +759,12 @@ function estimateView(q, ans){
   const X = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + '%';
   // gleiche/nahe Tipps übereinander stapeln
   const lanes = {}; const dots = r.slice().sort((a,b)=>a.v-b.v).map((x,i)=>{ const k = Math.round((x.v - lo) / (hi - lo) * 60); lanes[k] = (lanes[k]||0) + 1;
-    return `<div class="edot ${x.place<=10?'near':''}" style="left:${X(x.v)};bottom:${(lanes[k]-1)*34}px;animation-delay:${400 + i*60}ms"></div>`; }).join('');
-  const minV = Math.min(...r.map(x=>x.v)), maxV = Math.max(...r.map(x=>x.v)), near = r.filter(x=>x.place<=10).length;
+    return `<div class="edot ${x.place<=3?'near':''}" style="left:${X(x.v)};bottom:${(lanes[k]-1)*34}px;animation-delay:${400 + i*60}ms"></div>`; }).join('');
+  const minV = Math.min(...r.map(x=>x.v)), maxV = Math.max(...r.map(x=>x.v)), near = r.filter(x=>x.place<=3).length;
   return `<div class="eline"><div class="eaxis"></div>${dots}
       <div class="etarget" style="left:${X(q.answer)}"></div>
       <div class="etick" style="left:${X(minV)}">${fmt(minV)}<small>niedrigster Tipp</small></div><div class="etick" style="left:${X(maxV)}">${fmt(maxV)}<small>höchster Tipp</small></div></div>
-    <div class="elegend"><span><i class="edot near" style="position:static;display:inline-block;animation:none"></i> die ${near} nächsten Tipps bekommen Tore</span><span><i class="edot" style="position:static;display:inline-block;animation:none"></i> weitere Tipps</span><span>${r.length} Tipps insgesamt</span></div>`;
+    <div class="elegend"><span><i class="edot near" style="position:static;display:inline-block;animation:none"></i> die ${near} besten Tipps</span><span><i class="edot" style="position:static;display:inline-block;animation:none"></i> alle anderen – auch sie bekommen Tore, je näher desto mehr</span><span>${r.length} Tipps insgesamt</span></div>`;
 }
 function renderStandings(m){
   const el = $('#standbody'); if (!el) return;
