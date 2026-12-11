@@ -1004,7 +1004,7 @@ function renderPacks(m, force){
       <div class="pkfront"><div class="pkhead"><span class="pki">${esc(p.icon||'')}</span><b>${esc(p.name)}</b></div>
         <ul>${(p.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
         <div class="pkh">ca. ${fmt(p.h||0)} h<small>pro Jahr · ≈ ${fmt(Math.max(1, Math.round((p.h||0)/12)))} h im Monat</small></div>
-        ${isKeep ? '<div class="pkband grey">bleibt bei der Jugendleitung</div>' : (p.owner ? `<div class="pkband ok">✓ übernommen von ${esc(p.owner)}</div>` : '<div class="pkband">Unterstützung gesucht</div>')}</div></div></div>`;
+        ${isKeep ? '<div class="pkband grey">bleibt bei der Jugendleitung</div>' : (p.owner ? `<div class="pkband ok">${/^\s*(vergeben|✓|x)\s*$/i.test(p.owner) ? '✓ Vergeben' : '✓ übernommen von ' + esc(p.owner)}</div>` : '<div class="pkband">Unterstützung gesucht</div>')}</div></div></div>`;
   el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub||'')}</div><h1 class="big">${esc(m.title)}</h1></div>
       ${cta ? `<div class="cta pkcta">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Such dir dein Paket aus!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}</div>
     <div class="pkgrid ${packs.length % 4 === 3 ? 'lastwide' : ''}">${packs.map((p,i)=>card(p,i,false)).join('')}${keep ? `<div class="pkkeepwrap">${card(keep, packs.length, true)}</div>` : ''}</div>`;
