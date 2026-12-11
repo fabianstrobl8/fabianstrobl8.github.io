@@ -849,7 +849,8 @@ function fitTasks(el, m){
   if (B.tfKey === key){ el.style.setProperty('--tf', B.tf); return; }
   const fr = $('#bframe').getBoundingClientRect(), sc = fr.height / 1080, limit = fr.bottom - 52 * sc;
   const g = el.querySelector('.tgrid'); if (!g) return; const dn = el.querySelector('.tdone');
-  const fits = f => { el.style.setProperty('--tf', f); return Math.max(g.getBoundingClientRect().bottom, dn ? dn.getBoundingClientRect().bottom : 0) <= limit && g.scrollWidth <= g.clientWidth + 2; };
+  const stg = $('#bstage'), bot = x => { let y = x.offsetHeight, n = x; while (n && n !== stg){ y += n.offsetTop; n = n.offsetParent; } return y; };
+  const fits = f => { el.style.setProperty('--tf', f); return Math.max(bot(g), dn ? bot(dn) : 0) <= 1080 - 52 && g.scrollWidth <= g.clientWidth + 2; };
   el.classList.add('fitting');
   let lo = 0.7, hi = 2.4;
   for (let i = 0; i < 14; i++){ const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
