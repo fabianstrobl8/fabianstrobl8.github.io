@@ -218,6 +218,16 @@ body.reading .prd{display:block}body.reading .pbtns,body.reading #ebtn{opacity:.
 #datebody{justify-content:flex-start;padding-top:40px}
 .tdone{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:calc(14px * var(--tf,1));align-items:stretch;margin-top:calc(12px * var(--tf,1));padding:calc(10px * var(--tf,1)) calc(14px * var(--tf,1));border-radius:14px;background:rgba(47,191,113,.08);border:2px solid rgba(47,191,113,.45)}
 .fitting, .fitting *{transition:none!important}
+.audwrap{display:grid;grid-template-columns:auto 1fr;gap:110px;align-items:center;height:100%;padding-left:90px}
+.audmic{position:relative;width:300px;height:300px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 20px 70px rgba(200,16,46,.5)}
+.audmic i{position:absolute;inset:0;border-radius:50%;border:4px solid var(--red);animation:audring 2.4s ease-out infinite}.audmic i+i{animation-delay:1.2s}
+@keyframes audring{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
+.audnote{font-size:40px;color:#d8d5cf;margin-top:10px}
+.audbars{display:flex;align-items:center;gap:10px;height:120px;margin-top:46px}
+.audbars b{flex:1;max-width:22px;height:18%;border-radius:8px;background:var(--gold);opacity:.55}
+.audbars.on b{animation:audbar ease-in-out infinite alternate;opacity:1}
+@keyframes audbar{from{height:15%}to{height:100%}}
+.audprog{margin-top:30px;height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}.audprog i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s linear}
 .appwrap{display:grid;grid-template-columns:auto 1fr;gap:90px;align-items:center;height:100%}
 .appphone{width:400px;aspect-ratio:1179/2304;border-radius:46px;overflow:hidden;border:10px solid #1c1c20;box-shadow:0 0 0 2px #3a3a40,0 30px 80px rgba(0,0,0,.6);background:#f4f2ef}
 .appphone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
@@ -496,7 +506,7 @@ const LS = k => 'fcuq_' + EVENT + '_' + k;
 const TYPES = {
   title:{n:'Titel / Text', i:''}, join:{n:'Anmeldung (QR-Code)', i:''}, team:{n:'Mannschaft', i:''},
   quiz:{n:'Quizrunde', i:''}, whois:{n:'Wer ist das?', i:''}, estimate:{n:'Schätzfragen', i:''},
-  standings:{n:'Zwischenstand', i:''}, ceremony:{n:'Siegerehrung (3–2–1)', i:''}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:''}, packs:{n:'Pakete zum Mitnehmen', i:''}, dates:{n:'Terminankündigung', i:''}, stats:{n:'Statistik (Jahr in Zahlen)', i:''}, video:{n:'Video', i:''}, app:{n:'Info mit Bild (z. B. Vereins-App)', i:''}, wheel:{n:'Glücksrad-Finale', i:''}
+  standings:{n:'Zwischenstand', i:''}, ceremony:{n:'Siegerehrung (3–2–1)', i:''}, tasks:{n:'Aufgaben-Wand (Mithilfe)', i:''}, packs:{n:'Pakete zum Mitnehmen', i:''}, dates:{n:'Terminankündigung', i:''}, stats:{n:'Statistik (Jahr in Zahlen)', i:''}, video:{n:'Video', i:''}, audio:{n:'Sprachnachricht', i:''}, app:{n:'Info mit Bild (z. B. Vereins-App)', i:''}, wheel:{n:'Glücksrad-Finale', i:''}
 };
 const QTYPES = ['quiz','whois','estimate'];
 const LET = ['A','B','C','D','E','F'];
@@ -698,6 +708,13 @@ function beamerRender(){
     h = head(m.title) + `<div class="bbody" id="standbody"></div>`;
   } else if (m.type === 'video'){
     h = `<div class="bbody" id="vidbody" style="padding:0"></div>`;
+  } else if (m.type === 'audio'){
+    h = head(m.tag || 'Sprachnachricht') + `<div class="bbody" id="audbody"><div class="audwrap">
+      <div class="audmic"><i></i><i></i><svg viewBox="0 0 24 24" width="150" height="150" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg></div>
+      <div class="audtext"><div class="kicker">${esc(m.sub || '')}</div><h1 class="mega" style="font-size:118px">${esc(m.title || '')}</h1>${m.note ? `<div class="audnote">${esc(m.note)}</div>` : ''}
+        <div class="audbars" id="audbars">${Array.from({length:28}, (_, i) => `<b style="animation-delay:${(i*97)%900}ms;animation-duration:${700 + (i*53)%500}ms"></b>`).join('')}</div>
+        <div class="audprog"><i id="audprog"></i></div></div></div>
+      <audio id="vid" src="${esc(src(m.src || ''))}" preload="auto"></audio><div class="vidhint hide" id="vidhint">Für Ton einmal auf die Leinwand klicken</div></div>`;
   } else if (m.type === 'app'){
     h = head(m.tag || 'Info') + `<div class="bbody"><div class="appwrap">${m.image ? `<div class="appphone"><img src="${esc(src(m.image))}" alt=""></div>` : ''}<div class="apptext">
       <div class="kicker">${esc(m.sub || '')}</div><h1 class="big">${esc(m.title || '')}</h1>
@@ -790,6 +807,7 @@ function beamerLive(force){
   if (m.type === 'dates') renderDates(m);
   if (m.type === 'stats') renderStats(m);
   if (m.type === 'video') renderVideo(m);
+  if (m.type === 'audio') renderAudio(m);
   if (m.type === 'wheel') renderWheel(m, false);
 }
 function estimateView(q, ans){
@@ -892,6 +910,15 @@ function renderVideo(m){
   }
   el.innerHTML = `<video id="vid" src="${esc(src(m.src||''))}" playsinline preload="auto"></video><div class="vidhint hide" id="vidhint">Für Ton einmal auf die Leinwand klicken</div>`;
   const v = $('#vid'), hint = $('#vidhint');
+  B.vcInit = false; applyAV();
+  v.play().catch(() => { v._auto = true; v.muted = true; v.play().catch(()=>{}); hint.classList.remove('hide'); });
+  document.addEventListener('click', () => { if (v._auto){ v._auto = false; v.muted = !!S.state.muted; hint.classList.add('hide'); } }, {once:true});
+}
+function renderAudio(m){
+  const v = $('#vid'), hint = $('#vidhint'); if (!v) return;
+  const bars = $('#audbars'), pr = $('#audprog');
+  const upd = () => { bars && bars.classList.toggle('on', !v.paused && !v.ended); if (pr && v.duration) pr.style.width = (100 * v.currentTime / v.duration).toFixed(1) + '%'; };
+  ['play','pause','ended','timeupdate'].forEach(ev => v.addEventListener(ev, upd));
   B.vcInit = false; applyAV();
   v.play().catch(() => { v._auto = true; v.muted = true; v.play().catch(()=>{}); hint.classList.remove('hide'); });
   document.addEventListener('click', () => { if (v._auto){ v._auto = false; v.muted = !!S.state.muted; hint.classList.add('hide'); } }, {once:true});
@@ -1417,6 +1444,7 @@ function newModule(t){
   if (t==='estimate') return {id, type:t, title:'Schätzfrage', questions:[{text:'', answer:0, unit:'', limit:20}]};
   if (t==='standings') return {id, type:t, title:'Zwischenstand', teams:false, top:10, mark:0};
   if (t==='app') return {id, type:t, tag:'Info', title:'Titel', sub:'', points:[], thanks:'', image:''};
+  if (t==='audio') return {id, type:t, tag:'Sprachnachricht', sub:'', title:'Name', note:'', src:''};
   if (t==='video') return {id, type:t, title:'Video', sub:'', src:''};
   if (t==='stats') return {id, type:t, title:'Unser Jahr in Zahlen', sub:'', counters:[{n:0,l:'Turniere'},{n:0,l:'Spiele'},{n:0,l:'Tore'}], medals:[{place:1,n:0},{place:2,n:0},{place:3,n:0}], medalNote:'', phases:[]};
   if (t==='dates') return {id, type:t, title:'Termine 2027', sub:'Save the date', items:[{month:'', when:'', what:'', note:''}]};
@@ -1441,6 +1469,7 @@ function editModule(m){
   if (QTYPES.includes(m.type)) f = inp('title','Titel',m.title) + `<div id="qs"></div><button class="btn" id="addq" style="margin-top:12px;width:100%">＋ Frage hinzufügen</button>`;
   if (m.type==='standings') f = inp('title','Titel',m.title) + `<div class="row2"><div><label class="lbl">Wie viele Familien zeigen?</label><input type="number" data-n="top" min="3" max="10" value="${m.top||10}"></div><div><label class="lbl">Davon markieren (Glücksrad)</label><input type="number" data-n0="mark" min="0" max="8" value="${m.mark||0}"></div></div>` + `<label class="lbl"><input type="checkbox" data-c="teams" ${m.teams?'checked':''} style="width:auto;margin-right:8px">Mannschafts-Wertung anzeigen</label>`;
   if (m.type==='app') f = inp('tag','Etikett oben rechts',m.tag) + inp('sub','Zeile darüber (gold)',m.sub) + inp('title','Titel',m.title) + `<label class="lbl">Punkte (einer pro Zeile)</label><textarea data-l="points" rows="4">${esc((m.points||[]).join('\n'))}</textarea>` + inp('thanks','Dank (gelber Kasten)',m.thanks) + inp('image','Bild-Datei',m.image);
+  if (m.type==='audio') f = inp('tag','Etikett oben rechts',m.tag) + inp('sub','Zeile darüber (gold)',m.sub) + inp('title','Name',m.title) + inp('note','Zeile darunter',m.note) + inp('src','Audio-Datei',m.src);
   if (m.type==='video') f = inp('title','Titel (nur für die Regie)',m.title) + inp('sub','Zeile darüber (gold)',m.sub) + inp('src','Video-Datei bzw. Link (z. B. u11.mp4)',m.src);
   if (m.type==='stats') f = inp('title','Titel',m.title) + inp('sub','Zeile darüber (z. B. U9)',m.sub) +
      `<label class="lbl">Zahlen (eine pro Zeile: Zahl | Text)</label><textarea data-sc="counters" rows="3">${esc((m.counters||[]).map(c=>c.n+' | '+c.l).join('\n'))}</textarea>
