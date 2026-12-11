@@ -216,18 +216,14 @@ body.reading .prd{display:block}body.reading .pbtns,body.reading #ebtn{opacity:.
 .tcol.pending .tgname{opacity:.35}
 #taskbody{justify-content:flex-start;padding-top:20px}
 #datebody{justify-content:flex-start;padding-top:40px}
-.tdone{display:flex;flex-wrap:wrap;gap:calc(8px * var(--tf,1)) calc(10px * var(--tf,1));align-items:center;margin-top:calc(10px * var(--tf,1));font-size:calc(16px * var(--tf,1))}
+.tdone{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:calc(14px * var(--tf,1));align-items:stretch;margin-top:calc(12px * var(--tf,1));padding:calc(10px * var(--tf,1)) calc(14px * var(--tf,1));border-radius:14px;background:rgba(47,191,113,.08);border:2px solid rgba(47,191,113,.45)}
 .fitting, .fitting *{transition:none!important}
-.appwrap{display:grid;grid-template-columns:auto 1fr;gap:90px;align-items:center;height:100%}
-.appphone{width:400px;aspect-ratio:1179/2304;border-radius:46px;overflow:hidden;border:10px solid #1c1c20;box-shadow:0 0 0 2px #3a3a40,0 30px 80px rgba(0,0,0,.6);background:#f4f2ef}
-.appphone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.applist{margin:34px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:20px;font-size:40px;line-height:1.2}
-.applist li{position:relative;padding-left:46px}.applist li::before{content:"";position:absolute;left:0;top:.38em;width:22px;height:22px;border-radius:6px;background:var(--red)}
-.appthanks{margin-top:44px;display:flex;align-items:center;gap:26px;background:linear-gradient(90deg,#3a2f12,#1f1b10);border:2px solid var(--gold);border-radius:20px;padding:24px 30px;font-size:34px;line-height:1.25}
-.appthanks span{font-family:"Barlow Condensed";font-weight:800;font-size:58px;color:var(--gold);text-transform:uppercase}
 .tdone.fly{animation:flyin 1.8s cubic-bezier(.2,.8,.3,1.1) both}
-.tdone .tdl{font-family:"Barlow Condensed";font-weight:800;color:var(--grn);text-transform:uppercase;letter-spacing:.06em;font-size:calc(20px * var(--tf,1))}
-.tdone .tdc{border:2px dashed rgba(255,255,255,.28);border-radius:10px;padding:calc(4px * var(--tf,1)) calc(10px * var(--tf,1));color:#c9c6bf}.tdone .tdc b{color:#e8e5df;font-weight:600}
+.tdone .tdl{display:flex;align-items:center;gap:calc(10px * var(--tf,1));font-family:"Barlow Condensed";font-weight:800;color:var(--grn);text-transform:uppercase;letter-spacing:.05em;font-size:calc(21px * var(--tf,1));line-height:1.05;padding-right:calc(6px * var(--tf,1))}
+.tdone .tdl i{font-style:normal;display:grid;place-items:center;width:calc(36px * var(--tf,1));height:calc(36px * var(--tf,1));border-radius:50%;background:var(--grn);color:#08140d;font-size:calc(22px * var(--tf,1))}
+.tdone .tdc{background:rgba(255,255,255,.04);border-radius:10px;padding:calc(6px * var(--tf,1)) calc(12px * var(--tf,1));display:flex;flex-direction:column;justify-content:center;min-width:0}
+.tdone .tdc b{font-size:calc(18px * var(--tf,1));font-weight:600;color:#ecE9e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdone .tdc small{font-size:calc(14px * var(--tf,1));color:#a9a6a0;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.done{background:transparent;border:2px dashed rgba(255,255,255,.28);color:#d9d6d0}
 .tile.done .th{color:var(--grn)}
 .tile.done small{color:#9a978f}
@@ -829,7 +825,7 @@ function renderTasks(m, force){
   el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub || '')}</div><h1 class="big">${esc(m.title)}</h1></div>
     <div style="display:flex;gap:46px"><div class="tcount"><b id="cntH">${shown && !animate ? '~' + fmt(Math.round(totH/10)*10) : 0}</b><span>Std. pro Jahr</span><em id="cntW">${shown && !animate ? '≈ ' + fmt(Math.round(totH/46)) + ' Std. pro Woche · Schätzung' : 'Schätzung'}</em></div><div class="tcount"><b id="cntN">${shown && !animate ? totN : 0}</b><span>Aufgaben</span>${anyDone?`<em>+ ${groups.reduce((x, g) => x + (g.items||[]).filter(it => it.done).length, 0)}× bereits in guten Händen</em>`:''}</div></div></div>
     <div class="tgrid">${cols.join('')}</div>
-    ${shown && anyDone ? `<div class="tdone ${animate ? 'fly' : ''}" style="animation-delay:${animate ? t : 0}ms"><span class="tdl">In guten Händen ✓</span>${groups.flatMap(g => (g.items||[]).filter(it => it.done)).map(it => `<span class="tdc"><b>${esc(it.t)}</b>${it.note ? ` – ${esc(it.note)}` : ''}</span>`).join('')}</div>` : ''}
+    ${shown && anyDone ? `<div class="tdone ${animate ? 'fly' : ''}" style="animation-delay:${animate ? t : 0}ms"><div class="tdl"><i>✓</i>In guten<br>Händen</div>${groups.flatMap(g => (g.items||[]).filter(it => it.done)).map(it => `<div class="tdc"><b>${esc(it.t)}</b>${it.note ? `<small>${esc(it.note)}</small>` : ''}</div>`).join('')}</div>` : ''}
     ${cta ? `<div class="cta">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Schon ein Thema hilft!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}`;
   if (shown){ fitTasks(el, m); if (document.fonts && !B.tfFontsDone){ document.fonts.ready.then(() => { B.tfFontsDone = true; B.tfKey = null; const e2 = $('#taskbody'); if (e2) fitTasks(e2, m); }); } }
   if (cta && wa && window.QRCode) new QRCode($('#ctaqr'), {text: wa, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
