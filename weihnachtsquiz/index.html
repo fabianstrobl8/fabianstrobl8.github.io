@@ -709,7 +709,7 @@ function renderQuestion(m){
   const opts = `<div class="opts ${rev?'rev':''} ${q.options.length > 4 ? 'five' : ''}">${q.options.map((o,i)=>`<div class="opt o${i} ${rev && isRight(q, i)?'ok':''} ${rev && st.spotShown && Number(q.spot) === i && q.spot !== '' && q.spot != null ? 'spot' : ''}"><span class="sym">${LET[i]}</span><span>${esc(o)}</span>${rev && st.spotShown && Number(q.spot) === i && q.spot !== '' && q.spot != null ? `<span class="spottag">${esc(q.spotLabel || 'Hauptsponsor')}</span>` : ''}${rev?`<span class="pc" id="pc${i}"></span><i class="bar" id="bar${i}" style="width:0"></i>`:''}</div>`).join('')}</div>`;
   const goal = rev ? `<div class="goalbox">${goalSvg()}</div>` : '';
   if (m.type === 'whois'){
-    return `<div class="whois"><div class="whoimg">${q.image?`<img id="whoimg" src="${esc(src(q.image))}" alt="" style="${rev?'':'transform:scale(3.2);filter:blur(22px)'}">`:'<div class="ph">?</div>'}</div>
+    return `<div class="whois"><div class="whoimg">${q.image?`<img id="whoimg" src="${esc(src(q.image))}" alt="" style="object-position:${esc(q.focus||'50% 12%')};transform-origin:${esc(q.focus||'50% 12%')};${(phase==='intro'||phase==='open')?'transform:scale(2.2);filter:blur(18px)':''}">`:'<div class="ph">?</div>'}</div>
       <div>${kick}<h1 class="qtext" style="font-size:51.3px">${esc(q.text||'Wer ist das?')}</h1>${phase==='intro'?'':opts}${rev?`<div class="scorers" id="scorers"></div>`:(phase==='intro'?'':live)}</div></div>${goal}`;
   }
   return `${goal}${kick}<h1 class="qtext">${esc(q.text)}</h1>${phase==='intro'?'':opts}${rev && q.explain && (q.spot == null || q.spot === '' || st.spotShown)?`<div class="explain">${esc(q.explain)}</div>`:''}${rev?`<div class="scorers" id="scorers"></div>`:(phase==='intro'?'':live)}`;
@@ -975,7 +975,7 @@ function tick(){
     const t = $('#tmr i'); if (t) t.style.transform = `scaleX(${f})`;
     const pt = $('#ptmr i'); if (pt) pt.style.transform = `scaleX(${f})`;
     const img = $('#whoimg');
-    if (img && m.type === 'whois'){ const k = Math.min(1, el / lim); img.style.transform = `scale(${(3.2 - 2.2*k).toFixed(3)})`; img.style.filter = `blur(${Math.max(0, 22 - 26*k).toFixed(1)}px)`; img.style.transition = 'none'; }
+    if (img && m.type === 'whois'){ const k = Math.min(1, el / (lim * 0.6)); img.style.transform = `scale(${(2.2 - 1.2*k).toFixed(3)})`; img.style.filter = `blur(${Math.max(0, 18 - 20*k).toFixed(1)}px)`; img.style.transition = 'none'; }
   }
   requestAnimationFrame(tick);
 }
