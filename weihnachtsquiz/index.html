@@ -218,6 +218,13 @@ body.reading .prd{display:block}body.reading .pbtns,body.reading #ebtn{opacity:.
 #datebody{justify-content:flex-start;padding-top:40px}
 .tdone{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:calc(14px * var(--tf,1));align-items:stretch;margin-top:calc(12px * var(--tf,1));padding:calc(10px * var(--tf,1)) calc(14px * var(--tf,1));border-radius:14px;background:rgba(47,191,113,.08);border:2px solid rgba(47,191,113,.45)}
 .fitting, .fitting *{transition:none!important}
+.appwrap{display:grid;grid-template-columns:auto 1fr;gap:90px;align-items:center;height:100%}
+.appphone{width:400px;aspect-ratio:1179/2304;border-radius:46px;overflow:hidden;border:10px solid #1c1c20;box-shadow:0 0 0 2px #3a3a40,0 30px 80px rgba(0,0,0,.6);background:#f4f2ef}
+.appphone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.applist{margin:34px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:20px;font-size:40px;line-height:1.2}
+.applist li{position:relative;padding-left:46px}.applist li::before{content:"";position:absolute;left:0;top:.38em;width:22px;height:22px;border-radius:6px;background:var(--red)}
+.appthanks{margin-top:44px;display:flex;align-items:center;gap:26px;background:linear-gradient(90deg,#3a2f12,#1f1b10);border:2px solid var(--gold);border-radius:20px;padding:24px 30px;font-size:34px;line-height:1.25}
+.appthanks span{font-family:"Barlow Condensed";font-weight:800;font-size:58px;color:var(--gold);text-transform:uppercase}
 .tdone.fly{animation:flyin 1.8s cubic-bezier(.2,.8,.3,1.1) both}
 .tdone .tdl{display:flex;align-items:center;gap:calc(10px * var(--tf,1));font-family:"Barlow Condensed";font-weight:800;color:var(--grn);text-transform:uppercase;letter-spacing:.05em;font-size:calc(21px * var(--tf,1));line-height:1.05;padding-right:calc(6px * var(--tf,1))}
 .tdone .tdl i{font-style:normal;display:grid;place-items:center;width:calc(36px * var(--tf,1));height:calc(36px * var(--tf,1));border-radius:50%;background:var(--grn);color:#08140d;font-size:calc(22px * var(--tf,1))}
@@ -236,6 +243,8 @@ body.reading .prd{display:block}body.reading .pbtns,body.reading #ebtn{opacity:.
 .cta.pkcta{position:static;padding:14px 26px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .cta.pkcta b{font-size:38px}.cta.pkcta span{font-size:21px}
 .pkgrid{display:grid;grid-template-columns:repeat(4,1fr) .9fr;grid-template-rows:repeat(2,330px);gap:20px}
+.pkgrid.lastwide > .pk:nth-last-child(2){grid-column:span 2}
+.pkgrid.lastwide > .pk:nth-last-child(2) ul{columns:2;column-gap:28px}
 .pkkeepwrap{grid-column:5;grid-row:1 / span 2;display:flex}
 .pk{perspective:1600px}
 .pkkeepwrap .pk{flex:1}
@@ -251,13 +260,13 @@ body.reading .prd{display:block}body.reading .pbtns,body.reading #ebtn{opacity:.
 .pk.keep .pkfront{background:#2a2a30;color:#ddd}
 .pkhead{display:flex;align-items:center;gap:12px}
 .pki{font-size:40px;line-height:1;flex:none}
-.pkhead b{font-family:"Barlow Condensed";font-weight:800;font-size:27px;line-height:1.02;text-transform:uppercase;overflow-wrap:anywhere;hyphens:auto}
-.pkfront ul{margin:10px 0 0;padding-left:22px;font-size:18px;line-height:1.22;flex:1;overflow:hidden}
-.pk.keep .pkfront ul{font-size:17px}
+.pkhead b{font-family:"Barlow Condensed";font-weight:800;font-size:30px;line-height:1.02;text-transform:uppercase;overflow-wrap:anywhere;hyphens:auto}
+.pkfront ul{margin:calc(10px * var(--pf,1)) 0 0;padding-left:calc(22px * var(--pf,1));font-size:calc(18px * var(--pf,1));line-height:1.2;flex:1;overflow:hidden}
+.pk.keep .pkfront ul{font-size:calc(17px * var(--pf,1))}
 .pkh{font-family:"Barlow Condensed";font-weight:800;font-size:40px;color:var(--red);line-height:1}
-.pkh small{font-family:Barlow;font-weight:400;font-size:17px;color:#666;margin-left:8px}
+.pkh small{display:block;font-family:Barlow;font-weight:400;font-size:17px;color:#666;margin:2px 0 0}
 .pk.keep .pkh{color:var(--gold)}.pk.keep .pkh small{color:#aaa}
-.pkband{margin:12px -22px 0;background:var(--red);color:#fff;text-align:center;font-family:"Barlow Condensed";font-weight:800;font-size:20px;white-space:nowrap;text-transform:uppercase;letter-spacing:.08em;padding:8px}
+.pkband{margin:12px -22px 0;background:var(--red);color:#fff;text-align:center;font-family:"Barlow Condensed";font-weight:800;font-size:20px;white-space:nowrap;text-transform:uppercase;letter-spacing:.06em;padding:8px 4px}
 .pkband.ok{background:var(--grn);color:#062}
 .pkband.grey{background:#45454d;color:#ddd;font-size:19px;white-space:normal}
 .tl{position:relative;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:26px;margin-top:70px}
@@ -856,6 +865,20 @@ function fitTasks(el, m){
   for (let i = 0; i < 14; i++){ const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
   B.tfKey = key; B.tf = lo.toFixed(3); el.style.setProperty('--tf', B.tf); void el.offsetHeight; el.classList.remove('fitting');
 }
+function fitPacks(el, m){
+  const g = el.querySelector('.pkgrid'); if (!g) return;
+  const stg = $('#bstage'), top = x => { let y = 0, n = x; while (n && n !== stg){ y += n.offsetTop; n = n.offsetParent; } return y; };
+  const rowH = Math.max(300, Math.floor((1080 - 52 - top(g) - 20) / 2)); g.style.gridTemplateRows = `repeat(2, ${rowH}px)`;
+  const key = m.id + ':' + JSON.stringify([m.packs, m.keep]).length + ':' + rowH;
+  const fronts = [...el.querySelectorAll('.pkfront')];
+  if (B.pfKey === key && B.pfs && B.pfs.length === fronts.length){ fronts.forEach((fr, i) => fr.style.setProperty('--pf', B.pfs[i])); return; }
+  el.classList.add('fitting');
+  const ok = fr => { const ul = fr.querySelector('ul'); return ul.scrollHeight <= ul.clientHeight + 1 && ul.scrollWidth <= ul.clientWidth + 1 && fr.scrollHeight <= fr.clientHeight + 1; };
+  const fits = f => { fronts.forEach(fr => fr.style.setProperty('--pf', f)); return fronts.every(ok); };
+  let lo = 0.8, hi = 2.2; for (let i = 0; i < 12; i++){ const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+  const v = (Math.floor(lo * 20) / 20).toFixed(2); const pfs = fronts.map(fr => { fr.style.setProperty('--pf', v); return v; });
+  B.pfKey = key; B.pfs = pfs; void el.offsetHeight; el.classList.remove('fitting');
+}
 /* --- Video --- */
 function renderVideo(m){
   const el = $('#vidbody'); if (!el) return;
@@ -944,12 +967,13 @@ function renderPacks(m, force){
       <div class="pkin"><div class="pkback">${crest()}<span>${esc(p.name)}</span></div>
       <div class="pkfront"><div class="pkhead"><span class="pki">${esc(p.icon||'')}</span><b>${esc(p.name)}</b></div>
         <ul>${(p.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-        <div class="pkh">ca. ${fmt(p.h||0)} h<small>/ Jahr ≈ ${fmt(Math.max(1, Math.round((p.h||0)/12)))} h im Monat</small></div>
+        <div class="pkh">ca. ${fmt(p.h||0)} h<small>pro Jahr · ≈ ${fmt(Math.max(1, Math.round((p.h||0)/12)))} h im Monat</small></div>
         ${isKeep ? '<div class="pkband grey">bleibt bei der Jugendleitung</div>' : (p.owner ? `<div class="pkband ok">✓ übernommen von ${esc(p.owner)}</div>` : '<div class="pkband">Unterstützung gesucht</div>')}</div></div></div>`;
   el.innerHTML = `<div class="taskhead"><div><div class="kicker">${esc(m.sub||'')}</div><h1 class="big">${esc(m.title)}</h1></div>
       ${cta ? `<div class="cta pkcta">${wa?'<div class="ctaqr" id="ctaqr"></div>':''}<div><b>${esc(m.cta || 'Such dir dein Paket aus!')}</b><span>${esc(m.cta2 || '')}</span></div></div>` : ''}</div>
-    <div class="pkgrid">${packs.map((p,i)=>card(p,i,false)).join('')}${keep ? `<div class="pkkeepwrap">${card(keep, packs.length, true)}</div>` : ''}</div>`;
+    <div class="pkgrid ${packs.length % 4 === 3 ? 'lastwide' : ''}">${packs.map((p,i)=>card(p,i,false)).join('')}${keep ? `<div class="pkkeepwrap">${card(keep, packs.length, true)}</div>` : ''}</div>`;
   if (cta && wa && window.QRCode) new QRCode($('#ctaqr'), {text: wa, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
+  fitPacks(el, m); if (document.fonts && !B.pfFontsDone){ document.fonts.ready.then(() => { B.pfFontsDone = true; B.pfKey = null; const e2 = $('#packbody'); if (e2) fitPacks(e2, m); }); }
   if (animate){ requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.pk').forEach(x => x.classList.add('go')))); }
   else el.querySelectorAll('.pk').forEach(x => x.classList.add('go'));
 }
