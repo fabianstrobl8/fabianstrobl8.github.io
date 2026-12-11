@@ -1080,6 +1080,10 @@ async function sendAnswer(m, qi, a){
 const H = { pin: localStorage.getItem(LS('pin')), tab:'live', draft:null, edit:null, dirty:false };
 async function hostSet(state, program){
   let j;
+  if (state && (state.phase === 'intro' || state.phase === 'open') && state.moduleId && Array.isArray(state.revealed)){
+    const k = state.moduleId + ':' + Number(state.q || 0);
+    if (state.revealed.includes(k)) state = {...state, revealed: state.revealed.filter(x => x !== k)};
+  }
   try{ j = await api('/api/host', {e:EVENT, pin:H.pin, state, program}); }
   catch(e){ if (e.status === 403){ localStorage.removeItem(LS('pin')); H.pin = null; toast('PIN wurde geändert – bitte neu anmelden'); if (/regie|host/.test(location.hash)) setTimeout(hostInit, 600); else { const n = $('#navhint'); if (n){ n.style.display = ''; n.textContent = 'PIN geändert: bitte in der Regie neu anmelden'; } } } throw e; }
   S.rev = -1; await pollState(() => { if (window._onState) window._onState(); }); return j;
