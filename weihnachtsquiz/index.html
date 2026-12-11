@@ -224,6 +224,8 @@ body.reading .prd{display:block}body.reading .pbtns,body.reading #ebtn{opacity:.
 .applist{margin:34px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:20px;font-size:40px;line-height:1.2}
 .applist li{position:relative;padding-left:46px}.applist li::before{content:"";position:absolute;left:0;top:.38em;width:22px;height:22px;border-radius:6px;background:var(--red)}
 .appthanks{margin-top:44px;display:flex;align-items:center;gap:26px;background:linear-gradient(90deg,#3a2f12,#1f1b10);border:2px solid var(--gold);border-radius:20px;padding:24px 30px;font-size:34px;line-height:1.25}
+.appthanks{animation:thanksin 1.1s cubic-bezier(.2,.8,.3,1.15) both}
+@keyframes thanksin{from{opacity:0;transform:translateX(160px) scale(.9)}}
 .appthanks span{font-family:"Barlow Condensed";font-weight:800;font-size:58px;color:var(--gold);text-transform:uppercase}
 .tdone.fly{animation:flyin 1.8s cubic-bezier(.2,.8,.3,1.1) both}
 .tdone .tdl{display:flex;align-items:center;gap:calc(10px * var(--tf,1));font-family:"Barlow Condensed";font-weight:800;color:var(--grn);text-transform:uppercase;letter-spacing:.05em;font-size:calc(21px * var(--tf,1));line-height:1.05;padding-right:calc(6px * var(--tf,1))}
@@ -700,7 +702,7 @@ function beamerRender(){
     h = head(m.tag || 'Info') + `<div class="bbody"><div class="appwrap">${m.image ? `<div class="appphone"><img src="${esc(src(m.image))}" alt=""></div>` : ''}<div class="apptext">
       <div class="kicker">${esc(m.sub || '')}</div><h1 class="big">${esc(m.title || '')}</h1>
       <ul class="applist">${(m.points || []).filter(Boolean).map(p => `<li>${esc(p)}</li>`).join('')}</ul>
-      ${m.thanks ? `<div class="appthanks"><span>Danke!</span><div>${esc(m.thanks)}</div></div>` : ''}</div></div></div>`;
+      ${m.thanks && Number(S.state.reveal || 0) >= 1 ? `<div class="appthanks"><span>Danke!</span><div>${esc(m.thanks)}</div></div>` : ''}</div></div></div>`;
   } else if (m.type === 'stats'){
     h = head(m.sub || 'Statistik') + `<div class="bbody" id="statbody"></div>`;
   } else if (m.type === 'dates'){
@@ -1178,7 +1180,7 @@ function hostBack(){
   const m = curModule(), st = S.state;
   if (!m) return;
   const rv = Number(st.reveal || 0);
-  if ((m.type === 'tasks' || m.type === 'packs' || m.type === 'dates' || m.type === 'stats' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
+  if ((m.type === 'tasks' || m.type === 'packs' || m.type === 'dates' || m.type === 'stats' || m.type === 'app' || m.type === 'ceremony') && rv > 0) return hostSet({...st, reveal: rv - 1}).then(rerender);
   if (QTYPES.includes(m.type)){
     const qi = Number(st.q || 0), ph = st.phase || 'intro';
     if (ph === 'reveal' && st.spotShown) return hostSet({...st, spotShown:false}).then(rerender);
@@ -1210,6 +1212,7 @@ function hostAdvance(){
     return hostGo(1);
   }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return spinWheel();
+  if (m.type === 'app' && m.thanks && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: 1}).then(rerender);
   if (m.type === 'stats' && Number(st.reveal || 0) < 3) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'dates' && Number(st.reveal || 0) <= (m.items||[]).length) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
   if (m.type === 'packs' && Number(st.reveal || 0) < 1) return hostSet({...st, reveal: Number(st.reveal || 0) + 1}).then(rerender);
@@ -1281,6 +1284,7 @@ function nextLabel(m, st){
     if (ph==='reveal' && m.questions[qi] && m.questions[qi].spot != null && m.questions[qi].spot !== '' && !st.spotShown) return '★ ' + (m.questions[qi].options[m.questions[qi].spot] || '') + ' als ' + (m.questions[qi].spotLabel || 'Hauptsponsor') + ' hervorheben';
     return qi + 1 < (m.questions?.length||0) ? '▶ Nächste Frage' : nextPageLabel(m); }
   if (m.type === 'wheel' && !(st.wheel && st.wheel.at)) return ' Glücksrad drehen';
+  if (m.type === 'app' && m.thanks && Number(st.reveal || 0) < 1) return '▶ Danke an ' + (m.thanks.split(/\s[–-]\s/)[0] || 'Sponsor') + ' einblenden';
   if (m.type === 'stats'){ const rv = Number(st.reveal || 0); if (rv < 3) return ['▶ Zahlen zeigen', m.cmp && m.cmp.a ? '▶ Vergleich zeigen' : '▶ Platzierungen zeigen','▶ Saisonverlauf zeigen'][rv]; }
   if (m.type === 'dates'){ const rv = Number(st.reveal || 0), it = m.items || []; if (rv < it.length) return '▶ Termin: ' + (it[rv].what || it[rv].month || rv + 1); if (rv === it.length) return '▶ Übersicht aller Termine'; }
   if (m.type === 'packs'){ const rv = Number(st.reveal || 0); if (rv === 0) return '▶ Pakete nacheinander öffnen (alle 3 s)'; }
