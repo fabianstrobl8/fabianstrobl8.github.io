@@ -34,6 +34,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 #beamer{position:fixed;inset:0;overflow:hidden;background:#000}
 #bframe{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;transform-origin:50% 50%;background:radial-gradient(120% 90% at 50% 0%,#2a0a10 0%,#0d0d0f 60%)}
 #beamer .stage{position:absolute;inset:0;display:flex;flex-direction:column;padding:38px 96px 47.5px}
+#beamer:not(.quiet) .stage{inset:auto;left:0;top:0;width:calc(1920px / var(--bz));height:calc(1080px / var(--bz));zoom:var(--bz)}
+#beamer{--bz:1}
 .bhead{display:flex;align-items:center;gap:30.7px;height:76px;flex:none}
 .crest{height:71.3px;width:71.3px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-family:"Barlow Condensed";font-weight:800;font-size:24.7px;color:#fff;box-shadow:0 0 0 4.8px #fff inset;flex:none;overflow:hidden}
 .crest img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
@@ -658,6 +660,7 @@ function beamerRender(){
   const idx = P.modules.indexOf(m);
   let h = '';
   $('#beamer').classList.toggle('quiet', !!((m.type === 'title' && m.quiet) || m.type === 'video'));
+  $('#beamer').style.setProperty('--bz', ({title:1.15, join:1.15, team:1.15, standings:1.12, ceremony:1.15, wheel:1.12, quiz:1.12, whois:1.12, estimate:1.12})[m.type] || 1);
   if (m.type === 'title' && m.quiet){
     h = `<div class="memo2"><img class="kerze" src="kerze.jpg" alt=""><div class="mtext"><img class="lw" src="logo-weiss-v2.png" alt=""><h1>${esc(m.title)}</h1><div class="mline"></div>${m.sub?`<div class="msub">${esc(m.sub)}</div>`:''}${m.note?`<div class="msub" style="margin-top:14px">${esc(m.note)}</div>`:''}</div></div>`;
   } else if (m.type === 'title'){
