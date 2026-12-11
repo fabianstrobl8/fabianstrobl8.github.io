@@ -560,6 +560,10 @@ async function api(path, body){
   return j;
 }
 const S = { rev:-1, program:null, state:{}, offset:0, board:{players:[],answers:[]}, boardKey:'' };
+/* Offline: letzten Stand merken und beim Start ohne Internet verwenden */
+try{ const c = JSON.parse(localStorage.getItem('jwf_offline') || 'null'); if (c && c.program){ S.program = c.program; S.state = c.state || {}; } }catch(e){}
+function saveOffline(){ try{ localStorage.setItem('jwf_offline', JSON.stringify({program:S.program, state:S.state})); }catch(e){} }
+if ('serviceWorker' in navigator && /leinwand|beamer|regie|host|fb|fernbedienung|remote/.test(location.hash) && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 const serverNow = () => Date.now() + S.offset;
 let _defP = null;
 function prog(){ const p = S.program; return (p && p.modules) ? p : (_defP ||= defaultProgram()); }
@@ -571,7 +575,8 @@ async function pollState(onChange){
     const t1 = Date.now(); (S.offs ||= []).push(j.now - t1); if (S.offs.length > 30) S.offs.shift();
     S.offset = Math.max(...S.offs) + Math.min(250, (t1 - t0) / 4);
     S.okAt = Date.now();
-    if (!j.same){ S.rev = j.rev; S.program = j.program; S.state = j.state || {}; onChange(); }
+    if (S.localDirty && H.pin){ S.localDirty = false; try{ await api('/api/host', {e:EVENT, pin:H.pin, state:S.state}); }catch(e){} S.rev = -1; return; }
+    if (!j.same){ S.rev = j.rev; S.program = j.program; S.state = j.state || {}; saveOffline(); onChange(); }
   }catch(e){ /* offline: nächster Versuch */ }
 }
 async function pollBoard(onChange){
@@ -651,6 +656,7 @@ function beamerInit(){
   fit(); addEventListener('resize', fit);
   window._onState = beamerRender;
   const loop = () => pollState(beamerRender);
+  if (S.program) setTimeout(() => { if (S.rev === -1) beamerRender(); }, 2500);
   loop(); setInterval(loop, 900);
   const bl = () => pollBoard(beamerLive); bl(); setInterval(bl, 1800);
   document.addEventListener('keydown', e => {
@@ -1192,7 +1198,8 @@ async function hostSet(state, program){
     if (state.revealed.includes(k)) state = {...state, revealed: state.revealed.filter(x => x !== k)};
   }
   try{ j = await api('/api/host', {e:EVENT, pin:H.pin, state, program}); }
-  catch(e){ if (e.status === 403){ localStorage.removeItem(LS('pin')); H.pin = null; toast('PIN wurde geändert – bitte neu anmelden'); if (/regie|host/.test(location.hash)) setTimeout(hostInit, 600); else { const n = $('#navhint'); if (n){ n.style.display = ''; n.textContent = 'PIN geändert: bitte in der Regie neu anmelden'; } } } throw e; }
+  catch(e){ if (!e.status && state && !program){ /* kein Internet: lokal weiterblättern */ S.state = state; S.localDirty = true; saveOffline(); toast('Offline – Leinwand läuft lokal weiter'); if (window._onState) window._onState(); return {}; }
+    if (e.status === 403){ localStorage.removeItem(LS('pin')); H.pin = null; toast('PIN wurde geändert – bitte neu anmelden'); if (/regie|host/.test(location.hash)) setTimeout(hostInit, 600); else { const n = $('#navhint'); if (n){ n.style.display = ''; n.textContent = 'PIN geändert: bitte in der Regie neu anmelden'; } } } throw e; }
   S.rev = -1; await pollState(() => { if (window._onState) window._onState(); }); return j;
 }
 function hostGo(d, toIdx){
