@@ -83,13 +83,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .opts.rev .opt.ok .sym{background:#0b3d22}
 .livebar{display:flex;align-items:center;gap:38.4px;margin-top:38px;font-size:28.5px}
 .timer{flex:1;height:13.3px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
-.rdmsg{display:none;font-family:"Barlow Condensed";font-weight:800;font-size:44px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+.rdmsg{display:none;font-family:"Barlow Condensed";font-weight:800;font-size:56px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
 body.reading .rdmsg{display:block}body.reading .livebar .timer{display:none}
 .ptu{display:none;margin-top:14px;text-align:center;font-weight:700;color:var(--red);font-size:1.15rem}
 body.timeup .ptu{display:block}body.timeup .pbtns,body.timeup #ebtn,body.timeup #etip{opacity:.35;pointer-events:none}body.timeup .ptimer{visibility:hidden}
-.livebar .tleft{font-family:"Barlow Condensed";font-weight:800;font-size:72px;line-height:1;color:var(--gold);min-width:90px;text-align:center}
+.livebar .tleft{font-family:"Barlow Condensed";font-weight:800;font-size:110px;line-height:.9;color:var(--gold);min-width:130px;text-align:center;font-variant-numeric:tabular-nums}
 body.reading .livebar .tleft{display:none}
-.ptleft{margin-top:12px;text-align:center;color:var(--mut);font-weight:600}.ptleft b{font-family:"Barlow Condensed";font-size:2rem;color:var(--gold);margin-right:4px}
+.ptleft{margin-top:12px;text-align:center;color:var(--mut);font-weight:600}.ptleft b{font-family:"Barlow Condensed";font-size:3.4rem;line-height:1;font-variant-numeric:tabular-nums;color:var(--gold);margin-right:4px}
 body.reading .ptleft,body.timeup .ptleft{display:none}
 .prd{display:none;margin-top:14px;text-align:center;font-weight:700;color:var(--gold);font-size:1.15rem}
 body.reading .prd{display:block}body.reading .pbtns,body.reading #ebtn{opacity:.45;pointer-events:none}body.reading .ptimer{visibility:hidden}
@@ -537,7 +537,8 @@ async function pollState(onChange){
   try{
     const t0 = Date.now();
     const j = await api('/api/state?e=' + EVENT + '&rev=' + S.rev);
-    S.offset = j.now - (t0 + Date.now()) / 2;
+    const t1 = Date.now(); (S.offs ||= []).push(j.now - t1); if (S.offs.length > 30) S.offs.shift();
+    S.offset = Math.max(...S.offs) + Math.min(250, (t1 - t0) / 4);
     S.okAt = Date.now();
     if (!j.same){ S.rev = j.rev; S.program = j.program; S.state = j.state || {}; onChange(); }
   }catch(e){ /* offline: nächster Versuch */ }
@@ -986,9 +987,11 @@ function tick(){
     const lim = (q?.limit || LIMIT) * 1000, el0 = (serverNow() - (st.openedAt || serverNow())), el = Math.max(0, el0 - READ_MS);
     const reading = !!st.openedAt && el0 < READ_MS; document.body.classList.toggle('reading', reading);
     document.body.classList.toggle('timeup', !!st.openedAt && el0 >= READ_MS + lim);
-    if (reading){ const c = String(Math.ceil((READ_MS - el0) / 1000)); document.querySelectorAll('.rdcount').forEach(x => { if (x.textContent !== c) x.textContent = c; }); }
+    if (reading){ const ck2 = st.moduleId + ':' + st.q + ':' + st.openedAt; if (B.ck !== ck2){ B.ck = ck2; B.tl = 1e9; B.rd = 1e9; } B.rd = Math.min(B.rd, Math.ceil((READ_MS - el0) / 1000)); const c = String(B.rd); document.querySelectorAll('.rdcount').forEach(x => { if (x.textContent !== c) x.textContent = c; }); }
     const f = Math.max(0, 1 - el / lim);
-    const tl = String(Math.max(0, Math.ceil((lim - el) / 1000))); document.querySelectorAll('.tleft').forEach(x => { if (x.textContent !== tl) x.textContent = tl; });
+    const ck = st.moduleId + ':' + st.q + ':' + st.openedAt; if (B.ck !== ck){ B.ck = ck; B.tl = 1e9; B.rd = 1e9; }
+    B.tl = Math.min(B.tl, Math.max(0, Math.ceil((lim - el) / 1000))); const tl = String(B.tl);
+    document.querySelectorAll('.tleft').forEach(x => { if (x.textContent !== tl) x.textContent = tl; });
     const t = $('#tmr i'); if (t) t.style.transform = `scaleX(${f})`;
     const pt = $('#ptmr i'); if (pt) pt.style.transform = `scaleX(${f})`;
     const img = $('#whoimg');
@@ -1176,7 +1179,8 @@ function autoStop(){
   if (!m || !QTYPES.includes(m.type) || st.phase !== 'open' || !st.openedAt) return;
   const q = m.questions?.[Number(st.q||0)]; const lim = (q?.limit || LIMIT) * 1000 + READ_MS;
   const left = Math.min(q?.limit || LIMIT, Math.max(0, Math.ceil((lim - (serverNow() - st.openedAt)) / 1000)));
-  const hl = $('#hleft'); if (hl) hl.textContent = left;
+  const hk = st.moduleId + ':' + st.q + ':' + st.openedAt; if (H.hk !== hk){ H.hk = hk; H.hl = 1e9; } H.hl = Math.min(H.hl, left);
+  const hl = $('#hleft'); if (hl) hl.textContent = H.hl;
   const ans = S.board.answers.filter(a => a.m === m.id && a.q === Number(st.q||0)).length, pls = S.board.players.length;
   const allIn = pls > 0 && ans >= pls && serverNow() - st.openedAt > READ_MS + 1500;
   if ((left <= 0 || allIn) && !autoBusy){ autoBusy = true;
