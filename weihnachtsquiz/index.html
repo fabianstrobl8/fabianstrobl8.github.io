@@ -85,6 +85,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);border-colo
 .timer{flex:1;height:13.3px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
 .rdmsg{display:none;font-family:"Barlow Condensed";font-weight:800;font-size:44px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
 body.reading .rdmsg{display:block}body.reading .livebar .timer{display:none}
+.ptu{display:none;margin-top:14px;text-align:center;font-weight:700;color:var(--red);font-size:1.15rem}
+body.timeup .ptu{display:block}body.timeup .pbtns,body.timeup #ebtn,body.timeup #etip{opacity:.35;pointer-events:none}body.timeup .ptimer{visibility:hidden}
+.livebar .tleft{font-family:"Barlow Condensed";font-weight:800;font-size:72px;line-height:1;color:var(--gold);min-width:90px;text-align:center}
+body.reading .livebar .tleft{display:none}
+.ptleft{margin-top:12px;text-align:center;color:var(--mut);font-weight:600}.ptleft b{font-family:"Barlow Condensed";font-size:2rem;color:var(--gold);margin-right:4px}
+body.reading .ptleft,body.timeup .ptleft{display:none}
 .prd{display:none;margin-top:14px;text-align:center;font-weight:700;color:var(--gold);font-size:1.15rem}
 body.reading .prd{display:block}body.reading .pbtns,body.reading #ebtn{opacity:.45;pointer-events:none}body.reading .ptimer{visibility:hidden}
 .timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--red));transform-origin:left}
@@ -574,6 +580,7 @@ const isRight = (q, i) => Array.isArray(q.correct) ? q.correct.map(Number).inclu
 const rightIdx = q => Array.isArray(q.correct) ? q.correct.map(Number) : [Number(q.correct)];
 const rightText = q => rightIdx(q).map(i => q.options[i]).join(', ');
 const MAXP = 100, MINP = 50, LIMIT = 20, READ_MS = 5000;
+function timeUp(st){ st = st || S.state; if (st.phase !== 'open' || !st.openedAt) return false; const m = curModule(), q = m?.questions?.[Number(st.q||0)]; return serverNow() - st.openedAt >= READ_MS + (q?.limit || LIMIT) * 1000; }
 function readLeft(st){ st = st || S.state; if (st.phase !== 'open' || !st.openedAt) return 0; return Math.max(0, READ_MS - (serverNow() - st.openedAt)); }
 function speedPts(ms, limSec){ const lim = (limSec || LIMIT) * 1000; return Math.round(MAXP - (MAXP - MINP) * Math.min(1, Math.max(0, ms) / lim)); }
 function estRank(list, q){
@@ -706,7 +713,7 @@ function renderQuestion(m){
   const kick = `<div class="kicker">Frage ${qi+1} von ${n}${m.type==='estimate'?' · je näher dran, desto mehr Tore':' · je schneller, desto mehr Tore'}</div>`;
   const live = phase === 'closed'
     ? `<div class="livebar"><span class="pill">Abfrage gestoppt</span><div style="flex:1"></div><div class="count"><span id="acount">0</span> von <span id="pcount2">0</span> Familien haben abgestimmt</div></div>`
-    : `<div class="livebar"><div class="rdmsg">Frage lesen – Abstimmung startet in <b class="rdcount">5</b></div><div class="timer" id="tmr"><i></i></div><div class="count"><span id="acount">0</span> von <span id="pcount2">0</span> Familien haben abgestimmt</div></div>`;
+    : `<div class="livebar"><div class="rdmsg">Frage lesen – Abstimmung startet in <b class="rdcount">5</b></div><div class="tleft">20</div><div class="timer" id="tmr"><i></i></div><div class="count"><span id="acount">0</span> von <span id="pcount2">0</span> Familien haben abgestimmt</div></div>`;
   if (m.type === 'estimate'){
     return `${kick}<h1 class="qtext">${esc(q.text)}</h1>
       ${rev ? `<div class="bigans ${st.spotShown ? 'small' : ''}"><span>Richtige Antwort</span><b>${fmt(q.answer)}</b><i>${esc(q.unit||'')}</i></div>${st.spotShown ? `<div id="estline"></div>` : ''}` : `<div class="sub">Tippt eine Zahl am Handy ein${q.unit?` (in ${esc(q.unit)})`:''}.</div>`}
@@ -978,8 +985,10 @@ function tick(){
     const q = m.questions?.[Number(st.q||0)];
     const lim = (q?.limit || LIMIT) * 1000, el0 = (serverNow() - (st.openedAt || serverNow())), el = Math.max(0, el0 - READ_MS);
     const reading = !!st.openedAt && el0 < READ_MS; document.body.classList.toggle('reading', reading);
+    document.body.classList.toggle('timeup', !!st.openedAt && el0 >= READ_MS + lim);
     if (reading){ const c = String(Math.ceil((READ_MS - el0) / 1000)); document.querySelectorAll('.rdcount').forEach(x => { if (x.textContent !== c) x.textContent = c; }); }
     const f = Math.max(0, 1 - el / lim);
+    const tl = String(Math.max(0, Math.ceil((lim - el) / 1000))); document.querySelectorAll('.tleft').forEach(x => { if (x.textContent !== tl) x.textContent = tl; });
     const t = $('#tmr i'); if (t) t.style.transform = `scaleX(${f})`;
     const pt = $('#ptmr i'); if (pt) pt.style.transform = `scaleX(${f})`;
     const img = $('#whoimg');
@@ -987,7 +996,7 @@ function tick(){
       const sc = t < 5 ? 1.8 - 0.6 * a1 : 1.2 - 0.2 * a2, bl = t < 5 ? 16 - 11 * a1 : 5 - 5 * a2;
       img.style.transform = `scale(${sc.toFixed(3)})`; img.style.filter = `blur(${bl.toFixed(1)}px)`; img.style.transition = 'none'; }
   }
-  else if (document.body.classList.contains('reading')) document.body.classList.remove('reading');
+  else { document.body.classList.remove('reading'); document.body.classList.remove('timeup'); }
   requestAnimationFrame(tick);
 }
 
@@ -1035,12 +1044,12 @@ async function playerRender(changed){
     if (m.type === 'estimate'){
       body.innerHTML = `<div class="card"><span class="badge">${esc(m.title)} · Frage ${qi+1}</span><h2 style="margin-top:10px">${esc(q.text)}</h2>
         <label class="lbl">Euer Tipp${q.unit?` (${esc(q.unit)})`:''}</label><input id="etip" type="number" inputmode="decimal" placeholder="Zahl eingeben">
-        <div style="margin-top:14px"><button class="btn pri big" id="ebtn">Tipp abgeben</button></div><div class="prd">Frage lesen – gleich geht's los: <b class="rdcount">5</b></div><div class="ptimer" id="ptmr"><i></i></div></div>`;
-      $('#ebtn').onclick = () => { if (readLeft()) return toast('Noch kurz lesen …'); const v = parseFloat(String($('#etip').value).replace(',','.')); if (!isFinite(v)) return toast('Bitte eine Zahl eingeben'); sendAnswer(m, qi, {v}); };
+        <div style="margin-top:14px"><button class="btn pri big" id="ebtn">Tipp abgeben</button></div><div class="prd">Frage lesen – gleich geht's los: <b class="rdcount">5</b></div><div class="ptu">Zeit abgelaufen</div><div class="ptleft"><b class="tleft">20</b> Sekunden</div><div class="ptimer" id="ptmr"><i></i></div></div>`;
+      $('#ebtn').onclick = () => { if (readLeft()) return toast('Noch kurz lesen …'); if (timeUp()) return toast('Zeit abgelaufen'); const v = parseFloat(String($('#etip').value).replace(',','.')); if (!isFinite(v)) return toast('Bitte eine Zahl eingeben'); sendAnswer(m, qi, {v}); };
     } else {
       body.innerHTML = `<div class="card"><span class="badge">${esc(m.title)} · Frage ${qi+1}</span><h2 style="margin-top:10px;font-size:1.5rem">${esc(q.text || 'Wer ist das?')}</h2>
-        <div class="pbtns">${q.options.map((o,i)=>`<button class="pbtn o${i}" data-i="${i}"><span class="sym">${LET[i]}</span>${esc(o)}</button>`).join('')}</div><div class="prd">Frage lesen – gleich geht's los: <b class="rdcount">5</b></div><div class="ptimer" id="ptmr"><i></i></div></div>`;
-      body.querySelectorAll('.pbtn').forEach(b => b.onclick = () => { if (readLeft()) return toast('Noch kurz lesen …'); body.querySelectorAll('.pbtn').forEach(x=>x.disabled=true); b.classList.add('sel'); b.parentElement.classList.add('done'); sendAnswer(m, qi, {i:Number(b.dataset.i)}); });
+        <div class="pbtns">${q.options.map((o,i)=>`<button class="pbtn o${i}" data-i="${i}"><span class="sym">${LET[i]}</span>${esc(o)}</button>`).join('')}</div><div class="prd">Frage lesen – gleich geht's los: <b class="rdcount">5</b></div><div class="ptu">Zeit abgelaufen</div><div class="ptleft"><b class="tleft">20</b> Sekunden</div><div class="ptimer" id="ptmr"><i></i></div></div>`;
+      body.querySelectorAll('.pbtn').forEach(b => b.onclick = () => { if (readLeft()) return toast('Noch kurz lesen …'); if (timeUp()) return toast('Zeit abgelaufen'); body.querySelectorAll('.pbtn').forEach(x=>x.disabled=true); b.classList.add('sel'); b.parentElement.classList.add('done'); sendAnswer(m, qi, {i:Number(b.dataset.i)}); });
     }
     return;
   }
@@ -1136,7 +1145,7 @@ function hostAdvance(){
     const qi = Number(st.q||0), q = m.questions?.[qi];
     if (!q) return hostGo(1);
     const ph = st.phase || 'intro';
-    if (ph === 'intro') return hostSet({...st, phase:'open', openedAt:null, limit:(q.limit||LIMIT) + READ_MS/1000}).then(rerender);
+    if (ph === 'intro') return hostSet({...st, phase:'open', openedAt:null, limit:(q.limit||LIMIT) + READ_MS/1000 - 1.5}).then(rerender);
     if (ph === 'open') return hostSet({...st, phase:'closed'}).then(rerender);
     if (ph === 'closed') return hostSet({...st, phase:'reveal', spotShown:false, revealed:[...new Set([...(st.revealed||[]), m.id+':'+qi])]}).then(rerender);
     if (ph === 'reveal' && ((q.spot != null && q.spot !== '') || m.type === 'estimate') && !st.spotShown) return hostSet({...st, spotShown:true}).then(rerender);
